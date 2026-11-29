@@ -117,6 +117,21 @@ node <本技能目录>/tools/render.mjs <workspace> [--data <file>] [--out <file
 - 源码里搜不到 `<script src`、`<link rel="stylesheet"`、`url(http`
 - 体积在 200 KB 以内（内联图片另算）；超出说明该裁组件或压图片
 
+### 6. SEO 基线
+
+模板已经输出 SEO 需要的 head 元素（viewport、`<title>`、description、`lang`），Lighthouse SEO 一项应保持 100；数据侧按这张表写：
+
+| 字段 | 要求 |
+| --- | --- |
+| `title` | 必填。一句话说清页面是什么，≤30 汉字（≈60 字母）；同时输出为 `<title>` 和正文 h1 |
+| `description` | 必填，schema 限 40–160 字符。写「对象 + 结论」，70–90 汉字（英文 120–155 字符），不复述 title；输出为 meta description 与 og:description |
+| `lang` | 中文页可省略（默认 `zh-CN`）；其它语言必须写，如 `en`、`zh-TW` |
+| `image.alt` | 必填，一句话描述图里是什么（schema 已要求）；空 alt 会让 SEO 与无障碍同时扣分 |
+
+- 模板固定输出 `og:type/title/description`、`twitter:card` 和内联 SVG favicon；没有外链，发布后控制台不会有 favicon 404
+- 不输出 canonical 与 JSON-LD：单文件产物没有固定 URL，也没有稳定的发布日期；要进搜索引擎索引时由发布方在站点侧补
+- 链接只来自 `card.links` 和自动目录，label 必填；不要写「点击这里」这类无描述文字
+
 ## 组件目录
 
 | type | 关键字段 | 说明 |

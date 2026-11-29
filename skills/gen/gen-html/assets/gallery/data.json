@@ -2,7 +2,7 @@
   "lang": "zh-CN",
   "title": "组件列表",
   "subtitle": "gen-html 当前样式下的全部组件",
-  "description": "用 assets/starter 的模板与主题 token 渲染的组件总览，改样式后重新生成即可对比。",
+  "description": "gen-html 全部组件的渲染总览：基于 assets/starter 的模板与主题 token，覆盖标题、表格、图表、公式、流程图与对比卡片，改样式后重新生成即可对比。",
   "meta": ["来源：assets/starter", "样式：themes/ + theme.css", "组件：16 个"],
   "toc": {"title": "目录", "depth": 3},
   "blocks": [
