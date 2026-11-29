@@ -1,0 +1,6 @@
+<ol class="steps">
+<% for (const item of it.block.items) { %><li>
+<p class="step-title"><%= item.title %></p>
+<% if (item.text) { %><p><%= item.text %></p>
+<% } %></li>
+<% } %></ol>

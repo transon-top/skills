@@ -1,0 +1,59 @@
+<script>
+(() => {
+  // Fade the rail's top/bottom edge only when the list overflows that side.
+  const scroller = document.querySelector('.toc-scroll');
+  const rail = scroller && scroller.closest('.toc-inner');
+  if (rail) {
+    const edges = () => {
+      rail.classList.toggle('can-scroll-up', scroller.scrollTop > 1);
+      rail.classList.toggle('can-scroll-down',
+        scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1);
+    };
+    scroller.addEventListener('scroll', edges, {passive: true});
+    addEventListener('resize', edges, {passive: true});
+    edges();
+  }
+
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length) return;
+
+  const ids = new Set(links.map((a) => a.hash.slice(1)));
+  const heads = [...document.querySelectorAll('h2[id], h3[id], h4[id]')].filter((h) => ids.has(h.id));
+  let current = '';
+
+  const setActive = (id) => {
+    if (id === current) return;
+    current = id;
+    for (const a of links) {
+      const on = a.hash === '#' + id;
+      a.classList.toggle('is-active', on);
+      if (on) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    }
+  };
+
+  const update = () => {
+    let id = '';
+    for (const h of heads) {
+      if (h.getBoundingClientRect().top <= 96) id = h.id;
+      else break;
+    }
+    const doc = document.documentElement;
+    if (innerHeight + scrollY >= doc.scrollHeight - 2 && heads.length) {
+      id = heads[heads.length - 1].id;
+    }
+    setActive(id);
+  };
+
+  let raf = 0;
+  const schedule = () => {
+    if (!raf) raf = requestAnimationFrame(() => {
+      raf = 0;
+      update();
+    });
+  };
+  addEventListener('scroll', schedule, {passive: true});
+  addEventListener('resize', schedule, {passive: true});
+  update();
+})();
+</script>

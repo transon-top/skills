@@ -1,0 +1,14 @@
+{
+  "name": "gen-html-tools",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@mathjax/mathjax-mhchem-font-extension": "^4.1.3",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "eta": "^4.6.0",
+    "highlight.js": "^11.12.0",
+    "mathjax": "^4.1.3",
+    "pele": "^1.13.0"
+  }
+}

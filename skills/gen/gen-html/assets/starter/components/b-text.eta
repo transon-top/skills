@@ -1,0 +1,3 @@
+<% if (it.block.lead) { %><p class="lead"><%= it.block.text %></p>
+<% } else { %><p><%= it.block.text %></p>
+<% } %>

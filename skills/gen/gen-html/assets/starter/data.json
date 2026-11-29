@@ -1,0 +1,102 @@
+{
+  "lang": "zh-CN",
+  "title": "支付网关迁移交付报告",
+  "subtitle": "从单实例到双活：三个阶段、两次演练、一次切流",
+  "description": "支付网关双活迁移的交付报告：目标、数据、风险与后续计划。",
+  "meta": ["2026-11-29", "平台组", "内部"],
+  "toc": {"title": "目录"},
+  "blocks": [
+    {
+      "type": "text",
+      "lead": true,
+      "text": "本次迁移把支付网关从单机房单实例迁到双机房双活。切换在生产低峰窗口完成，总耗时 142 分钟，计划为 180 分钟；窗口内没有触发回滚。"
+    },
+    {
+      "type": "callout",
+      "tone": "warn",
+      "title": "已知风险",
+      "text": "退款链路仍依赖旧库，切换窗口内不可退款。窗口外已确认无影响，旧库将在观察 14 天后下线。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "迁移结果"
+    },
+    {
+      "type": "chart",
+      "kind": "bar",
+      "title": "各阶段耗时",
+      "note": "单位：分钟；计划总计 180 分钟",
+      "data": [
+        {"label": "预检", "value": 18},
+        {"label": "流量切换", "value": 42},
+        {"label": "验证", "value": 55},
+        {"label": "回滚演练", "value": 27}
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "关键指标"
+    },
+    {
+      "type": "table",
+      "head": ["指标", "迁移前", "迁移后", "目标"],
+      "rows": [
+        ["P99 延迟", "182 ms", "96 ms", "≤ 120 ms"],
+        ["错误率", "0.42%", "0.11%", "≤ 0.2%"],
+        ["可用区故障恢复", "手动 30 min", "自动 45 s", "≤ 2 min"]
+      ],
+      "caption": "数据窗口：迁移后 7 天"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "时间线"
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {"time": "11-03", "title": "方案评审通过", "text": "确定双写 + 灰度切流方案。"},
+        {"time": "11-12", "title": "预发演练", "text": "完整演练两次，修正 3 个配置问题。"},
+        {"time": "11-21", "title": "生产切换", "text": "凌晨窗口完成，142 分钟结束。"}
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "后续步骤"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {"title": "旧库下线", "text": "观察 14 天无读写后下线。"},
+        {"title": "告警收敛", "text": "合并重复告警，目标每周不超过 5 条。"}
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "切换脚本片段"
+    },
+    {
+      "type": "code",
+      "filename": "switch.sh",
+      "language": "bash",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\n./preflight.sh --strict\n./shift-traffic.sh --target blue --percent 10"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "card",
+      "title": "相关链接",
+      "text": "迁移 runbook 与回滚手册。",
+      "links": [
+        {"label": "Runbook", "href": "https://example.com/runbook"},
+        {"label": "回滚手册", "href": "https://example.com/rollback"}
+      ]
+    }
+  ],
+  "footer": "本报告由流水线自动生成，数据截至 2026-11-28。"
+}

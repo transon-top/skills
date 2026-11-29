@@ -1,0 +1,406 @@
+{
+  "lang": "zh-CN",
+  "title": "组件列表",
+  "subtitle": "gen-html 当前样式下的全部组件",
+  "description": "用 assets/starter 的模板与主题 token 渲染的组件总览，改样式后重新生成即可对比。",
+  "meta": ["来源：assets/starter", "样式：themes/ + theme.css", "组件：16 个"],
+  "toc": {"title": "目录", "depth": 3},
+  "blocks": [
+    {
+      "type": "text",
+      "lead": true,
+      "text": "本页与正式页面走同一条渲染管线：token 来自 themes/，组件样式来自 theme.css。改完主题或模板后重新生成，这里就是最新的组件与样式。"
+    },
+    {
+      "type": "table",
+      "head": ["类别", "组件", "用途"],
+      "rows": [
+        ["排版", "heading / text / list", "标题、段落、列表"],
+        ["结构", "card / divider", "分组、分隔"],
+        ["数据", "table / stats / chart", "表格、关键数字、柱线饼图"],
+        ["对比", "compare", "2–4 个方案的优缺点与结论"],
+        ["说明", "callout / code / image", "提示框、代码块、内联图片"],
+        ["公式", "formula", "数学、化学、物理公式，构建期为 SVG"],
+        ["图", "diagram", "Mermaid 流程图、时序图等，构建期为 SVG"],
+        ["过程", "timeline / steps", "时间线、步骤"],
+        ["导航", "toc（页面级）", "自动收集 heading；滚动高亮；桌面左栏，移动端折叠"]
+      ],
+      "caption": "下面按类别给出实例"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "排版与文本"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "heading"
+    },
+    {
+      "type": "text",
+      "text": "标题组件，level 取 2–4。本行的上一行是 h3，下面是 h4 实例。"
+    },
+    {
+      "type": "heading",
+      "level": 4,
+      "text": "h4 · 四级标题"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "text"
+    },
+    {
+      "type": "text",
+      "text": "普通段落，行高与字号来自主题。所有模型文本都经过转义，标签会原样显示：<b>不会加粗</b>。"
+    },
+    {
+      "type": "text",
+      "lead": true,
+      "text": "lead 段落：用于页面或章节开头的导语，字号略大、颜色偏弱。"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "list"
+    },
+    {
+      "type": "list",
+      "items": ["无序列表第一项", "第二项，可以放较长的说明文字", "第三项"]
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": ["有序列表第一步", "第二步", "第三步"]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "table"
+    },
+    {
+      "type": "table",
+      "head": ["项目", "状态", "说明"],
+      "rows": [
+        ["schema", "完成", "additionalProperties 保持 false"],
+        ["模板", "完成", "组件白名单内渲染"],
+        ["样式", "进行中", "只改 token"]
+      ],
+      "caption": "表格支持 caption，窄屏下横向滚动"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "块与提示"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "card"
+    },
+    {
+      "type": "card",
+      "title": "卡片标题",
+      "text": "卡片可以只放文字，也可以嵌套其他块与链接。",
+      "blocks": [
+        {
+          "type": "list",
+          "items": ["嵌套列表", "嵌套段落见下方"]
+        },
+        {
+          "type": "text",
+          "text": "嵌套的段落同样走模板转义。"
+        }
+      ],
+      "links": [
+        {"label": "Eta 文档", "href": "https://eta.js.org/"},
+        {"label": "JSON Schema", "href": "https://json-schema.org/"}
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "callout"
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "title": "info",
+      "text": "用于补充说明与背景信息。"
+    },
+    {
+      "type": "callout",
+      "tone": "warn",
+      "title": "warn",
+      "text": "用于已知风险与需要注意的前提。"
+    },
+    {
+      "type": "callout",
+      "tone": "danger",
+      "title": "danger",
+      "text": "用于错误、失败与不可逆操作。"
+    },
+    {
+      "type": "callout",
+      "tone": "success",
+      "title": "success",
+      "text": "用于结论与通过项。"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "code"
+    },
+    {
+      "type": "code",
+      "filename": "render.sh",
+      "language": "bash",
+      "code": "# 只产出 HTML\nnode tools/render.mjs ./workspace\n\n# 同时留下数据\nnode tools/render.mjs ./workspace --emit-data"
+    },
+    {
+      "type": "code",
+      "filename": "blocks.ts",
+      "language": "typescript",
+      "code": "type Block = {type: string; text?: string};\n\nexport function countBlocks(blocks: Block[]): number {\n  return blocks.reduce((n, b) => n + (b.type ? 1 : 0), 0);\n}\n\nconst n = countBlocks([{type: \"heading\"}, {type: \"text\"}]);\nconsole.log(`${n} 个块`);"
+    },
+    {
+      "type": "code",
+      "filename": "main.go",
+      "language": "go",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc countBlocks(types []string) int {\n\treturn len(types)\n}\n\nfunc main() {\n\tfmt.Printf(\"%d 个块\\n\", countBlocks([]string{\"heading\", \"text\"}))\n}"
+    },
+    {
+      "type": "code",
+      "filename": "render.py",
+      "language": "python",
+      "code": "from pathlib import Path\nimport json\n\npage = json.loads(Path(\"data.json\").read_text(encoding=\"utf-8\"))\nblocks = [b for b in page[\"blocks\"] if \"type\" in b]\nprint(f\"{len(blocks)} 个块\")"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "image"
+    },
+    {
+      "type": "image",
+      "src": "sample.svg",
+      "alt": "示例图片：四根逐渐升高的柱子",
+      "caption": "本地图片渲染时 base64 内联，路径不允许越出 workspace"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "divider"
+    },
+    {
+      "type": "text",
+      "text": "上面这条分隔线就是 divider。"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "公式"
+    },
+    {
+      "type": "text",
+      "text": "formula 块的 tex 由 MathJax 在构建期排成内联 SVG：页面不带数学字体、不加载脚本，断网与打印都能显示。数学用 TeX，化学用 mhchem 的 \\ce{}，物理可用内置的 physics 风格宏。"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "formula · 数学"
+    },
+    {
+      "type": "formula",
+      "tex": "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}",
+      "caption": "一元二次方程求根公式；需要编号时在 TeX 里加 \\tag{1}"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "formula · 化学"
+    },
+    {
+      "type": "formula",
+      "tex": "\\ce{2H2(g) + O2(g) -> 2H2O(l)} \\qquad \\Delta H = -571.6\\ \\pu{kJ/mol}",
+      "caption": "mhchem：\\ce{} 写反应式，\\pu{} 写单位"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "formula · 物理"
+    },
+    {
+      "type": "formula",
+      "tex": "\\dv{\\vb{p}}{t} = \\vb{F}, \\qquad \\bra{\\psi}\\hat{H}\\ket{\\psi} = E\\braket{\\psi|\\psi}",
+      "caption": "physics 风格宏：\\vb、\\dv、\\bra、\\ket、\\braket"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "图（Mermaid）"
+    },
+    {
+      "type": "text",
+      "text": "diagram 块的 source 是 Mermaid 文本，构建期用 pele 渲染成内联 SVG。颜色取自主题 token，亮暗模式与打印自动跟随；不支持运行时缩放、点击链接与外部图片。"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "diagram · flowchart"
+    },
+    {
+      "type": "diagram",
+      "source": "flowchart TD\n    A[用户请求] --> B{Schema 校验}\n    B -->|通过| C[Eta 模板渲染]\n    B -->|失败| D[报错回给模型，附 /blocks/3/type]\n    C --> E[单文件 HTML]\n    D --> A",
+      "caption": "flowchart：节点写完整短语；中文标签超出宽度时自动换行"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "diagram · sequence"
+    },
+    {
+      "type": "diagram",
+      "source": "sequenceDiagram\n    participant M as 模型\n    participant R as render.mjs\n    M->>R: page.json\n    R-->>M: 校验错误（/blocks/3/type）\n    M->>R: 修正后的 page.json\n    R-->>M: dist/page.html",
+      "caption": "sequence：参与者名字建议同时给英文标识与中文别名"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "数据与图表"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "stats"
+    },
+    {
+      "type": "stats",
+      "items": [
+        {"label": "组件", "value": "16 个"},
+        {"label": "外部请求", "value": "0"},
+        {"label": "运行时 JS", "value": "0 KB", "note": "本模板默认无脚本"},
+        {"label": "本页大小", "value": "约 91 KB", "note": "含内联图片、公式与图"}
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "chart · bar"
+    },
+    {
+      "type": "chart",
+      "kind": "bar",
+      "title": "柱状图",
+      "note": "单系列，1–12 项，值 ≥ 0",
+      "data": [
+        {"label": "一月", "value": 12},
+        {"label": "二月", "value": 18},
+        {"label": "三月", "value": 9},
+        {"label": "四月", "value": 24}
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "chart · line"
+    },
+    {
+      "type": "chart",
+      "kind": "line",
+      "title": "折线图",
+      "note": "适合看趋势，不适合精确读数",
+      "data": [
+        {"label": "周一", "value": 120},
+        {"label": "周二", "value": 180},
+        {"label": "周三", "value": 150},
+        {"label": "周四", "value": 210},
+        {"label": "周五", "value": 260}
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "chart · pie"
+    },
+    {
+      "type": "chart",
+      "kind": "pie",
+      "title": "饼图",
+      "note": "类别不超过 8 个",
+      "data": [
+        {"label": "模板", "value": 40},
+        {"label": "数据", "value": 30},
+        {"label": "样式", "value": 20},
+        {"label": "校验", "value": 10}
+      ]
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "对比与流程"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "compare"
+    },
+    {
+      "type": "compare",
+      "title": "构建期模板 vs 运行时渲染",
+      "options": [
+        {
+          "name": "构建期模板",
+          "summary": "模型出 JSON，构建时渲染成 HTML。",
+          "pros": ["产物只有 HTML 与 CSS", "结构完全可控"],
+          "cons": ["改 UI 需要重新构建"],
+          "bestFor": "报告与静态页面。"
+        },
+        {
+          "name": "运行时渲染",
+          "summary": "页面加载后由渲染器实时更新。",
+          "pros": ["界面可以持续变化", "跨平台复用描述"],
+          "cons": ["需要常驻渲染器", "体积与复杂度更高"],
+          "bestFor": "会话中界面持续变化的场景。"
+        }
+      ],
+      "verdict": "静态交付选构建期模板；需要运行时变化时再换运行时方案。"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "timeline"
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {"time": "10:00", "title": "取出数据", "text": "模型或脚本产出 data.json。"},
+        {"time": "10:05", "title": "校验与渲染", "text": "render.mjs 一条命令完成。"},
+        {"time": "10:06", "title": "交付", "text": "只发出一个 HTML 文件。"}
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "steps"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {"title": "复制 starter", "text": "得到 schema、模板与主题。"},
+        {"title": "裁剪 schema", "text": "只保留这次用到的组件。"},
+        {"title": "产出并渲染", "text": "模型出数据，render.mjs 出页面。"}
+      ]
+    }
+  ],
+  "footer": "由 assets/starter 的模板与主题 token 生成；改样式后按 SKILL.md 的命令重新生成。"
+}

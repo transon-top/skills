@@ -1,0 +1,4 @@
+<figure class="formula">
+<%~ it.block.svg %>
+<% if (it.block.caption) { %><figcaption><%= it.block.caption %></figcaption>
+<% } %></figure>

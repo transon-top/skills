@@ -1,0 +1,17 @@
+<section class="compare">
+<% if (it.block.title) { %><h3 class="compare-title"><%= it.block.title %></h3>
+<% } %><div class="compare-grid">
+<% for (const option of it.block.options) { %><article class="compare-option">
+<h4><%= option.name %></h4>
+<% if (option.summary) { %><p class="compare-summary"><%= option.summary %></p>
+<% } %><% if (option.pros && option.pros.length) { %><ul class="pros">
+<% for (const item of option.pros) { %><li><%= item %></li>
+<% } %></ul>
+<% } %><% if (option.cons && option.cons.length) { %><ul class="cons">
+<% for (const item of option.cons) { %><li><%= item %></li>
+<% } %></ul>
+<% } %><% if (option.bestFor) { %><p class="compare-best"><span>适合</span><%= option.bestFor %></p>
+<% } %></article>
+<% } %></div>
+<% if (it.block.verdict) { %><%~ include('b-callout', {block: {tone: 'info', title: '结论', text: it.block.verdict}}) %>
+<% } %></section>

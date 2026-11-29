@@ -1,0 +1,9 @@
+<svg width="560" height="180" viewBox="0 0 560 180" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <rect x="40" y="120" width="60" height="30" rx="4" fill="#4e9c86"/>
+  <rect x="130" y="90" width="60" height="60" rx="4" fill="#4e9c86" opacity="0.85"/>
+  <rect x="220" y="60" width="60" height="90" rx="4" fill="#4e9c86" opacity="0.7"/>
+  <rect x="310" y="30" width="60" height="120" rx="4" fill="#4e9c86" opacity="0.55"/>
+  <line x1="30" y1="150" x2="530" y2="150" stroke="#8a8f98" stroke-width="2"/>
+  <text x="400" y="70" fill="#8a8f98" font-size="13">sample.svg</text>
+  <text x="400" y="92" fill="#8a8f98" font-size="13">560 × 180</text>
+</svg>

@@ -1,0 +1,335 @@
+#!/usr/bin/env node
+// Render validated page JSON into one self-contained HTML file.
+import {readFile, writeFile, mkdir, stat} from 'node:fs/promises';
+import path from 'node:path';
+import {Eta} from 'eta';
+import Ajv2020 from 'ajv/dist/2020.js';
+import addFormats from 'ajv-formats';
+import hljs from 'highlight.js/lib/core';
+import bash from 'highlight.js/lib/languages/bash';
+import css from 'highlight.js/lib/languages/css';
+import diff from 'highlight.js/lib/languages/diff';
+import go from 'highlight.js/lib/languages/go';
+import java from 'highlight.js/lib/languages/java';
+import javascript from 'highlight.js/lib/languages/javascript';
+import json from 'highlight.js/lib/languages/json';
+import markdown from 'highlight.js/lib/languages/markdown';
+import python from 'highlight.js/lib/languages/python';
+import rust from 'highlight.js/lib/languages/rust';
+import sql from 'highlight.js/lib/languages/sql';
+import typescript from 'highlight.js/lib/languages/typescript';
+import xml from 'highlight.js/lib/languages/xml';
+import yaml from 'highlight.js/lib/languages/yaml';
+import {renderChart} from './charts.mjs';
+
+// Build-time only: none of this ships to the page.
+const GRAMMARS = {bash, css, diff, go, java, javascript, json, markdown, python, rust, sql, typescript, xml, yaml};
+for (const [name, grammar] of Object.entries(GRAMMARS)) hljs.registerLanguage(name, grammar);
+
+const escapeHtml = (text) => text.replace(/[&<>]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
+
+// Always returns escaped HTML: highlighted when the language is registered,
+// plain text otherwise. No auto-detection, so output stays deterministic.
+const highlightCode = (code, language) => {
+  const lang = language?.toLowerCase();
+  return lang && hljs.getLanguage(lang)
+    ? hljs.highlight(code, {language: lang, ignoreIllegals: true}).value
+    : escapeHtml(code);
+};
+
+// Formulas and diagrams are rendered at build time; pages without them never
+// load MathJax or pele.
+const hasBlockType = (blocks, type) =>
+  (blocks ?? []).some((block) => block?.type === type || hasBlockType(block?.blocks, type));
+
+async function renderDiagrams(page) {
+  const {renderDiagram} = await import('./diagrams.mjs');
+  let index = 0;
+  const walk = (blocks, at) => {
+    (blocks ?? []).forEach((block, i) => {
+      if (block.type === 'diagram') {
+        index += 1;
+        try {
+          Object.assign(block, renderDiagram(block.source, index));
+        } catch (error) {
+          throw new Error(`图错误（${at}/${i}/source）: ${error.message}`);
+        }
+      }
+      if (Array.isArray(block.blocks)) walk(block.blocks, `${at}/${i}/blocks`);
+    });
+  };
+  walk(page.blocks, '/blocks');
+}
+
+function renderFormulas(page, math) {
+  const walk = (blocks, at) => {
+    (blocks ?? []).forEach((block, i) => {
+      if (block.type === 'formula') {
+        try {
+          block.svg = math.render(block.tex);
+        } catch (error) {
+          throw new Error(`公式错误（${at}/${i}/tex）: ${error.message}\n  原文: ${block.tex}`);
+        }
+      }
+      if (Array.isArray(block.blocks)) walk(block.blocks, `${at}/${i}/blocks`);
+    });
+  };
+  walk(page.blocks, '/blocks');
+}
+
+const USAGE = `用法: node render.mjs <workspace> [--data <file>] [--out <file>] [--schema <file>] [--theme <name|file>] [--emit-data [file]]
+
+默认只产出 HTML。加 --emit-data 时，额外把校验通过的数据写成 data.json
+（不给路径则写到产物同目录）。
+
+--theme 选主题 token：给名字时读 <workspace>/themes/<name>.css，给路径时按
+workspace 相对路径（或绝对路径）读。省略时用 themes/theme-emerald.css；
+workspace 没有 themes/ 时退回只读 theme.css（旧 workspace 的 token 仍在里面）。
+
+workspace 需要:
+  page.schema.json   JSON Schema 契约（$defs.Block 即组件白名单）
+  components/        Eta 模板（page.eta + blocks.eta + b-<type>.eta）
+  theme.css          组件样式 + 固定 code 色板（不随主题变）
+  themes/            主题 token 文件（如 theme-orbit.css、theme-golden.css、theme-emerald.css）
+  data.json          默认数据文件`;
+
+function parseArgs(argv) {
+  const opts = {workspace: null, data: null, out: null, schema: null, theme: null, emitData: undefined};
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === '-h' || arg === '--help') {
+      console.log(USAGE);
+      process.exit(0);
+    }
+    if (arg === '--data') opts.data = argv[++i];
+    else if (arg === '--out') opts.out = argv[++i];
+    else if (arg === '--schema') opts.schema = argv[++i];
+    else if (arg === '--theme') opts.theme = argv[++i];
+    else if (arg === '--emit-data') {
+      const next = argv[i + 1];
+      opts.emitData = next && !next.startsWith('--') ? argv[++i] : '';
+    } else if (!opts.workspace) opts.workspace = arg;
+    else throw new Error(`未知参数: ${arg}`);
+  }
+  if (!opts.workspace) throw new Error(`缺少 workspace 参数\n\n${USAGE}`);
+  return opts;
+}
+
+const MIME = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.svg': 'image/svg+xml',
+  '.avif': 'image/avif',
+};
+
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+
+async function inlineImages(node, root) {
+  if (Array.isArray(node)) {
+    for (const item of node) await inlineImages(item, root);
+    return;
+  }
+  if (!node || typeof node !== 'object') return;
+
+  if (node.type === 'image' && typeof node.src === 'string' && !/^(https?:|data:)/i.test(node.src)) {
+    const file = path.resolve(root, node.src);
+    // Agent-authored data must not be able to pull arbitrary local files into
+    // a published page.
+    if (file !== root && !file.startsWith(root + path.sep)) {
+      throw new Error(`图片路径越出 workspace: ${node.src}`);
+    }
+    const ext = path.extname(file).toLowerCase();
+    const mime = MIME[ext];
+    if (!mime) throw new Error(`不支持的图片类型: ${node.src}（支持 ${Object.keys(MIME).join(' ')}）`);
+
+    const info = await stat(file).catch(() => null);
+    if (!info) throw new Error(`图片不存在: ${node.src}`);
+    if (info.size > MAX_IMAGE_BYTES) {
+      throw new Error(`图片过大: ${node.src}（${(info.size / 1024 / 1024).toFixed(1)} MB，上限 2 MB，先压缩）`);
+    }
+    const buf = await readFile(file);
+    node.src = `data:${mime};base64,${buf.toString('base64')}`;
+  }
+
+  for (const value of Object.values(node)) {
+    if (value && typeof value === 'object') await inlineImages(value, root);
+  }
+}
+
+function countBlocks(node) {
+  if (Array.isArray(node)) return node.reduce((sum, item) => sum + countBlocks(item), 0);
+  if (!node || typeof node !== 'object') return 0;
+  let count = typeof node.type === 'string' ? 1 : 0;
+  for (const [key, value] of Object.entries(node)) {
+    if (key !== 'src' && value && typeof value === 'object') count += countBlocks(value);
+  }
+  return count;
+}
+
+// Give every heading a stable anchor, then collect the ones the TOC lists.
+// IDs are positional (`section-1`), so Chinese or duplicate titles cannot collide.
+function collectToc(page) {
+  const items = [];
+  const depth = page.toc?.depth ?? 2;
+  let index = 0;
+
+  const walk = (blocks) => {
+    for (const block of blocks ?? []) {
+      if (block.type === 'heading') {
+        index += 1;
+        block.id = `section-${index}`;
+        const level = block.level ?? 2;
+        if (page.toc && level <= depth) items.push({id: block.id, text: block.text, level});
+      }
+      if (Array.isArray(block.blocks)) walk(block.blocks);
+    }
+  };
+  walk(page.blocks);
+
+  return items;
+}
+
+function formatErrors(errors) {
+  return (errors ?? [])
+    .map((e) => `  ${e.instancePath || '(root)'}: ${e.message}`)
+    .join('\n');
+}
+
+// A failing oneOf branch list is unreadable, so on failure re-check each block
+// against the single $defs entry its `type` names. The model gets "unknown
+// component type" or the exact field error, not 24 branch mismatches.
+function diagnoseBlocks(page, rootSchema, ajv) {
+  const defs = rootSchema.$defs ?? {};
+  const byType = new Map();
+  for (const [name, def] of Object.entries(defs)) {
+    const type = def?.properties?.type?.const;
+    if (typeof type === 'string') byType.set(type, name);
+  }
+
+  const cache = new Map();
+  const validateDef = (name) => {
+    if (!cache.has(name)) {
+      cache.set(name, ajv.compile({$schema: rootSchema.$schema, $defs: defs, $ref: `#/$defs/${name}`}));
+    }
+    return cache.get(name);
+  };
+
+  const errors = [];
+  const walk = (blocks, at) => {
+    if (!Array.isArray(blocks)) return;
+    blocks.forEach((block, i) => {
+      const path = `${at}/${i}`;
+      if (!block || typeof block !== 'object' || !block.type) {
+        errors.push(`  ${path}: 缺少 type`);
+        return;
+      }
+      const name = byType.get(block.type);
+      if (!name) {
+        errors.push(`  ${path}: 未知组件 type="${block.type}"`);
+        return;
+      }
+      const validate = validateDef(name);
+      if (!validate(block)) {
+        // Nested blocks are reported by the recursive walk, not as oneOf noise.
+        for (const e of validate.errors ?? []) {
+          if (!/^\/blocks(\/|$)/.test(e.instancePath)) errors.push(`  ${path}${e.instancePath}: ${e.message}`);
+        }
+      }
+      if (block.blocks !== undefined && !Array.isArray(block.blocks)) {
+        errors.push(`  ${path}/blocks: 必须是数组`);
+      }
+      if (Array.isArray(block.blocks)) walk(block.blocks, `${path}/blocks`);
+    });
+  };
+  walk(page.blocks, '/blocks');
+
+  return {errors, types: [...byType.keys()]};
+}
+
+async function main() {
+  const opts = parseArgs(process.argv.slice(2));
+  const root = path.resolve(opts.workspace);
+  const schemaPath = path.resolve(opts.schema ?? path.join(root, 'page.schema.json'));
+  const dataPath = path.resolve(opts.data ?? path.join(root, 'data.json'));
+  const outPath = path.resolve(opts.out ?? path.join(root, 'dist', 'page.html'));
+  const componentsDir = path.join(root, 'components');
+  const cssPath = path.join(root, 'theme.css');
+  // A bare name resolves under themes/; anything with a path separator is a path.
+  const themeRel = opts.theme && !/[\\/]/.test(opts.theme)
+    ? path.join('themes', opts.theme.endsWith('.css') ? opts.theme : `${opts.theme}.css`)
+    : opts.theme;
+  const themePath = themeRel ? path.resolve(root, themeRel) : path.join(root, 'themes', 'theme-emerald.css');
+
+  const [schema, page, styles] = await Promise.all([
+    readFile(schemaPath, 'utf8').then(JSON.parse),
+    readFile(dataPath, 'utf8').then(JSON.parse),
+    readFile(cssPath, 'utf8'),
+  ]);
+  const themeCss = await readFile(themePath, 'utf8').catch((error) => {
+    if (opts.theme) throw new Error(`主题不可读: ${themePath}（${error.code ?? error.message}）`);
+    return null; // legacy workspace: tokens still live inside theme.css
+  });
+  const css = themeCss ? `${themeCss}\n${styles}` : styles;
+
+  const ajv = new Ajv2020({allErrors: true, strict: false});
+  addFormats(ajv);
+  const validate = ajv.compile(schema);
+  if (!validate(page)) {
+    const {errors: blockErrors, types} = diagnoseBlocks(page, schema, ajv);
+    const general = blockErrors.length
+      ? (validate.errors ?? []).filter((e) => !/^\/blocks(\/|$)/.test(e.instancePath))
+      : (validate.errors ?? []);
+    const lines = [formatErrors(general), ...blockErrors].filter(Boolean);
+    if (!lines.length) lines.push('  结构不符合 schema');
+    if (blockErrors.some((line) => line.includes('未知组件'))) lines.push(`  可用组件: ${types.join(', ')}`);
+    throw new Error(`数据不符合 schema（${path.relative(root, dataPath)}）:\n${lines.join('\n')}`);
+  }
+
+  // Snapshot before any render-time mutation (heading ids, inlined images), so
+  // an emitted data.json stays portable and identical to what was validated.
+  const pageForData = opts.emitData === undefined ? null : structuredClone(page);
+  const toc = collectToc(page);
+
+  await inlineImages(page, root);
+
+  if (hasBlockType(page.blocks, 'diagram')) await renderDiagrams(page);
+
+  let mathDefs = '';
+  if (hasBlockType(page.blocks, 'formula')) {
+    const {createMathRenderer} = await import('./math.mjs');
+    const math = await createMathRenderer();
+    renderFormulas(page, math);
+    mathDefs = math.defs();
+  }
+
+  const eta = new Eta({views: componentsDir, autoEscape: true, cache: false});
+  const html = eta.render('page', {page, css, chart: renderChart, highlight: highlightCode, toc, mathDefs});
+
+  const external = html.match(/<(?:script|link|img)\b[^>]*(?:src|href)="(?:https?:)?\/\/[^"]*"/gi);
+  if (external) {
+    console.warn(`警告: 产物含 ${external.length} 处外部资源引用，单文件承诺被破坏:\n${external.slice(0, 5).join('\n')}`);
+  }
+
+  await mkdir(path.dirname(outPath), {recursive: true});
+  await writeFile(outPath, html);
+
+  const sizeKb = (Buffer.byteLength(html) / 1024).toFixed(1);
+  console.log(`已生成 ${outPath}（${sizeKb} KB，${countBlocks(page.blocks)} 个块）`);
+
+  if (pageForData) {
+    const dataOut = opts.emitData
+      ? path.resolve(opts.emitData)
+      : path.join(path.dirname(outPath), 'data.json');
+    await mkdir(path.dirname(dataOut), {recursive: true});
+    await writeFile(dataOut, JSON.stringify(pageForData, null, 2) + '\n');
+    console.log(`已输出数据 ${dataOut}`);
+  }
+}
+
+main().catch((error) => {
+  console.error(`错误: ${error.message}`);
+  process.exit(1);
+});

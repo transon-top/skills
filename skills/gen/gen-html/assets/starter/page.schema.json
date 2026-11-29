@@ -1,0 +1,306 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/gen-html/page.schema.json",
+  "title": "StaticPage",
+  "description": "A single static HTML page. $defs.Block is the component whitelist: the model may only emit these types.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "blocks"],
+  "properties": {
+    "lang": {"type": "string", "maxLength": 12},
+    "title": {"type": "string", "minLength": 1, "maxLength": 120},
+    "subtitle": {"type": "string", "maxLength": 200},
+    "description": {"type": "string", "maxLength": 300},
+    "meta": {"type": "array", "items": {"$ref": "#/$defs/ShortText"}, "maxItems": 6},
+    "footer": {"type": "string", "maxLength": 300},
+    "toc": {
+      "type": "object",
+      "description": "Enables the table of contents. Headings are collected automatically; there is no toc block.",
+      "additionalProperties": false,
+      "properties": {
+        "title": {"type": "string", "maxLength": 40},
+        "depth": {"enum": [2, 3], "default": 2}
+      }
+    },
+    "blocks": {"type": "array", "items": {"$ref": "#/$defs/Block"}, "maxItems": 200}
+  },
+  "$defs": {
+    "ShortText": {"type": "string", "maxLength": 200},
+    "Text": {"type": "string", "maxLength": 4000},
+    "Cell": {"type": "string", "maxLength": 500},
+    "Label": {"type": "string", "minLength": 1, "maxLength": 80},
+    "Href": {
+      "type": "string",
+      "maxLength": 2000,
+      "pattern": "^(https?://|mailto:|#|/|\\.{1,2}/)[^\\s\"'<>]*$"
+    },
+    "ImageSrc": {"type": "string", "minLength": 1, "maxLength": 2000000, "pattern": "^[^\\s\"'<>]+$"},
+    "Link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "href"],
+      "properties": {
+        "label": {"$ref": "#/$defs/Label"},
+        "href": {"$ref": "#/$defs/Href"}
+      }
+    },
+    "Block": {
+      "oneOf": [
+        {"$ref": "#/$defs/HeadingBlock"},
+        {"$ref": "#/$defs/TextBlock"},
+        {"$ref": "#/$defs/ListBlock"},
+        {"$ref": "#/$defs/TableBlock"},
+        {"$ref": "#/$defs/CardBlock"},
+        {"$ref": "#/$defs/CodeBlock"},
+        {"$ref": "#/$defs/CalloutBlock"},
+        {"$ref": "#/$defs/ImageBlock"},
+        {"$ref": "#/$defs/ChartBlock"},
+        {"$ref": "#/$defs/FormulaBlock"},
+        {"$ref": "#/$defs/DiagramBlock"},
+        {"$ref": "#/$defs/CompareBlock"},
+        {"$ref": "#/$defs/StatsBlock"},
+        {"$ref": "#/$defs/TimelineBlock"},
+        {"$ref": "#/$defs/StepsBlock"},
+        {"$ref": "#/$defs/DividerBlock"}
+      ]
+    },
+    "HeadingBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "text"],
+      "properties": {
+        "type": {"const": "heading"},
+        "level": {"enum": [2, 3, 4], "default": 2},
+        "text": {"$ref": "#/$defs/ShortText"}
+      }
+    },
+    "TextBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "text"],
+      "properties": {
+        "type": {"const": "text"},
+        "text": {"$ref": "#/$defs/Text"},
+        "lead": {"type": "boolean"}
+      }
+    },
+    "ListBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "items"],
+      "properties": {
+        "type": {"const": "list"},
+        "ordered": {"type": "boolean"},
+        "items": {"type": "array", "items": {"$ref": "#/$defs/Cell"}, "minItems": 1, "maxItems": 30}
+      }
+    },
+    "TableBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "head", "rows"],
+      "properties": {
+        "type": {"const": "table"},
+        "head": {"type": "array", "items": {"$ref": "#/$defs/Label"}, "minItems": 1, "maxItems": 8},
+        "rows": {
+          "type": "array",
+          "description": "Each row should have the same cell count as head; the renderer does not pad missing cells.",
+          "items": {"type": "array", "items": {"$ref": "#/$defs/Cell"}, "minItems": 1, "maxItems": 10},
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "caption": {"$ref": "#/$defs/ShortText"}
+      }
+    },
+    "CardBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {"const": "card"},
+        "title": {"$ref": "#/$defs/Label"},
+        "text": {"$ref": "#/$defs/Text"},
+        "blocks": {"type": "array", "items": {"$ref": "#/$defs/Block"}, "maxItems": 12},
+        "links": {"type": "array", "items": {"$ref": "#/$defs/Link"}, "maxItems": 6}
+      }
+    },
+    "CodeBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "code"],
+      "properties": {
+        "type": {"const": "code"},
+        "code": {"type": "string", "maxLength": 8000},
+        "language": {"type": "string", "maxLength": 20, "pattern": "^[A-Za-z0-9+#._-]*$"},
+        "filename": {"type": "string", "maxLength": 80}
+      }
+    },
+    "CalloutBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "tone", "text"],
+      "properties": {
+        "type": {"const": "callout"},
+        "tone": {"enum": ["info", "warn", "danger", "success"]},
+        "title": {"$ref": "#/$defs/Label"},
+        "text": {"$ref": "#/$defs/Text"}
+      }
+    },
+    "ImageBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "src", "alt"],
+      "properties": {
+        "type": {"const": "image"},
+        "src": {"$ref": "#/$defs/ImageSrc"},
+        "alt": {"type": "string", "minLength": 1, "maxLength": 300},
+        "caption": {"$ref": "#/$defs/ShortText"}
+      }
+    },
+    "ChartBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "kind", "data"],
+      "properties": {
+        "type": {"const": "chart"},
+        "kind": {"enum": ["bar", "line", "pie"]},
+        "title": {"$ref": "#/$defs/Label"},
+        "note": {"$ref": "#/$defs/ShortText"},
+        "data": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "value"],
+            "properties": {
+              "label": {"type": "string", "minLength": 1, "maxLength": 40},
+              "value": {"type": "number", "minimum": 0}
+            }
+          }
+        }
+      }
+    },
+    "FormulaBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "tex"],
+      "properties": {
+        "type": {"const": "formula"},
+        "tex": {"type": "string", "minLength": 1, "maxLength": 1200},
+        "caption": {"$ref": "#/$defs/ShortText"}
+      }
+    },
+    "DiagramBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "source"],
+      "properties": {
+        "type": {"const": "diagram"},
+        "source": {"type": "string", "minLength": 1, "maxLength": 20000},
+        "caption": {"$ref": "#/$defs/ShortText"}
+      }
+    },
+    "CompareBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "options"],
+      "properties": {
+        "type": {"const": "compare"},
+        "title": {"$ref": "#/$defs/Label"},
+        "verdict": {"$ref": "#/$defs/Text"},
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": {
+              "name": {"$ref": "#/$defs/Label"},
+              "summary": {"$ref": "#/$defs/ShortText"},
+              "pros": {"type": "array", "items": {"$ref": "#/$defs/Cell"}, "maxItems": 6},
+              "cons": {"type": "array", "items": {"$ref": "#/$defs/Cell"}, "maxItems": 6},
+              "bestFor": {"$ref": "#/$defs/ShortText"}
+            }
+          }
+        }
+      }
+    },
+    "StatsBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "items"],
+      "properties": {
+        "type": {"const": "stats"},
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "value"],
+            "properties": {
+              "label": {"$ref": "#/$defs/Label"},
+              "value": {"type": "string", "minLength": 1, "maxLength": 40},
+              "note": {"type": "string", "maxLength": 80}
+            }
+          }
+        }
+      }
+    },
+    "TimelineBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "items"],
+      "properties": {
+        "type": {"const": "timeline"},
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["time", "title"],
+            "properties": {
+              "time": {"type": "string", "minLength": 1, "maxLength": 40},
+              "title": {"$ref": "#/$defs/Label"},
+              "text": {"type": "string", "maxLength": 500}
+            }
+          }
+        }
+      }
+    },
+    "StepsBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "items"],
+      "properties": {
+        "type": {"const": "steps"},
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title"],
+            "properties": {
+              "title": {"$ref": "#/$defs/Label"},
+              "text": {"type": "string", "maxLength": 500}
+            }
+          }
+        }
+      }
+    },
+    "DividerBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {"type": {"const": "divider"}}
+    }
+  }
+}

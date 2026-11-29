@@ -1,0 +1,5 @@
+<nav class="toc" aria-label="目录">
+<ol>
+<% for (const item of it.items) { %><li class="toc-level-<%= item.level %>"><a href="#<%= item.id %>"><%= item.text %></a></li>
+<% } %></ol>
+</nav>

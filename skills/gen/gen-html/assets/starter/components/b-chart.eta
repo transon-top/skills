@@ -1,0 +1,4 @@
+<figure class="chart-figure">
+<%~ it.chart(it.block) %>
+<% if (it.block.title || it.block.note) { %><figcaption><%= it.block.title || '' %><% if (it.block.title && it.block.note) { %> · <% } %><%= it.block.note || '' %></figcaption>
+<% } %></figure>

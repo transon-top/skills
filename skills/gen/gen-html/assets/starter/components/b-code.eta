@@ -1,0 +1,4 @@
+<figure class="code">
+<% if (it.block.filename || it.block.language) { %><figcaption><span><%= it.block.filename || '' %></span><span class="code-lang"><%= it.block.language || '' %></span></figcaption>
+<% } %><pre><code class="hljs"><%~ it.highlight(it.block.code, it.block.language) %></code></pre>
+</figure>

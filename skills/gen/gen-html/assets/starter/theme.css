@@ -1,0 +1,886 @@
+/* Component styles only. Colors, type and spacing come from
+   themes/theme-*.css; switch with `render.mjs --theme <name>`.
+   The print block below pins page colors regardless of theme. */
+
+/* Code blocks keep one palette across themes; only the OS light/dark
+   setting switches it. Official Ayu Light / Ayu Dark surfaces. */
+:root {
+  --code-bg: #fafafa;
+  --code-fg: #5c6166;
+  --code-comment: #727378;
+  --code-keyword: #c05205;
+  --code-string: #5e7e00;
+  --code-constant: #8e5cc0;
+  --code-function: #996b00;
+  --code-entity: #147aaf;
+  --code-tag: #277c99;
+  --code-operator: #d63819;
+  --code-special: #aa6218;
+  --code-regexp: #2e8166;
+  --code-markup: #e41818;
+}
+
+/* Screen-only: printed code blocks always use the light palette. */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --code-bg: #0b0e14;
+    --code-fg: #bfbdb6;
+    --code-comment: #728191;
+    --code-keyword: #ff8f40;
+    --code-string: #aad94c;
+    --code-constant: #d2a6ff;
+    --code-function: #ffb454;
+    --code-entity: #59c2ff;
+    --code-tag: #39bae6;
+    --code-operator: #f29668;
+    --code-special: #e6c08a;
+    --code-regexp: #95e6cb;
+    --code-markup: #f07178;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.75;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+.layout {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 56px 24px 88px;
+}
+.page {
+  max-width: none;
+}
+
+a {
+  color: var(--accent);
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  text-underline-offset: 3px;
+}
+a:hover {
+  text-decoration-color: currentColor;
+}
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.page-head {
+  margin-bottom: 36px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--line);
+}
+h1 {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4.4vw, 2.9rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+.subtitle {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+.meta {
+  margin: 16px 0 0;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+/* Table of contents: collapsed list on narrow screens (a hairline row, not a
+   card); on wide ones the rail hangs in the left margin so the content column
+   stays centered in the viewport. */
+.toc-mobile {
+  margin: 0 0 32px;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.toc-mobile summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  list-style: none;
+}
+.toc-mobile summary::-webkit-details-marker {
+  display: none;
+}
+/* Chevron flips on open; the only affordance once the card chrome is gone. */
+.toc-mobile summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  margin-right: 2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translate(-2px);
+  transition: transform 0.15s ease;
+}
+.toc-mobile[open] summary::after {
+  transform: rotate(-135deg) translate(-2px);
+}
+.toc-mobile[open] summary {
+  margin-bottom: 10px;
+}
+/* Room above the bottom rule; the last link's own padding is not enough. */
+.toc-mobile[open] {
+  padding-bottom: 10px;
+}
+
+.toc-rail {
+  display: none;
+}
+.toc-inner {
+  /* Frame for the scroll edges: positioned so the gradients pin to its exact
+     box, not to the padding box of the scroller. */
+  position: relative;
+}
+.toc-scroll {
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+  /* No card, so no scrollbar either: a floating track would read as a stray
+     rule. Lists still scroll by wheel; links keep themselves in view on focus. */
+  scrollbar-width: none;
+  padding: 4px 0;
+}
+.toc-scroll::-webkit-scrollbar {
+  display: none;
+}
+/* Soften the scroll edges: page-background gradients laid over the frame,
+   shown only while there is more list beyond that edge (classes set by the
+   toc script). Absolute, so they can sit a hair outside the box. */
+.toc-inner::before,
+.toc-inner::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  height: 24px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+/* Eased multi-stop ramp: stays dense through the edge and tapers gently, so
+   the fade reads deeper and smoother than a straight linear ramp. */
+.toc-inner::before {
+  top: -2px;
+  background: linear-gradient(
+    var(--bg) 0,
+    color-mix(in srgb, var(--bg) 96%, transparent) 4px,
+    color-mix(in srgb, var(--bg) 82%, transparent) 9px,
+    color-mix(in srgb, var(--bg) 60%, transparent) 14px,
+    color-mix(in srgb, var(--bg) 36%, transparent) 18px,
+    color-mix(in srgb, var(--bg) 16%, transparent) 21px,
+    transparent 24px
+  );
+}
+.toc-inner::after {
+  bottom: -2px;
+  background: linear-gradient(
+    transparent 0,
+    color-mix(in srgb, var(--bg) 16%, transparent) 3px,
+    color-mix(in srgb, var(--bg) 36%, transparent) 6px,
+    color-mix(in srgb, var(--bg) 60%, transparent) 10px,
+    color-mix(in srgb, var(--bg) 82%, transparent) 15px,
+    color-mix(in srgb, var(--bg) 96%, transparent) 20px,
+    var(--bg) 24px
+  );
+}
+.toc-inner.can-scroll-up::before,
+.toc-inner.can-scroll-down::after {
+  opacity: 1;
+}
+.toc-title {
+  margin: 0 0 10px;
+  padding-left: 12px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.toc ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.toc li {
+  margin: 0;
+}
+.toc a {
+  display: block;
+  padding: 5px 10px;
+  border-left: 2px solid transparent;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.toc a:hover {
+  color: var(--text);
+}
+.toc a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.toc .toc-level-2 > a {
+  color: var(--text);
+}
+.toc .toc-level-3 > a {
+  padding-left: 22px;
+  font-size: 0.84rem;
+}
+.toc a.is-active {
+  border-left-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+h2 {
+  margin: 56px 0 14px;
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+h2,
+h3,
+h4 {
+  scroll-margin-top: 24px;
+}
+h3 {
+  margin: 32px 0 10px;
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+h4 {
+  margin: 24px 0 6px;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+p {
+  margin: 0 0 16px;
+}
+.lead {
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+ul,
+ol {
+  margin: 0 0 18px;
+  padding-left: 1.4em;
+}
+li {
+  margin: 6px 0;
+}
+li::marker {
+  color: var(--muted);
+}
+
+/* Tables sit in a card so they read as data panels, not stray hairlines. */
+.table-wrap {
+  margin: 28px 0;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+}
+th,
+td {
+  padding: 12px 20px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  padding-top: 14px;
+  padding-bottom: 10px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+tbody tr:hover {
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+.table-wrap figcaption {
+  margin: 0;
+  padding: 0 20px 14px;
+}
+figcaption {
+  margin-top: 8px;
+  font-size: 0.83rem;
+  color: var(--muted);
+}
+
+.card {
+  margin: 28px 0;
+  padding: 26px 28px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.card-title {
+  margin: 0 0 10px;
+  font-size: 1.06rem;
+  font-weight: 600;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 8px 0 0;
+  font-weight: 500;
+}
+
+.code {
+  margin: 28px 0;
+  overflow: hidden;
+  background: var(--code-bg);
+  color: var(--code-fg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.code figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 20px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+.code-lang {
+  color: var(--muted);
+}
+/* highlight.js token classes; emitted only for registered code languages. */
+.hljs-comment,
+.hljs-quote { color: var(--code-comment); }
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-doctag { color: var(--code-keyword); }
+.hljs-string,
+.hljs-attr,
+.hljs-template-tag,
+.hljs-template-variable { color: var(--code-string); }
+.hljs-number,
+.hljs-symbol,
+.hljs-built_in,
+.hljs-variable.language_ { color: var(--code-constant); }
+.hljs-title,
+.hljs-section { color: var(--code-function); }
+.hljs-title.class_,
+.hljs-type { color: var(--code-entity); }
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class { color: var(--code-tag); }
+.hljs-operator,
+.hljs-punctuation { color: var(--code-operator); }
+.hljs-meta,
+.hljs-bullet,
+.hljs-link { color: var(--code-special); }
+.hljs-regexp { color: var(--code-regexp); }
+.hljs-deletion { color: var(--code-markup); }
+pre {
+  margin: 0;
+  padding: 18px 20px;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+p code,
+li code,
+td code {
+  padding: 1px 6px;
+  background: color-mix(in srgb, var(--line) 60%, var(--surface));
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+
+.callout {
+  --tone: var(--muted);
+  display: flex;
+  gap: 14px;
+  margin: 26px 0;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--tone) 28%, var(--line));
+  border-radius: 14px;
+}
+.callout-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 6px;
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  border-radius: 9px;
+  color: var(--tone);
+}
+.callout-body {
+  min-width: 0;
+}
+.callout p:last-child {
+  margin: 0;
+}
+.callout-title {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+.callout-info { --tone: var(--info); background: var(--tint-info); }
+.callout-warn { --tone: var(--warn); background: var(--tint-warn); }
+.callout-danger { --tone: var(--danger); background: var(--tint-danger); }
+.callout-success { --tone: var(--ok); background: var(--tint-ok); }
+
+.image {
+  margin: 28px 0;
+}
+.image img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.chart-figure {
+  margin: 28px 0;
+  padding: 18px 20px 10px;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--font);
+}
+.chart .grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.chart .axis-line {
+  stroke: var(--muted);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+.chart .axis {
+  fill: var(--muted);
+  font-size: 11px;
+}
+.chart .val {
+  fill: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+}
+.chart .line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chart .dot {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+/* Slice labels land on fills of any lightness; a surface-colored halo keeps
+   them readable wherever the slice falls on the palette. */
+.chart .slice {
+  fill: var(--text);
+  stroke: var(--surface);
+  stroke-width: 3px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  font-size: 12px;
+  font-weight: 600;
+}
+.chart-empty {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Diagrams: pele renders Mermaid to inline SVG at build time and reads its
+   colors from --pele-* on the svg, so light, dark and print follow the theme
+   tokens without per-diagram options or runtime scripts. */
+.diagram {
+  margin: 28px 0;
+}
+.diagram-scroll {
+  padding: 20px;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.diagram svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  --pele-bg: var(--surface);
+  --pele-fg: var(--text);
+  --pele-muted: var(--muted);
+  --pele-line: var(--muted);
+  --pele-surface: color-mix(in srgb, var(--text) 4%, var(--surface));
+  --pele-surface-alt: color-mix(in srgb, var(--text) 8%, var(--surface));
+  --pele-border: var(--muted);
+  --pele-accent: var(--accent);
+  --pele-radius: var(--radius);
+  --pele-font: var(--font);
+  --pele-series-1: var(--chart-1);
+  --pele-series-2: var(--chart-2);
+  --pele-series-3: var(--chart-3);
+  --pele-series-4: var(--chart-4);
+  --pele-series-5: var(--chart-5);
+  --pele-series-6: var(--chart-6);
+  --pele-series-7: var(--chart-2);
+  --pele-series-8: var(--chart-4);
+}
+
+/* Formulas: MathJax typesets TeX to inline SVG at build time, so no math
+   fonts or scripts load at runtime. Long equations scroll instead of shrink. */
+.formula {
+  margin: 26px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.formula figcaption {
+  text-align: center;
+}
+mjx-container[jax="SVG"] {
+  direction: ltr;
+}
+mjx-container[jax="SVG"][display="true"] {
+  display: block;
+  margin: 0;
+  text-align: center;
+}
+mjx-container[jax="SVG"] > svg {
+  overflow: visible;
+  min-height: 1px;
+  min-width: 1px;
+}
+/* Screen-reader MathML; the visible SVG is aria-hidden. */
+mjx-assistive-mml {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  clip: rect(1px, 1px, 1px, 1px);
+  padding: 1px 0 0 0 !important;
+  border: 0 !important;
+  display: block !important;
+  width: auto !important;
+  height: auto !important;
+  overflow: hidden !important;
+  user-select: none;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 28px 0;
+}
+.stats > div {
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.stat dt {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+.stat dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.stat-note {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--font);
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.compare {
+  margin: 28px 0;
+}
+.compare-title {
+  margin: 0 0 14px;
+}
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+.compare-option {
+  margin: 0;
+  padding: 22px 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.compare-option h4 {
+  margin: 0 0 6px;
+  font-size: 1.02rem;
+}
+.compare-summary {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.compare-option ul {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.compare-option li {
+  position: relative;
+  margin: 6px 0;
+  padding-left: 20px;
+  font-size: 0.92rem;
+}
+.compare-option li::before {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: 700;
+}
+.pros li::before {
+  content: "+";
+  color: var(--ok);
+}
+.cons li::before {
+  content: "−";
+  color: var(--danger);
+}
+.compare-best {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+.compare-best span {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.76rem;
+}
+.timeline {
+  position: relative;
+  margin: 26px 0;
+  padding: 0;
+  list-style: none;
+}
+.timeline::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  /* 5px = dot center: the 10px dot has no border. */
+  left: 5px;
+  width: 1px;
+  background: var(--line);
+}
+.timeline li {
+  position: relative;
+  margin: 0;
+  padding: 0 0 24px 28px;
+}
+.timeline li:last-child {
+  padding-bottom: 0;
+}
+.timeline li::before {
+  content: "";
+  position: absolute;
+  /* Center the dot on the first line of text, not on the list item box. */
+  top: 7px;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.timeline-time {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.timeline-title {
+  margin: 2px 0 4px;
+  font-weight: 600;
+}
+
+.steps {
+  margin: 26px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.steps li {
+  position: relative;
+  margin: 0;
+  padding: 0 0 22px 46px;
+  counter-increment: step;
+}
+.steps li:last-child {
+  padding-bottom: 0;
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  top: -1px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  background: var(--accent-soft);
+  border-radius: 10px;
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.step-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+hr {
+  margin: 48px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.page-foot {
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  font-size: 0.82rem;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .layout { padding: 36px 18px 64px; }
+  h2 { margin-top: 44px; }
+  .card { padding: 22px 20px; }
+  .chart-figure { padding: 14px 14px 8px; }
+  .diagram-scroll { padding: 14px; }
+  th,
+  td { padding: 10px 14px; }
+  th { white-space: nowrap; }
+  /* Keep short row labels from breaking into one character per line. */
+  .table-wrap td:first-child { min-width: 4.5em; }
+  /* Keep SVG labels at a readable size; the figure scrolls instead of shrinking the drawing. */
+  .chart { min-width: 680px; }
+  /* Multi-column tables scroll sideways instead of squeezing Chinese into 2-character lines. */
+  .table-wrap table { min-width: 520px; }
+}
+
+/* With an inline TOC the head rule would sit right above the TOC's own top
+   rule, so it only stays when the TOC hangs in the side margin. */
+@media screen and (max-width: 1359.98px) {
+  .layout.with-toc .page-head { border-bottom: 0; }
+}
+
+/* Wide enough for the centered content column plus a 200px rail in the left
+   margin. Below this the rail would overlap the text, so use the card. */
+@media (min-width: 1360px) {
+  .layout.with-toc { position: relative; }
+  .toc-mobile { display: none; }
+  .toc-rail {
+    display: block;
+    position: absolute;
+    top: 56px;
+    bottom: 88px;
+    width: 200px;
+    right: calc(100% + 24px);
+  }
+  .toc-inner {
+    position: sticky;
+    top: 32px;
+  }
+}
+
+@media print {
+  :root {
+    --bg: #ffffff;
+    --surface: #ffffff;
+  }
+  .layout { max-width: none; padding: 0; }
+  .toc-rail,
+  .toc-mobile { display: none; }
+  /* No scrolling on paper: scale over-wide formulas and diagrams to the page. */
+  .formula { overflow: visible; }
+  .formula mjx-container[jax="SVG"] > svg { max-width: 100%; height: auto; }
+  .diagram-scroll { min-width: 0 !important; overflow: visible; }
+  .diagram svg { max-width: 100%; height: auto; }
+  .table-wrap { overflow: visible; }
+  .card,
+  .code,
+  .callout,
+  .chart-figure,
+  figure { break-inside: avoid; }
+  h2,
+  h3,
+  h4 { break-after: avoid; }
+  figcaption { break-before: avoid; }
+  a { color: inherit; text-decoration: none; }
+}

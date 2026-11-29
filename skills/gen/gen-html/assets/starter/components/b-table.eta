@@ -1,0 +1,9 @@
+<figure class="table-wrap">
+<table>
+<thead><tr><% for (const cell of it.block.head) { %><th scope="col"><%= cell %></th><% } %></tr></thead>
+<tbody>
+<% for (const row of it.block.rows) { %><tr><% for (const cell of row) { %><td><%= cell %></td><% } %></tr>
+<% } %></tbody>
+</table>
+<% if (it.block.caption) { %><figcaption><%= it.block.caption %></figcaption><% } %>
+</figure>

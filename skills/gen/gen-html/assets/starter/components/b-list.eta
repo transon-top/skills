@@ -1,0 +1,7 @@
+<% if (it.block.ordered) { %><ol>
+<% for (const item of it.block.items) { %><li><%= item %></li>
+<% } %></ol>
+<% } else { %><ul>
+<% for (const item of it.block.items) { %><li><%= item %></li>
+<% } %></ul>
+<% } %>

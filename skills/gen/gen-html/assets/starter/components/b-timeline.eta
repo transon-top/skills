@@ -1,0 +1,7 @@
+<ol class="timeline">
+<% for (const item of it.block.items) { %><li>
+<p class="timeline-time"><%= item.time %></p>
+<p class="timeline-title"><%= item.title %></p>
+<% if (item.text) { %><p><%= item.text %></p>
+<% } %></li>
+<% } %></ol>

@@ -1,0 +1,17 @@
+{
+  "name": "transon-top-skills",
+  "version": "1.0.4",
+  "description": "",
+  "packageManager": "pnpm@11.28.2",
+  "scripts": {
+    "lint:md": "markdownlint-cli2 \"**/*.md\" \"!**/node_modules\"",
+    "lint:md:fix": "markdownlint-cli2 --fix \"**/*.md\" \"!**/node_modules\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "markdownlint-cli2": "^0.23.2"
+  }
+}

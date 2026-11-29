@@ -1,0 +1,6 @@
+<dl class="stats">
+<% for (const item of it.block.items) { %><div class="stat">
+<dt><%= item.label %></dt>
+<dd><%= item.value %><% if (item.note) { %><span class="stat-note"><%= item.note %></span><% } %></dd>
+</div>
+<% } %></dl>

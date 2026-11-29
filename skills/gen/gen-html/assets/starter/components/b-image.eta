@@ -1,0 +1,4 @@
+<figure class="image">
+<img src="<%= it.block.src %>" alt="<%= it.block.alt %>">
+<% if (it.block.caption) { %><figcaption><%= it.block.caption %></figcaption><% } %>
+</figure>

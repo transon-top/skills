@@ -1,0 +1,15 @@
+<%
+const icons = {
+  info: '<circle cx="8" cy="8" r="6.5"/><path d="M8 4.9v.01M8 7.3v3.9"/>',
+  warn: '<path d="M8 1.9 15 14H1z"/><path d="M8 6v3.6M8 11.8v.01"/>',
+  danger: '<circle cx="8" cy="8" r="6.5"/><path d="m5.8 5.8 4.4 4.4m0-4.4-4.4 4.4"/>',
+  success: '<circle cx="8" cy="8" r="6.5"/><path d="m5 8.2 2.1 2.1 4.1-4.3"/>'
+};
+%>
+<aside class="callout callout-<%= it.block.tone %>">
+  <svg class="callout-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><%~ icons[it.block.tone] %></svg>
+  <div class="callout-body">
+<% if (it.block.title) { %><p class="callout-title"><%= it.block.title %></p>
+<% } %><p><%= it.block.text %></p>
+  </div>
+</aside>

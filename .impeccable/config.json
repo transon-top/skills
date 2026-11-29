@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "skills/gen/gen-html/assets/gallery/theme-*.html"
+        ],
+        "createdAt": "2026-11-29T05:21:09.423Z",
+        "reason": "Agent: detector resolves dark-mode --text/--muted (#e7e9ec/#9aa3ad) against literal #ffffff; measured against the real --bg they are 14.8:1 and 7.0:1, so the low-contrast findings at lines 719/720/857 are false positives from static custom-property resolution"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "skills/gen/gen-html/assets/gallery/theme-*.html"
+        ],
+        "createdAt": "2026-11-29T05:34:14.922Z",
+        "reason": "gallery is a component fixture that intentionally mirrors theme.css type scale; finding predates the formula change and the scale is the shared design token, not page-specific"
+      },
+      {
+        "rule": "repeated-container-text",
+        "value": "*",
+        "files": [
+          "skills/gen/gen-html/assets/gallery/theme-*.html"
+        ],
+        "createdAt": "2026-11-29T06:44:19.062Z",
+        "reason": "gallery is a component fixture: the repeated literal is 个块 in three deliberately parallel ts/go/python code samples demonstrating the code block; removing two would remove the examples"
+      }
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="<%= it.page.lang || 'zh-CN' %>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= it.page.title %></title>
+<% if (it.page.description) { %><meta name="description" content="<%= it.page.description %>">
+<% } %><style><%~ it.css %></style>
+</head>
+<body>
+<div class="layout<%= it.toc.length ? ' with-toc' : '' %>">
+<main class="page">
+<header class="page-head">
+<h1><%= it.page.title %></h1>
+<% if (it.page.subtitle) { %><p class="subtitle"><%= it.page.subtitle %></p>
+<% } %><% if (it.page.meta && it.page.meta.length) { %><p class="meta"><%= it.page.meta.join(' · ') %></p>
+<% } %></header>
+<% if (it.toc.length) { %><details class="toc-mobile">
+<summary><%= it.page.toc.title || '目录' %></summary>
+<%~ include('toc-list', {items: it.toc}) %>
+</details>
+<% } %><%~ include('blocks', {blocks: it.page.blocks}) %>
+<% if (it.page.footer) { %><footer class="page-foot"><%= it.page.footer %></footer>
+<% } %></main>
+<% if (it.toc.length) { %><aside class="toc-rail">
+<div class="toc-inner">
+<div class="toc-scroll">
+<p class="toc-title"><%= it.page.toc.title || '目录' %></p>
+<%~ include('toc-list', {items: it.toc}) %>
+</div>
+</div>
+</aside>
+<%~ include('toc-script') %>
+<% } %></div>
+<% if (it.mathDefs) { %><%~ it.mathDefs %>
+<% } %></body>
+</html>

@@ -1,0 +1,6 @@
+<figure class="diagram">
+<div class="diagram-scroll"<% if (it.block.width > 560) { %> style="min-width:<%= Math.min(it.block.width, 700) %>px"<% } %>>
+<%~ it.block.svg %>
+</div>
+<% if (it.block.caption) { %><figcaption><%= it.block.caption %></figcaption>
+<% } %></figure>

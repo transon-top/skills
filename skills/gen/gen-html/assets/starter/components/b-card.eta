@@ -1,0 +1,6 @@
+<section class="card">
+<% if (it.block.title) { %><h3 class="card-title"><%= it.block.title %></h3>
+<% } %><% if (it.block.text) { %><p><%= it.block.text %></p>
+<% } %><% if (it.block.blocks && it.block.blocks.length) { %><%~ include('blocks', {blocks: it.block.blocks}) %>
+<% } %><% if (it.block.links && it.block.links.length) { %><p class="links"><% for (const link of it.block.links) { %><a href="<%= link.href %>"><%= link.label %></a><% } %></p>
+<% } %></section>
