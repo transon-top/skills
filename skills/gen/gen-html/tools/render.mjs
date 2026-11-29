@@ -77,10 +77,10 @@ function renderFormulas(page, math) {
   walk(page.blocks, '/blocks');
 }
 
-const USAGE = `用法: node render.mjs <workspace> [--data <file>] [--out <file>] [--schema <file>] [--theme <name|file>] [--emit-data [file]]
+const USAGE = `用法: node render.mjs <workspace> [--data <file>] [--out <file>] [--schema <file>] [--theme <name|file>]
 
-默认只产出 HTML。加 --emit-data 时，额外把校验通过的数据写成 data.json
-（不给路径则写到产物同目录）。
+每次渲染都产出两个文件：HTML，以及和它同目录同名的 .json
+（校验通过的数据快照，图片保留原始路径）。
 
 --theme 选主题 token：给名字时读 <workspace>/themes/<name>.css，给路径时按
 workspace 相对路径（或绝对路径）读。省略时用 themes/theme-emerald.css；
@@ -94,7 +94,7 @@ workspace 需要:
   data.json          默认数据文件`;
 
 function parseArgs(argv) {
-  const opts = {workspace: null, data: null, out: null, schema: null, theme: null, emitData: undefined};
+  const opts = {workspace: null, data: null, out: null, schema: null, theme: null};
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '-h' || arg === '--help') {
@@ -105,10 +105,7 @@ function parseArgs(argv) {
     else if (arg === '--out') opts.out = argv[++i];
     else if (arg === '--schema') opts.schema = argv[++i];
     else if (arg === '--theme') opts.theme = argv[++i];
-    else if (arg === '--emit-data') {
-      const next = argv[i + 1];
-      opts.emitData = next && !next.startsWith('--') ? argv[++i] : '';
-    } else if (!opts.workspace) opts.workspace = arg;
+    else if (!opts.workspace) opts.workspace = arg;
     else throw new Error(`未知参数: ${arg}`);
   }
   if (!opts.workspace) throw new Error(`缺少 workspace 参数\n\n${USAGE}`);
@@ -265,7 +262,11 @@ async function main() {
 
   const [schema, page, styles] = await Promise.all([
     readFile(schemaPath, 'utf8').then(JSON.parse),
-    readFile(dataPath, 'utf8').then(JSON.parse),
+    readFile(dataPath, 'utf8')
+      .catch((error) => {
+        throw new Error(`数据不可读: ${dataPath}（${error.code ?? error.message}）；用 --data 指定数据文件，或把数据写到 <workspace>/data.json`);
+      })
+      .then(JSON.parse),
     readFile(cssPath, 'utf8'),
   ]);
   const themeCss = await readFile(themePath, 'utf8').catch((error) => {
@@ -289,8 +290,8 @@ async function main() {
   }
 
   // Snapshot before any render-time mutation (heading ids, inlined images), so
-  // an emitted data.json stays portable and identical to what was validated.
-  const pageForData = opts.emitData === undefined ? null : structuredClone(page);
+  // the exported JSON stays portable and identical to what was validated.
+  const pageForData = structuredClone(page);
   const toc = collectToc(page);
 
   await inlineImages(page, root);
@@ -319,14 +320,10 @@ async function main() {
   const sizeKb = (Buffer.byteLength(html) / 1024).toFixed(1);
   console.log(`已生成 ${outPath}（${sizeKb} KB，${countBlocks(page.blocks)} 个块）`);
 
-  if (pageForData) {
-    const dataOut = opts.emitData
-      ? path.resolve(opts.emitData)
-      : path.join(path.dirname(outPath), 'data.json');
-    await mkdir(path.dirname(dataOut), {recursive: true});
-    await writeFile(dataOut, JSON.stringify(pageForData, null, 2) + '\n');
-    console.log(`已输出数据 ${dataOut}`);
-  }
+  const dataOut = path.join(path.dirname(outPath), `${path.parse(outPath).name}.json`);
+  await mkdir(path.dirname(dataOut), {recursive: true});
+  await writeFile(dataOut, JSON.stringify(pageForData, null, 2) + '\n');
+  console.log(`已输出数据 ${dataOut}`);
 }
 
 main().catch((error) => {

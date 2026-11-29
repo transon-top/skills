@@ -2,8 +2,8 @@
   "lang": "zh-CN",
   "title": "组件列表",
   "subtitle": "gen-html 当前样式下的全部组件",
-  "description": "gen-html 全部组件的渲染总览：基于 assets/starter 的模板与主题 token，覆盖标题、表格、图表、公式、流程图与对比卡片，改样式后重新生成即可对比。",
-  "meta": ["来源：assets/starter", "样式：themes/ + theme.css", "组件：16 个"],
+  "description": "gen-html 全部组件的渲染总览：基于 assets/scaffold 的模板与主题 token，覆盖标题、表格、图表、公式、流程图与对比卡片，改样式后重新生成即可对比。",
+  "meta": ["来源：assets/scaffold", "样式：themes/ + theme.css", "组件：16 个"],
   "toc": {"title": "目录", "depth": 3},
   "blocks": [
     {
@@ -159,7 +159,7 @@
       "type": "code",
       "filename": "render.sh",
       "language": "bash",
-      "code": "# 只产出 HTML\nnode tools/render.mjs ./workspace\n\n# 同时留下数据\nnode tools/render.mjs ./workspace --emit-data"
+      "code": "# 产出 dist/page.html 和 dist/page.json\nnode tools/render.mjs ./workspace\n\n# 指定产物路径，JSON 跟随同名\nnode tools/render.mjs ./workspace --out ./dist/report.html"
     },
     {
       "type": "code",
@@ -396,11 +396,11 @@
     {
       "type": "steps",
       "items": [
-        {"title": "复制 starter", "text": "得到 schema、模板与主题。"},
+        {"title": "复制 scaffold", "text": "得到 schema、模板与主题。"},
         {"title": "裁剪 schema", "text": "只保留这次用到的组件。"},
         {"title": "产出并渲染", "text": "模型出数据，render.mjs 出页面。"}
       ]
     }
   ],
-  "footer": "由 assets/starter 的模板与主题 token 生成；改样式后按 SKILL.md 的命令重新生成。"
+  "footer": "由 assets/scaffold 的模板与主题 token 生成；改样式后按 SKILL.md 的命令重新生成。"
 }

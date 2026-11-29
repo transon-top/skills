@@ -8,7 +8,7 @@
   "required": ["title", "description", "blocks"],
   "properties": {
     "lang": {"type": "string", "maxLength": 12, "default": "zh-CN"},
-    "title": {"type": "string", "minLength": 1, "maxLength": 120},
+    "title": {"type": "string", "minLength": 1, "maxLength": 60},
     "subtitle": {"type": "string", "maxLength": 200},
     "description": {"type": "string", "minLength": 40, "maxLength": 160},
     "meta": {"type": "array", "items": {"$ref": "#/$defs/ShortText"}, "maxItems": 6},

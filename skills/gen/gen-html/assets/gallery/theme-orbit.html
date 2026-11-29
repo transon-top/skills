@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>组件列表</title>
-<meta name="description" content="gen-html 全部组件的渲染总览：基于 assets/starter 的模板与主题 token，覆盖标题、表格、图表、公式、流程图与对比卡片，改样式后重新生成即可对比。">
-<meta property="og:description" content="gen-html 全部组件的渲染总览：基于 assets/starter 的模板与主题 token，覆盖标题、表格、图表、公式、流程图与对比卡片，改样式后重新生成即可对比。">
+<meta name="description" content="gen-html 全部组件的渲染总览：基于 assets/scaffold 的模板与主题 token，覆盖标题、表格、图表、公式、流程图与对比卡片，改样式后重新生成即可对比。">
+<meta property="og:description" content="gen-html 全部组件的渲染总览：基于 assets/scaffold 的模板与主题 token，覆盖标题、表格、图表、公式、流程图与对比卡片，改样式后重新生成即可对比。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="组件列表">
 <meta name="twitter:card" content="summary">
@@ -976,7 +976,7 @@ hr {
 <header class="page-head">
 <h1>组件列表</h1>
 <p class="subtitle">gen-html 当前样式下的全部组件</p>
-<p class="meta">来源：assets/starter · 样式：themes/ + theme.css · 组件：16 个</p>
+<p class="meta">来源：assets/scaffold · 样式：themes/ + theme.css · 组件：16 个</p>
 </header>
 <details class="toc-mobile">
 <summary>目录</summary>
@@ -1103,11 +1103,11 @@ hr {
 <h3 id="section-10">code</h3>
 <figure class="code">
 <figcaption><span>render.sh</span><span class="code-lang">bash</span></figcaption>
-<pre><code class="hljs"><span class="hljs-comment"># 只产出 HTML</span>
+<pre><code class="hljs"><span class="hljs-comment"># 产出 dist/page.html 和 dist/page.json</span>
 node tools/render.mjs ./workspace
 
-<span class="hljs-comment"># 同时留下数据</span>
-node tools/render.mjs ./workspace --emit-data</code></pre>
+<span class="hljs-comment"># 指定产物路径，JSON 跟随同名</span>
+node tools/render.mjs ./workspace --out ./dist/report.html</code></pre>
 </figure>
 <figure class="code">
 <figcaption><span>blocks.ts</span><span class="code-lang">typescript</span></figcaption>
@@ -1271,7 +1271,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 <h3 id="section-28">steps</h3>
 <ol class="steps">
 <li>
-<p class="step-title">复制 starter</p>
+<p class="step-title">复制 scaffold</p>
 <p>得到 schema、模板与主题。</p>
 </li>
 <li>
@@ -1283,7 +1283,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 <p>模型出数据，render.mjs 出页面。</p>
 </li>
 </ol>
-<footer class="page-foot">由 assets/starter 的模板与主题 token 生成；改样式后按 SKILL.md 的命令重新生成。</footer>
+<footer class="page-foot">由 assets/scaffold 的模板与主题 token 生成；改样式后按 SKILL.md 的命令重新生成。</footer>
 </main>
 <aside class="toc-rail">
 <div class="toc-inner">

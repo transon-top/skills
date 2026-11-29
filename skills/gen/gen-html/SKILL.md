@@ -1,6 +1,6 @@
 ---
 name: gen-html
-argument-hint: '[数据文件 / 页面需求] [--out <file>] [--theme <theme>] [--emit-data [file]]'
+argument-hint: '[数据文件 / 页面需求] [--out <file>] [--theme <theme>]'
 description: 用固定 Eta 模板 + JSON Schema 白名单，把 agent 产出的结构化数据渲染成自包含静态 HTML 单页（CSS 内联、构建期 SVG 图表、Mermaid 图与数学/化学/物理公式、零外部请求，运行时零依赖，开启目录时仅一段高亮脚本）。技能自带 schema、组件模板库、渲染与校验脚本。当用户要生成静态报告页、说明页、数据页面、调研或对比报告（工具选型、方案优缺点、知识点对比学习），或需要排版数学公式、化学方程式、物理符号（TeX），或要在页面里画流程图、时序图、状态图、ER 图、时间线、思维导图，或要把模型输出稳定地变成可发布页面（而不是让模型直接写 HTML），或反馈模型写 HTML 结构飘、样式乱、体积大，或页面文案空泛、读起来像 AI 写的时使用。
 ---
 
@@ -8,7 +8,7 @@ description: 用固定 Eta 模板 + JSON Schema 白名单，把 agent 产出的�
 
 一次搭好管线，之后只喂数据：模型产出 JSON，schema 校验通过，Eta 模板渲染成单个 HTML 文件。
 
-交付物默认只有一个 HTML。schema、模板、`data.json` 都是过程材料；要把数据留下复用或交给别的程序，渲染时加 `--emit-data`，额外产出 `data.json`。
+每次渲染产出两个文件：HTML，以及同目录同名的 `.json`（校验通过的数据快照，图片保留原始路径，可直接再渲染或交给别的程序）。schema、模板、输入 `data.json` 是过程材料。
 
 想看组件与当前样式：直接打开 `assets/gallery/theme-emerald.html`（默认主题；同目录另有 `theme-golden.html`、`theme-orbit.html`，同一份内容换主题）。
 
@@ -16,7 +16,7 @@ description: 用固定 Eta 模板 + JSON Schema 白名单，把 agent 产出的�
 
 **用**：报告、说明、数据展示等静态页面；模型负责内容、页面结构必须固定；产物要双击可开、可直接发出去或丢上静态站。
 
-**不用**：页面加载后 agent 还要继续改 UI（那是运行时生成 UI，考虑 A2UI）；需要表单、复杂交互、图表联动（用前端框架或图表库）。默认不写脚本；开启 `toc` 时会附带一段约 30 行的目录高亮脚本，其余交互要自己评估是否值得。
+**不用**：页面加载后 agent 还要继续改 UI（那是运行时生成 UI，考虑 A2UI）；需要表单、复杂交互、图表联动（用前端框架或图表库）。默认不写脚本；开启 `toc` 时会附带一段约 55 行的目录高亮脚本，其余交互要自己评估是否值得。
 
 ## 确定性从哪来
 
@@ -35,29 +35,33 @@ description: 用固定 Eta 模板 + JSON Schema 白名单，把 agent 产出的�
 ### 0. 初始化（每个 workspace 一次）
 
 ```bash
-cp -r <本技能目录>/assets/starter/. <workspace>/
-cd <本技能目录>/tools && npm install   # 仅首次，依赖 eta / ajv / highlight.js / mathjax / pele
+cp -r <本技能目录>/assets/scaffold/. <workspace>/
+cd <本技能目录>/tools && npm install   # 仅首次，依赖 eta / ajv / ajv-formats / highlight.js / mathjax（含 mhchem）/ pele
 ```
 
 workspace 结构固定为：
 
 ```text
-page.schema.json   # 数据契约，$defs.Block 即组件白名单
-components/        # page.eta + blocks.eta + b-<type>.eta
-theme.css          # 组件样式 + 固定 code 色板（不随主题变）
-themes/            # 主题 token：theme-emerald.css（默认）、theme-golden.css、theme-orbit.css
-data.json          # 模型产出的数据
-sample.svg         # 图片组件的示例素材，可删
-dist/page.html     # 渲染产物
+page.schema.json         # 数据契约，$defs.Block 即组件白名单
+components/              # page.eta + blocks.eta + b-<type>.eta
+theme.css                # 组件样式 + 固定 code 色板（不随主题变）
+themes/                  # 主题 token：theme-emerald.css（默认）、theme-golden.css、theme-orbit.css
+data.json                # 模型产出的数据（scaffold 不带，由第 3 步写入）
+sample-report.json       # 报告示例（可删）
+sample-comparison.json   # 对比调研示例（可删）
+sample.svg               # 图片组件的示例素材，可删
+dist/page.html           # 渲染产物
+dist/page.json           # 同一次渲染导出的数据快照
 ```
 
-starter 自带两个可直接渲染的示例，先用它们确认管线通不通：
+scaffold 自带两个可直接渲染的示例，先用它们确认管线通不通：
 
 ```bash
+node <本技能目录>/tools/render.mjs <workspace> --data <workspace>/sample-report.json --out <workspace>/dist/report.html
 node <本技能目录>/tools/render.mjs <workspace> --data <workspace>/sample-comparison.json --out <workspace>/dist/compare.html
 ```
 
-- `data.json`：交付报告（图表、表格、时间线、步骤）
+- `sample-report.json`：交付报告（图表、表格、时间线、步骤）
 - `sample-comparison.json`：方案对比调研（结论、stats、compare、概念对照表）
 
 ### 1. 裁剪 schema
@@ -90,14 +94,14 @@ node <本技能目录>/tools/render.mjs <workspace> --data <workspace>/sample-co
 ### 4. 渲染
 
 ```bash
-node <本技能目录>/tools/render.mjs <workspace> [--data <file>] [--out <file>] [--schema <file>] [--theme <name|file>] [--emit-data [file]]
+node <本技能目录>/tools/render.mjs <workspace> [--data <file>] [--out <file>] [--schema <file>] [--theme <name|file>]
 ```
 
-默认读 `<workspace>/data.json`，写 `<workspace>/dist/page.html`，**只产出 HTML**。退出码非 0 即失败，不要忽略。
+默认读 `<workspace>/data.json`，写 `<workspace>/dist/page.html` 和 `<workspace>/dist/page.json`。退出码非 0 即失败，不要忽略。
 
 `--theme`：选 `themes/<name>.css`（名字可带可不带 `.css`），也可给相对 workspace 的路径。省略时用 `theme-emerald`；workspace 没有 `themes/` 时退回只读 `theme.css`，兼容 token 还写在里面的旧 workspace。显式指定但文件不存在会直接失败。主题是构建期选择，产物里没有切换脚本。
 
-`--emit-data`：把校验通过的数据另存为 JSON。不给路径时写到产物同目录的 `data.json`；图片保持原始路径，不写 base64，方便再次渲染或给别的程序用。
+JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`），内容是校验通过时的快照，图片保持原始路径、不写 base64，方便再次渲染或给别的程序用。
 
 渲染器另外做三件事：
 
@@ -109,7 +113,7 @@ node <本技能目录>/tools/render.mjs <workspace> [--data <file>] [--out <file
 
 - `render.mjs` 退出码为 0
 - 文案：`references/anti-ai-writing.md` 的硬配额零命中；每处评价都有数字或事实支撑；标题连起来读不像模板目录
-- 默认只交付 HTML；用户要数据时才用 `--emit-data`，不要主动多给文件
+- 每次渲染固定交付 HTML + 同名 JSON 两份，不多不少
 - 浏览器打开产物：亮色、暗色（`prefers-color-scheme`）、手机宽度、打印预览各看一眼；手机上图表可横向滚动，打印时标题不应孤零零留在页尾
 - 换过主题时：链接、目录高亮、图表在亮暗两种模式下都仍然可读（主题 token 已按对比度配好，新主题要自己验）
 - 有 `toc` 时：≥1360px 看左栏是否 sticky、锚点是否跳对；正文列始终居中，目录在左侧留白里、不挤正文；滚动时当前章节是否高亮、页面底部是否高亮最后一节；1360px 以下看折叠卡片能否展开
@@ -124,7 +128,7 @@ node <本技能目录>/tools/render.mjs <workspace> [--data <file>] [--out <file
 
 | 字段 | 要求 |
 | --- | --- |
-| `title` | 必填。一句话说清页面是什么，≤30 汉字（≈60 字母）；同时输出为 `<title>` 和正文 h1 |
+| `title` | 必填。一句话说清页面是什么，≤30 汉字（≈60 字母，schema 限 60 字符）；同时输出为 `<title>` 和正文 h1 |
 | `description` | 必填，schema 限 40–160 字符。写「对象 + 结论」，70–90 汉字（英文 120–155 字符），不复述 title；输出为 meta description 与 og:description |
 | `lang` | 中文页可省略（默认 `zh-CN`）；其它语言必须写，如 `en`、`zh-TW` |
 | `image.alt` | 必填，一句话描述图里是什么（schema 已要求）；空 alt 会让 SEO 与无障碍同时扣分 |
@@ -164,7 +168,7 @@ node <本技能目录>/tools/render.mjs <workspace> [--data <file>] [--out <file
 - 自动收集页面里所有 `heading`（含 card 内嵌套的），按 `depth` 过滤，不需要写条目
 - 标题 anchor 按文档顺序生成为 `section-N`，中文标题和重名标题都不会冲突
 - 响应式：≥1360px 是正文左侧留白里的 sticky 栏（正文列仍居中，目录不占正文宽度），超出视口高度时栏内滚动，可滚的那一端用背景色渐变淡出；更窄时收进标题下方的折叠行（`<details>`，默认收起）
-- 滚动时高亮当前章节（`is-active` + `aria-current`），滚到页面底部自动高亮最后一节。这是技能里唯一的内联脚本（`toc-script.eta`，约 45 行、无依赖），只在开启 toc 时输出
+- 滚动时高亮当前章节（`is-active` + `aria-current`），滚到页面底部自动高亮最后一节。这是技能里唯一的内联脚本（`toc-script.eta`，约 55 行、无依赖），只在开启 toc 时输出
 - 打印时隐藏；页面没有 heading 时整个目录不渲染
 
 ## 公式
@@ -205,15 +209,16 @@ node <本技能目录>/tools/render.mjs <workspace> [--data <file>] [--out <file
 
 `assets/gallery/` 下的预览页按主题命名：`theme-emerald.html`（默认）、`theme-golden.html`、`theme-orbit.html`。同一份数据各生成一份，内容相同，只差 token。浏览器直接打开即可，改组件或 token 前后用它对比最直观。
 
-它们和正式页面走同一条管线，workspace 指向 `assets/starter`，所以不会出现「文档说一套、实际样式另一套」：
+它们和正式页面走同一条管线，workspace 指向 `assets/scaffold`，所以不会出现「文档说一套、实际样式另一套」：
 
 ```bash
 for theme in theme-golden theme-orbit theme-emerald; do
-  node <本技能目录>/tools/render.mjs <本技能目录>/assets/starter \
+  node <本技能目录>/tools/render.mjs <本技能目录>/assets/scaffold \
     --data <本技能目录>/assets/gallery/data.json \
     --theme "$theme" \
     --out "<本技能目录>/assets/gallery/$theme.html"
 done
+rm -f <本技能目录>/assets/gallery/theme-*.json   # 渲染附带的 JSON 与 gallery/data.json 相同，不保留
 ```
 
 新增或修改组件后，同步更新 `assets/gallery/data.json` 并重新生成全部预览；漏了就会在列表里缺项。新增主题时补一份 `theme-<name>.html`，并把它加进上面的循环。
@@ -230,21 +235,13 @@ done
 
 ## 文案（去 AI 味）
 
-页面是给人读的报告，不是宣传稿。AI 味来自三处：空泛评价、模板结构、匀速节奏。换同义词没用，删字、补事实、换主语才有用。判断看密度，不看单次命中；标题、列表、表格、被动语态属于报告体裁，不要为了「像人」写成散文。
+页面是给人读的报告，不是宣传稿。AI 味来自空泛评价、模板结构、匀速节奏；换同义词没用，删字、补事实、换主语才有用。判断看密度，不看单次命中。标题、列表、表格、被动语态属于报告体裁，不要为了「像人」写成散文。
 
-全页硬配额：背景套话、八股连接、强调虚壳、元评论、名词化、商业黑话、金句收尾 **0 处**；破折号与「不是 X，而是 Y」各 **≤1 处**；三连排比 **≤1 处**且三项必须真实存在；评价词每处都要带对象和数字/事实，带不出就删。
-
-正向规则：
+硬配额表、正向规则、各字段写法、Before/After 示例都在 `references/anti-ai-writing.md`，配额只维护那一份。动笔前读一遍，写完 `data.json` 按文末「交付前自检」过一遍再渲染。最常触发的三条：
 
 - 首句给对象与结论，不铺「在当今」「随着……」的背景
-- 具体主语：写谁做了什么，不让「时代 / 技术 / 趋势 / 行业」做事
-- 评价换成可验证信息：「快」→「P99 96 ms」，「省心」→「单机部署，一人维护」
-- 结论带失效条件：量级、团队规模、预算变了该选谁
-- 具体信息只能来自用户材料或可核实来源；缺就省略或标「待确认」，不编数字、案例、人名
-- 一句一个判断，长短句交错；列表有几条写几条，不凑三
-- 标题写这节有什么（「切流当天的监控数据」），不写模板词（「背景」「优势」「挑战与展望」「总结」）
-
-词表、各字段写法和 Before/After 示例都在 `references/anti-ai-writing.md`。写完 `data.json` 先跑「交付前自检」，再渲染。
+- 评价换成可验证信息：「快」→「P99 96 ms」
+- 具体信息只能来自用户材料或可核实来源；缺就省略或标「待确认」
 
 ## 扩展组件
 
