@@ -14,7 +14,7 @@
       "type": "callout",
       "tone": "success",
       "title": "结论",
-      "text": "先用 RabbitMQ：路由能力够用、运维心智负担小、社区案例多。等单日消息量稳定超过 5000 万，再评估 Kafka。NATS 适合边缘和轻量场景，暂不作为主力。"
+      "text": "先用 RabbitMQ：路由能力够用、运维负担小、社区案例多。等单日消息量稳定超过 5000 万，再评估 Kafka。NATS 适合边缘和轻量场景，暂不作为主力。"
     },
     {
       "type": "stats",
