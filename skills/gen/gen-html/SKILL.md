@@ -1,16 +1,14 @@
 ---
 name: gen-html
 argument-hint: '[数据文件 / 页面需求] [--out <file>] [--theme <theme>]'
-description: 用固定 Eta 模板 + JSON Schema 白名单，把 agent 产出的结构化数据渲染成自包含静态 HTML 单页（CSS 内联、构建期 SVG 图表、Mermaid 图与数学/化学/物理公式、零外部请求，运行时零依赖，开启目录时仅一段高亮脚本）。技能自带 schema、组件模板库、渲染与校验脚本。当用户要生成静态报告页、说明页、数据页面、调研或对比报告（工具选型、方案优缺点、知识点对比学习），或需要排版数学公式、化学方程式、物理符号（TeX），或要在页面里画流程图、时序图、状态图、ER 图、时间线、思维导图，或要把模型输出稳定地变成可发布页面（而不是让模型直接写 HTML），或反馈模型写 HTML 结构飘、样式乱、体积大，或页面文案空泛、读起来像 AI 写的时使用。
+description: 生成单文件静态 HTML 报告页：agent 只写 JSON，技能用固定 Eta 模板和 schema 白名单渲染成自包含页面（CSS 内联、构建期 SVG，零外链、零运行时依赖）。用于静态报告、说明页、数据页、调研/对比报告（工具选型、方案优缺点、知识对比），需要 TeX 公式（数学/化学/物理）、Mermaid 图（流程图/时序图/ER/时间线/思维导图），或要让模型输出稳定变成可发布页面、避免模型直接写 HTML 导致结构飘/样式乱/体积大，或页面文案空泛读起来像 AI 写的场合。
 ---
 
 # Gen HTML
 
-一次搭好管线，之后只喂数据：模型产出 JSON，schema 校验通过，Eta 模板渲染成单个 HTML 文件。
+模型只产出 JSON：schema 校验通过后，Eta 模板把它渲染成**自包含页**——CSS、图片、图表、图与公式全部在构建期内联，零外链；运行时 JS 只在开 `toc` 时出现。每次渲染产出 HTML 和同名 `.json`（校验快照，图片保留原始路径）。schema、模板、输入 `data.json` 是过程材料。
 
-每次渲染产出两个文件：HTML，以及同目录同名的 `.json`（校验通过的数据快照，图片保留原始路径，可直接再渲染或交给别的程序）。schema、模板、输入 `data.json` 是过程材料。
-
-想看组件与当前样式：直接打开 `assets/gallery/theme-emerald.html`（默认主题；同目录另有 `theme-golden.html`、`theme-orbit.html`，同一份内容换主题）。
+看组件与当前样式：打开 `assets/gallery/theme-emerald.html`（默认主题；同目录另有 `theme-golden.html`、`theme-orbit.html`，同一份内容换主题）。
 
 ## 何时用 / 何时不用
 
@@ -64,13 +62,17 @@ node <本技能目录>/tools/render.mjs <workspace> --data <workspace>/sample-co
 - `sample-report.json`：交付报告（图表、表格、时间线、步骤）
 - `sample-comparison.json`：方案对比调研（结论、stats、compare、概念对照表）
 
-### 1. 裁剪 schema
+完成判据：两条命令退出码都是 0，`dist/` 下出现 4 个文件（2 个 HTML + 2 个 JSON）。
 
-只保留这次用得到的组件：从 `$defs.Block.oneOf` 删掉不用的分支，对应的 `b-<type>.eta`，以及只被这些分支引用的 `$defs`（如 `Href`、`ImageSrc`）一起删。留着不报错，但 schema 越窄，模型越不容易乱造字段。**不要**为了省事把 `additionalProperties` 改成 `true`。
+### 1. 按需裁剪 schema
+
+默认保留全部 16 个组件，这步可跳过。要收窄时：从 `$defs.Block.oneOf` 删掉不用的分支、对应的 `b-<type>.eta`，以及只被这些分支引用的 `$defs`（如 `Href`、`ImageSrc`）。schema 越窄，模型越不容易乱造字段；`additionalProperties` 保持 `false`。
+
+剪完，保留下来的示例仍要退出码 0：示例里被剪掉组件的字段一并删，用不上的示例文件直接删，删掉的不再验。
 
 ### 2. 调整组件与样式
 
-配色、字号、页宽都是 `themes/theme-<name>.css` 里的 token；`theme.css` 放组件样式，外加一套固定的代码块色板（Ayu，只随系统明暗切换，不随主题变）。换主题渲染时加 `--theme <name>`，不写就是 `theme-emerald`；新增主题就复制一份主题文件改值。改组件样式时不要写死颜色。需要新组件时见「扩展组件」。
+配色、字号、页宽都是 `themes/theme-<name>.css` 里的 token；`theme.css` 放组件样式，外加一套固定的代码块色板（Ayu，只随系统明暗切换，不随主题变）。改组件样式时颜色一律走 token。新增主题就复制一份主题文件改值；`--theme` 的取值规则见第 4 步。需要新组件时见 `references/maintaining.md`。
 
 用户用自然语言说主题时（如「用翡翠主题」），按这张表换成文件名再传给 `--theme`，不要把描述原样传进去：
 
@@ -82,9 +84,22 @@ node <本技能目录>/tools/render.mjs <workspace> --data <workspace>/sample-co
 
 描述对不上任何一套时，选最接近的并在交付时说明；不要为一次需求新建主题，除非用户要求。新增主题时把这一行补上。
 
-### 3. 产出数据
+### 3. 产出数据（含 SEO 字段）
 
-模型输出必须满足 `page.schema.json`。schema 只保证结构，不保证文案可读；动笔前读 `references/anti-ai-writing.md`，写完按其中的「交付前自检」过一遍。接线方式按场景选：
+模型输出必须满足 `page.schema.json`，结构按「常见页面骨架」选。schema 只保证结构，不保证文案可读：动笔前读 `references/anti-ai-writing.md`，硬配额、字段写法、自检清单只维护那一份。
+
+关键字段按这张表写：
+
+| 字段 | 约束 |
+| --- | --- |
+| `title` | 必填，schema ≤60 字符；同时输出为 `<title>` 和正文 h1 |
+| `description` | 必填，schema 40–160 字符；同时输出为 meta description 与 og:description |
+| `lang` | 中文页可省略（默认 `zh-CN`）；其它语言必须写，如 `en`、`zh-TW` |
+| `image.alt` | 必填，一句话描述图里是什么（schema 已要求） |
+
+模板固定输出 og:type/title/description、twitter:card 和内联 SVG favicon；页面没有外链，发布后控制台不会有 favicon 404，Lighthouse SEO 一项应保持 100。页面没有固定 URL，也没有稳定的发布日期，所以不输出 canonical 与 JSON-LD；要进搜索引擎索引时由发布方在站点侧补。链接只来自 `card.links` 和自动目录，协议限 http/https/mailto/#/相对路径，label 写清点开是什么。
+
+接线方式按场景选：
 
 - 模型在外部：把 schema 作为 structured output / tool 的输入 schema，或直接贴进 prompt
 - 模型就是当前会话：直接写 `data.json`，写完立刻跑渲染
@@ -97,7 +112,7 @@ node <本技能目录>/tools/render.mjs <workspace> --data <workspace>/sample-co
 node <本技能目录>/tools/render.mjs <workspace> [--data <file>] [--out <file>] [--schema <file>] [--theme <name|file>]
 ```
 
-默认读 `<workspace>/data.json`，写 `<workspace>/dist/page.html` 和 `<workspace>/dist/page.json`。退出码非 0 即失败，不要忽略。
+默认读 `<workspace>/data.json`，写 `<workspace>/dist/page.html` 和 `<workspace>/dist/page.json`。退出码 0 即渲染完成。
 
 `--theme`：选 `themes/<name>.css`（名字可带可不带 `.css`），也可给相对 workspace 的路径。省略时用 `theme-emerald`；workspace 没有 `themes/` 时退回只读 `theme.css`，兼容 token 还写在里面的旧 workspace。显式指定但文件不存在会直接失败。主题是构建期选择，产物里没有切换脚本。
 
@@ -111,31 +126,13 @@ JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`）
 
 ### 5. 完成校验
 
-- `render.mjs` 退出码为 0
-- 文案：`references/anti-ai-writing.md` 的硬配额零命中；每处评价都有数字或事实支撑；标题连起来读不像模板目录
-- 每次渲染固定交付 HTML + 同名 JSON 两份，不多不少
+- 文案：按 `references/anti-ai-writing.md` 的「交付前自检」逐条过，硬配额零命中；标题逐个对照模板词清单
+- 交付 HTML + 同名 JSON 两份
 - 浏览器打开产物：亮色、暗色（`prefers-color-scheme`）、手机宽度、打印预览各看一眼；手机上图表可横向滚动，打印时标题不应孤零零留在页尾
 - 换过主题时：链接、目录高亮、图表在亮暗两种模式下都仍然可读（主题 token 已按对比度配好，新主题要自己验）
-- 有 `toc` 时：≥1360px 看左栏是否 sticky、锚点是否跳对；正文列始终居中，目录在左侧留白里、不挤正文；滚动时当前章节是否高亮、页面底部是否高亮最后一节；1360px 以下看折叠卡片能否展开
-- 有 `formula` 时：亮色、暗色下公式与正文同色；手机宽度下宽公式横向滚动、不撑破页面；打印预览不裁切；产物里没有新增外链
-- 有 `diagram` 时：亮色、暗色下节点填充、边线、标签都跟主题走且可读；手机宽度下超过 560px 的图在框内横向滚动、页面本身不横向溢出；打印时不裁切；图里没有外链、`<script>` 或外部图片
+- 有 `toc` / `formula` / `diagram` 时：按对应小节的响应式、打印与外链要求验收
 - 源码里搜不到 `<script src`、`<link rel="stylesheet"`、`url(http`
 - 体积在 200 KB 以内（内联图片另算）；超出说明该裁组件或压图片
-
-### 6. SEO 基线
-
-模板已经输出 SEO 需要的 head 元素（viewport、`<title>`、description、`lang`），Lighthouse SEO 一项应保持 100；数据侧按这张表写：
-
-| 字段 | 要求 |
-| --- | --- |
-| `title` | 必填。一句话说清页面是什么，≤30 汉字（≈60 字母，schema 限 60 字符）；同时输出为 `<title>` 和正文 h1 |
-| `description` | 必填，schema 限 40–160 字符。写「对象 + 结论」，70–90 汉字（英文 120–155 字符），不复述 title；输出为 meta description 与 og:description |
-| `lang` | 中文页可省略（默认 `zh-CN`）；其它语言必须写，如 `en`、`zh-TW` |
-| `image.alt` | 必填，一句话描述图里是什么（schema 已要求）；空 alt 会让 SEO 与无障碍同时扣分 |
-
-- 模板固定输出 `og:type/title/description`、`twitter:card` 和内联 SVG favicon；没有外链，发布后控制台不会有 favicon 404
-- 不输出 canonical 与 JSON-LD：单文件产物没有固定 URL，也没有稳定的发布日期；要进搜索引擎索引时由发布方在站点侧补
-- 链接只来自 `card.links` 和自动目录，label 必填；不要写「点击这里」这类无描述文字
 
 ## 组件目录
 
@@ -150,14 +147,14 @@ JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`）
 | `callout` | `tone`、`title`、`text` | `tone`：info / warn / danger / success |
 | `image` | `src`、`alt`、`caption` | 本地路径或 http(s)，本地会被内联 |
 | `chart` | `kind`、`data`、`title`、`note` | `kind`：bar / line / pie；单系列，1–12 项，值 ≥ 0 |
-| `formula` | `tex`、`caption` | TeX 构建期排成内联 SVG；支持 mhchem 与 physics 风格宏，见「公式」 |
-| `diagram` | `source`（Mermaid 文本）、`caption` | 构建期用 pele 渲染成内联 SVG；颜色跟主题，见「图（Mermaid）」 |
+| `formula` | `tex`、`caption` | TeX 构建期排成内联 SVG，见「公式」 |
+| `diagram` | `source`（Mermaid 文本）、`caption` | 构建期用 pele 渲染成内联 SVG，见「图（Mermaid）」 |
 | `compare` | `options`：`name`、`summary`、`pros`、`cons`、`bestFor`；`verdict` | 2–4 个方案并排，结论自动落在下方 |
 | `stats` | `items`：`label`、`value`、`note` | 1–4 个关键数字；`value` 是字符串，可写「4.2 万」「≤ 120 ms」 |
 | `timeline` | `items`：`time`、`title`、`text` | 时间倒序或正序由数据决定 |
 | `steps` | `items`：`title`、`text` | 自动编号 |
 | `divider` | 无 | |
-| `toc` | 页面级 `page.toc`：`title`、`depth` 2/3 | 自动目录，不是块；滚动高亮；宽屏时挂在正文左侧留白里（正文保持居中），窄屏折叠 |
+| `toc` | 页面级 `page.toc`：`title`、`depth` 2/3 | 自动目录，不是块；行为见下节 |
 
 ### toc（页面级，不是块）
 
@@ -173,7 +170,7 @@ JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`）
 
 ## 公式
 
-`formula` 块只接收 TeX，渲染器在构建期用 MathJax 排成内联 SVG：产物不带数学字体、不加载脚本，断网可看，打印正常。宽公式横向滚动，打印时缩到页宽。
+`formula` 块只接收 TeX，渲染器在构建期用 MathJax 排成内联 SVG：产物不带数学字体、不加载脚本，断网可看；颜色随正文，亮暗一致。宽公式横向滚动、手机不撑破页面，打印时缩到页宽、不裁切。
 
 ```json
 {"type": "formula", "tex": "x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}", "caption": "求根公式"}
@@ -200,28 +197,10 @@ JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`）
 - 推荐类型：flowchart、sequence、class、state、ER、gantt、pie、mindmap、timeline、xychart。pele 另支持 journey、kanban、radar、quadrant、requirement、git、packet、sankey、treemap 等；没用过的类型先渲染看一眼再交付
 - 语法目标是 Mermaid 12.1，不是 mermaid.js 全兼容。解析失败会让构建失败，报错定位到 `/blocks/<i>/source` 并带行号与 `^` 指示符，把原文回给模型改写
 - 节点标签写完整短语，超宽自动换行；省略号禁用，要手动换行写 `<br/>`。标签不解析 markdown（`**加粗**` 原样显示），也不排 `$...$` 公式——公式单独用 `formula` 块
-- 链接与图片在渲染时关闭：`click` 不生成 `<a>`，`@{ img: ... }` 不生成 `<image>`，防止模型借图把外部资源带进单文件页面
+- 链接与图片在渲染时关闭：`click` 不生成 `<a>`，`@{ img: ... }` 不生成 `<image>`，防止模型借图把外部资源带进自包含页面
 - 宽度上限 760px（与 chart 同宽）。自然宽度超过 560px 的图在手机上是框内横向滚动，不缩到看不清；打印时释放宽度、缩到页宽
 - 每张图约 2–10 KB。图多时拆成两张小图，不要一张塞满；节点只放一个短语，长路径或长标识符会撑宽整张图
 - 独立 `.mmd` 文件、终端文本图或要换主题，用 `gen-diagrams` 技能；本技能只负责页面里的图
-
-## 组件列表页
-
-`assets/gallery/` 下的预览页按主题命名：`theme-emerald.html`（默认）、`theme-golden.html`、`theme-orbit.html`。同一份数据各生成一份，内容相同，只差 token。浏览器直接打开即可，改组件或 token 前后用它对比最直观。
-
-它们和正式页面走同一条管线，workspace 指向 `assets/scaffold`，所以不会出现「文档说一套、实际样式另一套」：
-
-```bash
-for theme in theme-golden theme-orbit theme-emerald; do
-  node <本技能目录>/tools/render.mjs <本技能目录>/assets/scaffold \
-    --data <本技能目录>/assets/gallery/data.json \
-    --theme "$theme" \
-    --out "<本技能目录>/assets/gallery/$theme.html"
-done
-rm -f <本技能目录>/assets/gallery/theme-*.json   # 渲染附带的 JSON 与 gallery/data.json 相同，不保留
-```
-
-新增或修改组件后，同步更新 `assets/gallery/data.json` 并重新生成全部预览；漏了就会在列表里缺项。新增主题时补一份 `theme-<name>.html`，并把它加进上面的循环。
 
 ## 常见页面骨架
 
@@ -243,33 +222,6 @@ rm -f <本技能目录>/assets/gallery/theme-*.json   # 渲染附带的 JSON 与
 - 评价换成可验证信息：「快」→「P99 96 ms」
 - 具体信息只能来自用户材料或可核实来源；缺就省略或标「待确认」
 
-## 扩展组件
+## 维护技能本身
 
-新增一个组件要改四处，渲染器不动：
-
-1. `page.schema.json`：在 `$defs` 加分支，并加进 `Block.oneOf`
-2. `components/b-<type>.eta`：写模板，模型数据一律走 `<%= %>`（自动转义）
-3. `theme.css`：加样式
-4. `assets/gallery/data.json`：加一个实例，重新生成组件列表页
-
-规则：模板只做固定结构与插值，不接收模型给的 HTML 片段；需要新的图表类型才动 `tools/charts.mjs`，需要新的物理宏才动 `tools/math.mjs`（所有项目共用，改动要谨慎）。
-
-## 安全边界
-
-- 模板里模型数据**只用** `<%= %>`；`<%~ %>` 只用于 `theme.css`、charts 与 diagrams 生成的 SVG——这三者都由你掌控
-- `Href` 已限制协议（http/https/mailto/#/相对路径），`ImageSrc` 限制字符集；不要为了「支持更多链接」放宽成任意字符串
-- 不给模型任何字段用于注入原始 HTML、脚本或样式
-- 不引入 CDN；除 `toc-script.eta` 外不新增运行时 JS：单文件承诺一旦破了，离线和分发都失去意义
-- 公式的 TeX 也按不可信输入对待：MathJax 不加载能注入属性的 TeX 扩展，渲染结果只是 SVG 路径与 MathML
-- Mermaid 图源同样不可信：pele 转义标签文本，链接与图片关闭；`tools/diagrams.mjs` 渲染后再扫一遍，SVG 里出现外部 URL、`<script>` 或 `javascript:` 直接让构建失败
-
-## 设计取舍（默认不做，别自行加）
-
-- **不做 markdown 富文本、不做行内公式解析**：解析 + 净化是新的攻击面。需要强调就把内容拆成多个块，公式用 `formula` 块
-- **不做标签页、阅读进度条**：先确认用户真的需要，再作为扩展组件加。目录已经有 `toc`，不要另写一套
-- **不做运行时主题切换**：主题只在构建期由 `--theme` 决定，产物里没有切换按钮、`data-theme` 或第二份样式
-- **图表只有三种、单系列**：多系列或时间轴请换专用图表库，不要把这套 SVG 生成器写成半成品图表框架
-- **不做运行时 Mermaid、不做图交互**：不内联 mermaid.js，也不给图加缩放、平移、节点点击。静态 SVG 就是最终形态；需要交互时这不是本技能的页面类型
-- **不内置 mermaid-cli**：pele 不支持的语法直接报错，让模型换一种图类型；确实要别的图类型，先用 `gen-diagrams` 技能出 SVG，再当 `image` 内联进来
-- **调研页不加雷达图 / 矩阵图**：`compare` + `table` 表达优缺点更清楚，这类图可读性差、打印也糟
-- **多页站点**：同一套组件，每个页面一个 data 文件，循环调用 `render.mjs` 即可；不要在模板里做路由
+改组件、主题、gallery 预览、安全边界或设计取舍，见 `references/maintaining.md`。生成页面时不需要读。

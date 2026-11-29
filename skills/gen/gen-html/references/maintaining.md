@@ -1,0 +1,58 @@
+# 维护 gen-html
+
+改组件、主题、预览页或安全边界时读；生成页面时不需要。
+
+## 组件列表页
+
+`assets/gallery/` 下的预览页按主题命名：`theme-emerald.html`（默认）、`theme-golden.html`、`theme-orbit.html`。同一份数据各生成一份，内容相同，只差 token。改组件或 token 前后打开对比最直观。
+
+它们和正式页面走同一条管线，workspace 指向 `assets/scaffold`，所以不会出现「文档说一套、实际样式另一套」：
+
+```bash
+for theme in theme-golden theme-orbit theme-emerald; do
+  node <本技能目录>/tools/render.mjs <本技能目录>/assets/scaffold \
+    --data <本技能目录>/assets/gallery/data.json \
+    --theme "$theme" \
+    --out "<本技能目录>/assets/gallery/$theme.html"
+done
+rm -f <本技能目录>/assets/gallery/theme-*.json   # 渲染附带的 JSON 与 gallery/data.json 相同，不保留
+```
+
+新增或修改组件后，同步更新 `assets/gallery/data.json` 并重新生成全部预览；漏了就会在列表里缺项。新增主题时补一份 `theme-<name>.html`，并把它加进上面的循环。
+
+`assets/gallery/*.html` 入库，重新生成后 diff 应只有预期改动；这也是模板改动的回归检查。
+
+## 扩展组件
+
+新增一个组件要改四处，渲染器不动：
+
+1. `page.schema.json`：在 `$defs` 加分支，并加进 `Block.oneOf`
+2. `components/b-<type>.eta`：写模板，模型数据一律走 `<%= %>`（自动转义）
+3. `theme.css`：加样式
+4. `assets/gallery/data.json`：加一个实例，重新生成组件列表页
+
+模板只做固定结构与插值，模型数据只以文本进入；需要新的图表类型才动 `tools/charts.mjs`，需要新的物理宏才动 `tools/math.mjs`（所有项目共用，改动要谨慎）。
+
+## 安全边界
+
+页面承诺**自包含**：CSS、图片、SVG、字体全部构建期内联；外链和模型注入的 HTML 进不来，运行时 JS 的唯一位点是 `toc-script.eta`。
+
+- 模型数据只用 `<%= %>`，由 Eta 自动转义；`<%~ %>` 仅用于 `theme.css`、charts、diagrams 生成的 SVG——这三处由技能自身掌控
+- `Href` 限协议（http/https/mailto/#/相对路径），`ImageSrc` 限字符集；要支持更多链接形态时扩这两个 `$defs`，保持白名单写法
+- 模型可写的字段只承载文本，没有注入原始 HTML、脚本或样式的入口
+- 所有资源构建期内联；运行时 JS 的唯一位点是 `toc-script.eta`
+- 公式的 TeX 按不可信输入处理：MathJax 不加载可注入属性的扩展，输出只有 SVG 路径与 MathML
+- Mermaid 源同样不可信：pele 转义标签文本、链接与图片关闭；`tools/diagrams.mjs` 渲染后再扫 SVG，出现外部 URL、`<script>` 或 `javascript:` 就让构建失败
+
+## 设计取舍
+
+这些决定页面的形态，要改先和用户确认，再动：
+
+- 文本字段只承载纯文本，需要强调就拆块，公式走 `formula` 块：解析和净化是新的攻击面
+- 目录由 `toc` 承担；标签页、阅读进度条属于新组件，先确认需求
+- 主题在构建期由 `--theme` 定死，产物里只有一份样式
+- 图表保持三种、单系列；多系列或时间轴是专用图表库的活
+- 图是静态 SVG；需要缩放、平移、节点点击时，这页不该用本技能
+- Mermaid 走 pele；不支持的语法让模型换图型，或用 `gen-diagrams` 技能出 SVG 再当 `image` 内联
+- 调研页用 `compare` + `table` 表达优缺点；雷达图、矩阵图可读性差、打印也糟
+- 多页站点：每页一个 data 文件，循环调用 `render.mjs`；模板不做路由
