@@ -404,6 +404,14 @@ tbody tr:last-child td {
 tbody tr:hover {
   background: color-mix(in srgb, var(--accent) 4%, transparent);
 }
+/* Three or more columns get a width floor, so no column is squeezed into a few
+   characters per line; the card scrolls sideways instead. */
+.table-wrap table:has(th:nth-child(3)) td {
+  min-width: 12.5rem;
+}
+.table-wrap table:has(th:nth-child(3)) td:first-child {
+  min-width: 7.5rem;
+}
 .table-wrap figcaption {
   margin: 0;
   padding: 0 20px 14px;
@@ -944,6 +952,9 @@ hr {
   .diagram-scroll { min-width: 0 !important; overflow: visible; }
   .diagram svg { max-width: 100%; height: auto; }
   .table-wrap { overflow: visible; }
+  /* Paper cannot scroll sideways: drop the column floor so cells reflow to fit. */
+  .table-wrap table:has(th:nth-child(3)) td,
+  .table-wrap table:has(th:nth-child(3)) td:first-child { min-width: 0; }
   .card,
   .code,
   .callout,
