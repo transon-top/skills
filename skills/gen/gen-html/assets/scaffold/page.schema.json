@@ -61,6 +61,7 @@
         {"$ref": "#/$defs/StatsBlock"},
         {"$ref": "#/$defs/TimelineBlock"},
         {"$ref": "#/$defs/StepsBlock"},
+        {"$ref": "#/$defs/FlowBlock"},
         {"$ref": "#/$defs/DividerBlock"}
       ]
     },
@@ -291,6 +292,41 @@
             "properties": {
               "title": {"$ref": "#/$defs/Label"},
               "text": {"type": "string", "maxLength": 500}
+            }
+          }
+        }
+      }
+    },
+    "FlowBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "rows"],
+      "properties": {
+        "type": {"const": "flow"},
+        "title": {"$ref": "#/$defs/Label"},
+        "caption": {"$ref": "#/$defs/ShortText"},
+        "rows": {
+          "type": "array",
+          "description": "Top to bottom. Each row holds 1-4 cards; consecutive rows are joined by a down arrow.",
+          "minItems": 2,
+          "maxItems": 7,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["title"],
+              "properties": {
+                "title": {"$ref": "#/$defs/Label"},
+                "points": {
+                  "type": "array",
+                  "description": "One short line per entry: tool names, check items, or a short clause.",
+                  "items": {"type": "string", "minLength": 1, "maxLength": 60},
+                  "maxItems": 6
+                }
+              }
             }
           }
         }

@@ -1,0 +1,18 @@
+<figure class="flow">
+<% if (it.block.title) { %><p class="flow-title"><%= it.block.title %></p>
+<% } %><%
+  let tint = 0;
+  it.block.rows.forEach((row, index) => {
+%>
+<% if (index > 0) { %><div class="flow-arrow" aria-hidden="true"><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1v13M2.5 9.5 8 15l5.5-5.5"/></svg></div>
+<% } %><div class="flow-row<%= row.length === 1 ? ' is-single' : '' %>" style="--flow-cols:<%= row.length %>">
+<% for (const node of row) { tint = tint % 6 + 1; %><div class="flow-node" style="--flow-tint:var(--chart-<%= tint %>)">
+<p class="flow-node-title"><%= node.title %></p>
+<% if (node.points && node.points.length) { %><ul class="flow-points">
+<% for (const point of node.points) { %><li><%= point %></li>
+<% } %></ul>
+<% } %></div>
+<% } %></div>
+<% }); %>
+<% if (it.block.caption) { %><figcaption><%= it.block.caption %></figcaption>
+<% } %></figure>

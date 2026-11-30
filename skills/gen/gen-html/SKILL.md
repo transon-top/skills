@@ -66,7 +66,7 @@ node <本技能目录>/tools/render.mjs <workspace> --data <workspace>/sample-co
 
 ### 1. 按需裁剪 schema
 
-默认保留全部 16 个组件，这步可跳过。要收窄时：从 `$defs.Block.oneOf` 删掉不用的分支、对应的 `b-<type>.eta`，以及只被这些分支引用的 `$defs`（如 `Href`、`ImageSrc`）。schema 越窄，模型越不容易乱造字段；`additionalProperties` 保持 `false`。
+默认保留全部 17 个组件，这步可跳过。要收窄时：从 `$defs.Block.oneOf` 删掉不用的分支、对应的 `b-<type>.eta`，以及只被这些分支引用的 `$defs`（如 `Href`、`ImageSrc`）。schema 越窄，模型越不容易乱造字段；`additionalProperties` 保持 `false`。
 
 剪完，保留下来的示例仍要退出码 0：示例里被剪掉组件的字段一并删，用不上的示例文件直接删，删掉的不再验。
 
@@ -153,6 +153,7 @@ JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`）
 | `stats` | `items`：`label`、`value`、`note` | 1–4 个关键数字；`value` 是字符串，可写「4.2 万」「≤ 120 ms」 |
 | `timeline` | `items`：`time`、`title`、`text` | 时间倒序或正序由数据决定 |
 | `steps` | `items`：`title`、`text` | 自动编号 |
+| `flow` | `title`、`rows`：每行 1–4 个 `{title, points}`，`caption` | 阶段流程卡：行内并排、行间下箭头，见「流程卡片」 |
 | `divider` | 无 | |
 | `toc` | 页面级 `page.toc`：`title`、`depth` 2/3 | 自动目录，不是块；行为见下节 |
 
@@ -201,6 +202,23 @@ JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`）
 - 宽度上限 760px（与 chart 同宽）。自然宽度超过 560px 的图在手机上是框内横向滚动，不缩到看不清；打印时释放宽度、缩到页宽
 - 每张图约 2–10 KB。图多时拆成两张小图，不要一张塞满；节点只放一个短语，长路径或长标识符会撑宽整张图
 - 独立 `.mmd` 文件、终端文本图或要换主题，用 `gen-diagrams` 技能；本技能只负责页面里的图
+
+## 流程卡片（flow）
+
+`flow` 把流程排成一列阶段，每个阶段是一张带底色的卡：同一行 1–4 张并排，行间用下箭头连接。卡里是标题加 0–6 行短句。适合流水线、分层架构、检查门禁这类「阶段 + 组成项」的内容，也是聊天里常见的那种彩色流程块。
+
+```json
+{"type": "flow", "title": "构建流水线", "rows": [
+  [{"title": "构建项目", "points": ["Vite / React"]}],
+  [{"title": "SEO 检测", "points": ["Lighthouse"]},
+   {"title": "性能检测", "points": ["Lighthouse CI", "sitespeed.io"]}],
+  [{"title": "生成报告", "points": ["发现问题 → 修复 → 复测"]}]
+]}
+```
+
+- 每行 1–4 张卡，2–7 行；单卡行整行居中，多卡行左对齐，手机上全部堆成一列
+- 卡片底色按出现顺序循环取 `--chart-1…6`，不能指定颜色；底色只在屏幕上显示，打印时换成描边
+- 与 `diagram` 的分工：有分支、环、跨行连线时用 Mermaid（`diagram`）；只是顺序阶段、每阶段有若干条目时用 `flow`，信息密度更高，手机不横向滚动
 
 ## 常见页面骨架
 

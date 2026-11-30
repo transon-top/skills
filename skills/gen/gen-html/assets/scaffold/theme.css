@@ -809,6 +809,61 @@ mjx-assistive-mml {
   font-weight: 600;
 }
 
+/* Flow: rows of tinted cards joined by down arrows. Cards cycle the chart
+   palette so stages differ without any color data; a one-card row centers,
+   which is how the first and last stage of a pipeline usually read. */
+.flow {
+  margin: 28px 0;
+  padding: 22px 22px 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.flow-title {
+  margin: 0 0 18px;
+  font-size: 1.06rem;
+  font-weight: 600;
+}
+.flow-row {
+  display: grid;
+  grid-template-columns: repeat(var(--flow-cols, 1), minmax(0, 1fr));
+  gap: 12px;
+}
+.flow-node {
+  --flow-tint: var(--chart-1);
+  padding: 16px 18px;
+  background: color-mix(in srgb, var(--flow-tint) 12%, var(--surface));
+  border-radius: calc(var(--radius) + 5px);
+}
+.flow-node-title {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.flow-points {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.flow-points li {
+  margin: 0;
+}
+.flow-row.is-single {
+  text-align: center;
+}
+.flow-arrow {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0;
+  color: var(--muted);
+}
+.flow-arrow svg {
+  display: block;
+}
+
 hr {
   margin: 48px 0;
   border: 0;
@@ -829,6 +884,9 @@ hr {
   .layout { padding: 36px 18px 64px; }
   h2 { margin-top: 44px; }
   .card { padding: 22px 20px; }
+  .flow { padding: 18px 14px 20px; }
+  .flow-row { grid-template-columns: minmax(0, 1fr); }
+  .flow-node { padding: 14px 16px; }
   .chart-figure { padding: 14px 14px 8px; }
   .diagram-scroll { padding: 14px; }
   th,
@@ -884,6 +942,8 @@ hr {
   /* Paper cannot scroll sideways: drop the column floor so cells reflow to fit. */
   .table-wrap table:has(th:nth-child(3)) td,
   .table-wrap table:has(th:nth-child(3)) td:first-child { min-width: 0; }
+  /* Paper drops background fills, so flow cards keep a hairline instead. */
+  .flow-node { background: none; border: 1px solid var(--line); }
   .card,
   .code,
   .callout,

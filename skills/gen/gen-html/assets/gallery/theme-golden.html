@@ -884,6 +884,61 @@ mjx-assistive-mml {
   font-weight: 600;
 }
 
+/* Flow: rows of tinted cards joined by down arrows. Cards cycle the chart
+   palette so stages differ without any color data; a one-card row centers,
+   which is how the first and last stage of a pipeline usually read. */
+.flow {
+  margin: 28px 0;
+  padding: 22px 22px 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.flow-title {
+  margin: 0 0 18px;
+  font-size: 1.06rem;
+  font-weight: 600;
+}
+.flow-row {
+  display: grid;
+  grid-template-columns: repeat(var(--flow-cols, 1), minmax(0, 1fr));
+  gap: 12px;
+}
+.flow-node {
+  --flow-tint: var(--chart-1);
+  padding: 16px 18px;
+  background: color-mix(in srgb, var(--flow-tint) 12%, var(--surface));
+  border-radius: calc(var(--radius) + 5px);
+}
+.flow-node-title {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.flow-points {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.flow-points li {
+  margin: 0;
+}
+.flow-row.is-single {
+  text-align: center;
+}
+.flow-arrow {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0;
+  color: var(--muted);
+}
+.flow-arrow svg {
+  display: block;
+}
+
 hr {
   margin: 48px 0;
   border: 0;
@@ -904,6 +959,9 @@ hr {
   .layout { padding: 36px 18px 64px; }
   h2 { margin-top: 44px; }
   .card { padding: 22px 20px; }
+  .flow { padding: 18px 14px 20px; }
+  .flow-row { grid-template-columns: minmax(0, 1fr); }
+  .flow-node { padding: 14px 16px; }
   .chart-figure { padding: 14px 14px 8px; }
   .diagram-scroll { padding: 14px; }
   th,
@@ -959,6 +1017,8 @@ hr {
   /* Paper cannot scroll sideways: drop the column floor so cells reflow to fit. */
   .table-wrap table:has(th:nth-child(3)) td,
   .table-wrap table:has(th:nth-child(3)) td:first-child { min-width: 0; }
+  /* Paper drops background fills, so flow cards keep a hairline instead. */
+  .flow-node { background: none; border: 1px solid var(--line); }
   .card,
   .code,
   .callout,
@@ -978,7 +1038,7 @@ hr {
 <header class="page-head">
 <h1>组件列表</h1>
 <p class="subtitle">gen-html 当前样式下的全部组件</p>
-<p class="meta">来源：assets/scaffold · 样式：themes/ + theme.css · 组件：16 个</p>
+<p class="meta">来源：assets/scaffold · 样式：themes/ + theme.css · 组件：17 个</p>
 </header>
 <details class="toc-mobile">
 <summary>目录</summary>
@@ -1011,6 +1071,7 @@ hr {
 <li class="toc-level-3"><a href="#section-26">compare</a></li>
 <li class="toc-level-3"><a href="#section-27">timeline</a></li>
 <li class="toc-level-3"><a href="#section-28">steps</a></li>
+<li class="toc-level-3"><a href="#section-29">flow</a></li>
 </ol>
 </nav>
 </details>
@@ -1027,6 +1088,7 @@ hr {
 <tr><td>公式</td><td>formula</td><td>数学、化学、物理公式，构建期为 SVG</td></tr>
 <tr><td>图</td><td>diagram</td><td>Mermaid 流程图、时序图等，构建期为 SVG</td></tr>
 <tr><td>过程</td><td>timeline / steps</td><td>时间线、步骤</td></tr>
+<tr><td>流程</td><td>flow</td><td>阶段卡片：行内并排、行间下箭头</td></tr>
 <tr><td>导航</td><td>toc（页面级）</td><td>自动收集 heading；滚动高亮；桌面左栏，移动端折叠</td></tr>
 </tbody>
 </table>
@@ -1185,7 +1247,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 <dl class="stats">
 <div class="stat">
 <dt>组件</dt>
-<dd>16 个</dd>
+<dd>17 个</dd>
 </div>
 <div class="stat">
 <dt>外部请求</dt>
@@ -1197,7 +1259,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 </div>
 <div class="stat">
 <dt>本页大小</dt>
-<dd>约 91 KB<span class="stat-note">含内联图片、公式与图</span></dd>
+<dd>约 96 KB<span class="stat-note">含内联图片、公式与图</span></dd>
 </div>
 </dl>
 <h3 id="section-22">chart · bar</h3>
@@ -1285,6 +1347,64 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 <p>模型出数据，render.mjs 出页面。</p>
 </li>
 </ol>
+<h3 id="section-29">flow</h3>
+<p>flow 把每个阶段画成一张带底色的卡：同一行并排 1–4 张，行间用下箭头连接，单卡行自动居中。卡片底色按顺序从图表色板循环取色。</p>
+<figure class="flow">
+<p class="flow-title">JSON 到页面的构建流水线</p>
+<div class="flow-row is-single" style="--flow-cols:1">
+<div class="flow-node" style="--flow-tint:var(--chart-1)">
+<p class="flow-node-title">产出数据</p>
+<ul class="flow-points">
+<li>模型写 data.json</li>
+</ul>
+</div>
+</div>
+<div class="flow-arrow" aria-hidden="true"><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1v13M2.5 9.5 8 15l5.5-5.5"/></svg></div>
+<div class="flow-row" style="--flow-cols:2">
+<div class="flow-node" style="--flow-tint:var(--chart-2)">
+<p class="flow-node-title">校验</p>
+<ul class="flow-points">
+<li>AJV + schema</li>
+</ul>
+</div>
+<div class="flow-node" style="--flow-tint:var(--chart-3)">
+<p class="flow-node-title">构建期渲染</p>
+<ul class="flow-points">
+<li>MathJax</li>
+<li>pele</li>
+<li>highlight.js</li>
+</ul>
+</div>
+</div>
+<div class="flow-arrow" aria-hidden="true"><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1v13M2.5 9.5 8 15l5.5-5.5"/></svg></div>
+<div class="flow-row" style="--flow-cols:2">
+<div class="flow-node" style="--flow-tint:var(--chart-4)">
+<p class="flow-node-title">内联</p>
+<ul class="flow-points">
+<li>CSS</li>
+<li>图片</li>
+<li>SVG</li>
+</ul>
+</div>
+<div class="flow-node" style="--flow-tint:var(--chart-5)">
+<p class="flow-node-title">自检</p>
+<ul class="flow-points">
+<li>外链扫描</li>
+<li>体积与块数</li>
+</ul>
+</div>
+</div>
+<div class="flow-arrow" aria-hidden="true"><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1v13M2.5 9.5 8 15l5.5-5.5"/></svg></div>
+<div class="flow-row is-single" style="--flow-cols:1">
+<div class="flow-node" style="--flow-tint:var(--chart-6)">
+<p class="flow-node-title">单文件交付</p>
+<ul class="flow-points">
+<li>dist/page.html + page.json</li>
+</ul>
+</div>
+</div>
+<figcaption>flow：行内 1–4 张卡并排，行间箭头；单卡行文字居中</figcaption>
+</figure>
 <footer class="page-foot">由 assets/scaffold 的模板与主题 token 生成；改样式后按 SKILL.md 的命令重新生成。</footer>
 </main>
 <aside class="toc-rail">
@@ -1320,6 +1440,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 <li class="toc-level-3"><a href="#section-26">compare</a></li>
 <li class="toc-level-3"><a href="#section-27">timeline</a></li>
 <li class="toc-level-3"><a href="#section-28">steps</a></li>
+<li class="toc-level-3"><a href="#section-29">flow</a></li>
 </ol>
 </nav>
 </div>

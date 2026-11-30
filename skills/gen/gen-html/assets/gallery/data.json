@@ -3,7 +3,7 @@
   "title": "组件列表",
   "subtitle": "gen-html 当前样式下的全部组件",
   "description": "gen-html 全部组件的渲染总览：基于 assets/scaffold 的模板与主题 token，覆盖标题、表格、图表、公式、流程图与对比卡片，改样式后重新生成即可对比。",
-  "meta": ["来源：assets/scaffold", "样式：themes/ + theme.css", "组件：16 个"],
+  "meta": ["来源：assets/scaffold", "样式：themes/ + theme.css", "组件：17 个"],
   "toc": {"title": "目录", "depth": 3},
   "blocks": [
     {
@@ -23,6 +23,7 @@
         ["公式", "formula", "数学、化学、物理公式，构建期为 SVG"],
         ["图", "diagram", "Mermaid 流程图、时序图等，构建期为 SVG"],
         ["过程", "timeline / steps", "时间线、步骤"],
+        ["流程", "flow", "阶段卡片：行内并排、行间下箭头"],
         ["导航", "toc（页面级）", "自动收集 heading；滚动高亮；桌面左栏，移动端折叠"]
       ],
       "caption": "下面按类别给出实例"
@@ -283,10 +284,10 @@
     {
       "type": "stats",
       "items": [
-        {"label": "组件", "value": "16 个"},
+        {"label": "组件", "value": "17 个"},
         {"label": "外部请求", "value": "0"},
         {"label": "运行时 JS", "value": "0 KB", "note": "本模板默认无脚本"},
-        {"label": "本页大小", "value": "约 91 KB", "note": "含内联图片、公式与图"}
+        {"label": "本页大小", "value": "约 96 KB", "note": "含内联图片、公式与图"}
       ]
     },
     {
@@ -400,6 +401,32 @@
         {"title": "裁剪 schema", "text": "只保留这次用到的组件。"},
         {"title": "产出并渲染", "text": "模型出数据，render.mjs 出页面。"}
       ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "flow"
+    },
+    {
+      "type": "text",
+      "text": "flow 把每个阶段画成一张带底色的卡：同一行并排 1–4 张，行间用下箭头连接，单卡行自动居中。卡片底色按顺序从图表色板循环取色。"
+    },
+    {
+      "type": "flow",
+      "title": "JSON 到页面的构建流水线",
+      "rows": [
+        [{"title": "产出数据", "points": ["模型写 data.json"]}],
+        [
+          {"title": "校验", "points": ["AJV + schema"]},
+          {"title": "构建期渲染", "points": ["MathJax", "pele", "highlight.js"]}
+        ],
+        [
+          {"title": "内联", "points": ["CSS", "图片", "SVG"]},
+          {"title": "自检", "points": ["外链扫描", "体积与块数"]}
+        ],
+        [{"title": "单文件交付", "points": ["dist/page.html + page.json"]}]
+      ],
+      "caption": "flow：行内 1–4 张卡并排，行间箭头；单卡行文字居中"
     }
   ],
   "footer": "由 assets/scaffold 的模板与主题 token 生成；改样式后按 SKILL.md 的命令重新生成。"
