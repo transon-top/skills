@@ -99,6 +99,18 @@ export async function renderPlot(block) {
     throw new Error(`${where}: ymin 必须小于 ymax`);
   }
 
+  if (block.axes !== undefined && block.axes !== 'origin' && block.axes !== 'border') {
+    throw new Error(`${where}: axes 只能是 origin（原点正交）或 border（左边与下边）`);
+  }
+  // Default to crossing axes only when the origin is inside the known ranges;
+  // a first-quadrant plot keeps the border layout instead of labels floating
+  // without a frame.
+  const originOutside =
+    xmin >= 0 || xmax <= 0 ||
+    (block.ymin !== undefined && block.ymin >= 0) ||
+    (block.ymax !== undefined && block.ymax <= 0);
+  const axes = block.axes ?? (originOutside ? 'border' : 'origin');
+
   const series = (block.series ?? []).map((item, i) => {
     checkExpression(item.expr, `${where}/series/${i}/expr`);
     return {
@@ -112,14 +124,45 @@ export async function renderPlot(block) {
   const lines = [
     `set terminal svg size 760,320 font 'sans,12' noenhanced`,
     `set output '__OUT__'`,
-    `set border 3 lc rgb '#CC000A'`,
-    `set xzeroaxis lc rgb '#CC000A'`,
-    `set yzeroaxis lc rgb '#CC000A'`,
-    `set grid xtics ytics lc rgb '#CC000B'`,
-    `set xtics nomirror textcolor rgb '#CC000C'`,
-    `set ytics nomirror textcolor rgb '#CC000C'`,
-    `set xrange [${xmin}:${xmax}]`,
   ];
+  if (axes === 'origin') {
+    // Axes cross at (0,0) like a textbook figure. gnuplot still places tics
+    // on the border when 0 is outside a range, so this degrades to a
+    // border-less version of the old layout instead of failing.
+    const xAxisAtZero =
+      xmin < 0 && xmax > 0 &&
+      !(block.ymin !== undefined && block.ymin >= 0) &&
+      !(block.ymax !== undefined && block.ymax <= 0);
+    lines.push(`set border 0 lc rgb '#CC000A'`);
+    // axis tics carry their labels below the tick marks, which leaves too
+    // large a gap on the middle axis; nudge them closer.
+    lines.push(`set xtics ${xAxisAtZero ? 'axis offset 0,0.5' : 'nomirror'} scale 0.4 textcolor rgb '#CC000C'`);
+    // The y axis would otherwise run through the centered "0" label at the
+    // origin; the y tick's own "0" still marks the point.
+    if (xAxisAtZero) lines.push(`set xtics add ("" 0)`);
+    lines.push(`set ytics axis scale 0.4 textcolor rgb '#CC000C'`);
+    lines.push(`set xzeroaxis lt 1 lw 1 lc rgb '#CC000A'`);
+    lines.push(`set yzeroaxis lt 1 lw 1 lc rgb '#CC000A'`);
+    // Arrowheads mark the positive direction and sit in front of the border
+    // tick. The endpoint overshoots the plot by about one head length so the
+    // whole head lands past the tick; y needs a larger graph fraction because
+    // the canvas is shorter than it is wide.
+    if (xAxisAtZero) {
+      lines.push(`set arrow 1 from graph 0.95, first 0 to graph 1.02, first 0 front head filled size 0.12,15 lc rgb '#CC000A' lw 1`);
+    }
+    if (xmin < 0 && xmax > 0) {
+      lines.push(`set arrow 2 from first 0, graph 0.95 to first 0, graph 1.05 front head filled size 0.12,15 lc rgb '#CC000A' lw 1`);
+    }
+  } else {
+    lines.push(`set border 3 lc rgb '#CC000A'`);
+    lines.push(`set xzeroaxis lc rgb '#CC000A'`);
+    lines.push(`set yzeroaxis lc rgb '#CC000A'`);
+    lines.push(`set xtics nomirror textcolor rgb '#CC000C'`);
+    lines.push(`set ytics nomirror textcolor rgb '#CC000C'`);
+  }
+  lines.push(`set grid xtics ytics lc rgb '#CC000B'`);
+  lines.push(`set xrange [${xmin}:${xmax}]`);
+
   if (block.ymin !== undefined || block.ymax !== undefined) {
     const lo = block.ymin ?? '*';
     const hi = block.ymax ?? '*';

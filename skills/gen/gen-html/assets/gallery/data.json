@@ -277,13 +277,14 @@
     {
       "type": "plot",
       "title": "阻尼振荡与包络",
-      "caption": "xmin/xmax 给定定义域，ymin/ymax 可省略；label 进入图例，纯文本不排 TeX",
+      "caption": "axes: \"border\" 画左边与下边坐标轴；默认 origin 在原点正交，见后两例",
       "xmin": 0,
       "xmax": 10,
       "ymin": -1,
       "ymax": 1,
       "xlabel": "t",
       "ylabel": "y",
+      "axes": "border",
       "series": [
         {"expr": "exp(-0.3*x)*sin(2*x)", "label": "exp(-0.3t)·sin(2t)"},
         {"expr": "exp(-0.3*x)", "label": "包络线"}
@@ -374,7 +375,7 @@
         {"label": "组件", "value": "19 个"},
         {"label": "外部请求", "value": "0"},
         {"label": "运行时 JS", "value": "0 KB", "note": "本模板默认无脚本"},
-        {"label": "本页大小", "value": "约 173 KB", "note": "含内联图片、公式与图"}
+        {"label": "本页大小", "value": "约 176 KB", "note": "含内联图片、公式与图"}
       ]
     },
     {

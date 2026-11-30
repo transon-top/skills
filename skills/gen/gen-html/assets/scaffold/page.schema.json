@@ -211,6 +211,11 @@
         "ymax": {"type": "number", "minimum": -1000000000000, "maximum": 1000000000000},
         "xlabel": {"type": "string", "minLength": 1, "maxLength": 20},
         "ylabel": {"type": "string", "minLength": 1, "maxLength": 20},
+        "axes": {
+          "enum": ["origin", "border"],
+          "default": "origin",
+          "description": "origin: 坐标轴在原点正交（默认；0 不在范围内时自动用 border）；border: 坐标轴画在左边和下边"
+        },
         "samples": {"type": "integer", "minimum": 50, "maximum": 2000, "default": 200},
         "series": {
           "type": "array",

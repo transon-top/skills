@@ -139,7 +139,7 @@ JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`）
 - 浏览器打开产物：亮色、暗色（`prefers-color-scheme`）、手机宽度、打印预览各看一眼；手机上图表可横向滚动，打印时标题不应孤零零留在页尾
 - 换过主题时：链接、目录高亮、图表在亮暗两种模式下都仍然可读（主题 token 已按对比度配好，新主题要自己验）
 - 有 `toc` / `formula` / `plot` / `diagram` 时：按对应小节的响应式、打印与外链要求验收
-- 有 `plot` 时：构建机已装 gnuplot；曲线在定义域内形状正确，渐近线没有被错误连线，图例与 `caption` 对得上
+- 有 `plot` 时：构建机已装 gnuplot；曲线在定义域内形状正确，渐近线没有被错误连线，图例与 `caption` 对得上；坐标轴位置符合 `axes`（默认原点正交，0 不在范围内时自动改用边框）
 - 源码里搜不到 `<script src`、`<link rel="stylesheet"`、`url(http`
 - 体积在 200 KB 以内（内联图片另算）；超出说明该裁组件或压图片
 
@@ -156,7 +156,7 @@ JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`）
 | `callout` | `tone`、`title`、`text` | `tone`：info / warn / danger / success |
 | `image` | `src`、`alt`、`caption` | 本地路径或 http(s)，本地会被内联 |
 | `chart` | `kind`、`data`、`title`、`note` | `kind`：bar / line / pie；单系列，1–12 项，值 ≥ 0 |
-| `plot` | `series`（`expr`、`label`）、`xmin`、`xmax`、`ymin`/`ymax`、`xlabel`/`ylabel`、`samples` | gnuplot 构建期画 y=f(x) 函数曲线，见「函数图（plot）」 |
+| `plot` | `series`（`expr`、`label`）、`xmin`、`xmax`、`ymin`/`ymax`、`xlabel`/`ylabel`、`axes`、`samples` | gnuplot 构建期画 y=f(x) 函数曲线，见「函数图（plot）」 |
 | `formula` | `tex`、`caption` | TeX 构建期排成内联 SVG，见「公式」 |
 | `diagram` | `source`（Mermaid 文本）、`caption` | 构建期用 pele 渲染成内联 SVG，见「图（Mermaid）」 |
 | `compare` | `options`：`name`、`summary`、`pros`、`cons`、`bestFor`；`verdict` | 2–3 个方案并排，结论自动落在下方；超过 3 个方案改用 `table` |
@@ -211,6 +211,7 @@ JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`）
 
 - 构建机没有 gnuplot 时渲染直接失败，报错带安装命令；安装：macOS `brew install gnuplot`，Debian/Ubuntu `sudo apt install gnuplot`，Fedora `sudo dnf install gnuplot`
 - `xmin`/`xmax` 必填且 `xmin < xmax`；`ymin`/`ymax` 可省略，也可只给一边（另一边自动）
+- 坐标轴默认在原点正交、不画外框，正方向轴端带实心箭头，刻度线较短；0 不在给定范围内时自动改用左边与下边的边框式布局。要强制任一种写 `"axes": "origin"` / `"axes": "border"`。上面示例的 x 从 0 开始，所以自动用边框布局
 - `series` 1–4 条；表达式只有变量 `x`，可用白名单函数（`sin`、`cos`、`exp`、`log`、`sqrt`、`abs`、`atan2` 等，完整表见 `references/plotting.md`）；引号、字符串、`system`、`rand` 一律拒绝
 - 采样默认 200 点，`samples` 可调 50–2000；渐近线（如 `tan`）会跨采样点连线，增大采样仍不保证分开，必要时拆区间
 - 只画笛卡尔坐标的连续函数：离散数据用 `chart`，公式排版用 `formula`；对数轴、参数方程、3D 未开放，需要时先扩展 `tools/plot.mjs`
