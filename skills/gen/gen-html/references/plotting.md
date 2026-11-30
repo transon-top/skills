@@ -188,7 +188,7 @@ atan2(sin(x), cos(x))
 4. **渲染**：
 
    ```bash
-   node <本技能目录>/tools/render.mjs <workspace>
+   node <本技能目录>/tools/render.mjs --data <file>
    ```
 
 5. **验收**：

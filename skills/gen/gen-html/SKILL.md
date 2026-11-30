@@ -6,7 +6,7 @@ description: 生成单文件静态 HTML 报告页：模型只写 JSON，技能�
 
 # Gen HTML
 
-模型只产出 JSON：schema 校验通过后，Eta 模板把它渲染成**自包含页**——CSS、图片、图表、图与公式全部在构建期内联，零外链；运行时 JS 只在开 `toc` 时出现。每次渲染产出 HTML 和同名 `.json`（校验快照，图片保留原始路径）。schema、模板、输入 `data.json` 是过程材料。
+模型只产出 JSON：schema 校验通过后，Eta 模板把它渲染成**自包含页**——CSS、图片、图表、图与公式全部在构建期内联，零外链；运行时 JS 只在开 `toc` 时出现。每次渲染产出 HTML 和同名 `.json`（校验快照，图片保留原始路径）。schema、模板、样式都在技能自带 `assets/scaffold/` 里，直接拿来用，不复制、不初始化。
 
 看组件与当前样式：打开 `assets/gallery/theme-emerald.html`（默认主题；同目录另有 `theme-golden.html`、`theme-orbit.html`，同一份内容换主题）。
 
@@ -18,69 +18,15 @@ description: 生成单文件静态 HTML 报告页：模型只写 JSON，技能�
 
 ## 只写 JSON
 
-结构由组件模板定（`components/b-<type>.eta`，白名单），数据由 `page.schema.json` 校验，样式由主题 token 定，三层互不越界。模型只写 `data.json`；HTML、模板与样式都由技能生成，输出才稳定、可批量复用。分层理由与安全边界见 `references/maintaining.md`。
+结构由组件模板定（`assets/scaffold/components/`，白名单），数据由 `page.schema.json` 校验，样式由主题 token 定，三层互不越界。模型只写 `data.json`；HTML、模板与样式都由技能生成，输出才稳定、可批量复用。分层理由与安全边界见 `references/maintaining.md`。
 
 ## 工作流
 
-### 0. 初始化（每个 workspace 一次）
+### 1. 写 data.json
 
-```bash
-cp -r <本技能目录>/assets/scaffold/. <workspace>/
-cd <本技能目录>/tools && npm install   # 仅首次，依赖 eta / ajv / ajv-formats / highlight.js / mathjax（含 mhchem）/ pele
-gnuplot --version                      # 只在页面含 plot 时需要；没装会在渲染时报错并给出安装命令
-asy --version && latex --version && dvisvgm --version   # 只在页面含 asy 时需要；缺任一个渲染时报错并给安装命令
-```
+模型输出必须满足 `assets/scaffold/page.schema.json`（或用 `--schema` 传入的那份）。动笔前读两份 reference：`references/content-design.md` 判体裁（调研、对比、学习、操作、参考、决策、复盘）、定主排序、写标题；`references/anti-ai-writing.md` 管句级文案。schema 只保证结构，不保证可读。页面用到 `formula`、`diagram`、`flow`、`toc`、`plot`、`asy` 时，先读组件目录对应行指向的 reference，再写那个块。
 
-workspace 结构固定为：
-
-```text
-page.schema.json         # 数据契约，$defs.Block 即组件白名单
-components/              # page.eta + blocks.eta + b-<type>.eta
-theme.css                # 组件样式 + 固定 code 色板（不随主题变）
-themes/                  # 主题 token：theme-emerald.css（默认）、theme-golden.css、theme-orbit.css
-data.json                # 模型产出的数据（scaffold 不带，由第 3 步写入）
-sample-report.json       # 交付报告示例：图表、表格、时间线、步骤（可删）
-sample-comparison.json   # 方案对比调研示例：结论、stats、compare、概念对照表（可删）
-sample-research.json     # 调研报告示例：结论、关键发现、方法、边界、成本口径（可删）
-sample-study-notes.json  # 学习笔记示例：概念、对比、公式、图示、worked example、自测、速查（可删）
-sample.svg               # 图片组件的示例素材（可删）
-dist/page.html           # 渲染产物
-dist/page.json           # 同一次渲染导出的数据快照
-```
-
-scaffold 自带四个可直接渲染的示例，先用它们确认管线通不通：
-
-```bash
-for name in sample-report sample-comparison sample-research sample-study-notes; do
-  node <本技能目录>/tools/render.mjs <workspace> --data <workspace>/$name.json --out <workspace>/dist/$name.html
-done
-```
-
-完成判据：命令退出码都是 0，`dist/` 下出现 8 个文件（4 个 HTML + 4 个 JSON）。
-
-### 1. 按需裁剪 schema
-
-默认保留全部 20 个组件，这步可跳过。要收窄时：从 `$defs.Block.oneOf` 删掉不用的分支、对应的 `b-<type>.eta`，以及只被这些分支引用的 `$defs`（如 `Href`、`ImageSrc`）。schema 越窄，模型越不容易乱造字段；`additionalProperties` 保持 `false`。
-
-剪完，保留下来的示例仍要退出码 0：示例里被剪掉组件的字段一并删，用不上的示例文件直接删，删掉的不再验。
-
-### 2. 调整组件与样式
-
-配色、字号、页宽都是 `themes/theme-<name>.css` 里的 token；`theme.css` 放组件样式，外加一套固定的代码块色板（Ayu，只随系统明暗切换，不随主题变）。改组件样式时颜色一律走 token。新增主题就复制一份主题文件改值；`--theme` 的取值规则见第 4 步。需要新组件时见 `references/maintaining.md`。
-
-用户用自然语言说主题时（如「用翡翠主题」），按这张表换成文件名再传给 `--theme`，不要把描述原样传进去：
-
-| 用户说法（示例） | `--theme` |
-| --- | --- |
-| 金色、金、黄金、golden | `theme-golden` |
-| 暖纸、米色、赤陶、衬线、orbit | `theme-orbit` |
-| 翡翠、墨黑、深色、黑底绿、emerald | `theme-emerald`（默认） |
-
-描述对不上任何一套时，选最接近的并在交付时说明；不要为一次需求新建主题，除非用户要求。新增主题时把这一行补上。
-
-### 3. 产出数据（含 SEO 字段）
-
-模型输出必须满足 `page.schema.json`。动笔前读两份 reference：`references/content-design.md` 判体裁（调研、对比、学习、操作、参考、决策、复盘）、定主排序、写标题；`references/anti-ai-writing.md` 管句级文案。schema 只保证结构，不保证可读。页面用到 `formula`、`diagram`、`flow`、`toc`、`plot`、`asy` 时，先读组件目录对应行指向的 reference，再写那个块。
+数据文件放哪都行；`image.src` 的相对路径按 data.json 所在目录解析。
 
 关键字段按这张表写：
 
@@ -101,25 +47,34 @@ done
 
 校验失败时把 `render.mjs` 的报错原文回给模型重试一次。报错已定位到 `/blocks/<i>`，能直接指出是哪个块、哪个字段。
 
-### 4. 渲染
+### 2. 渲染
 
 ```bash
-node <本技能目录>/tools/render.mjs <workspace> [--data <file>] [--out <file>] [--schema <file>] [--theme <name|file>]
+cd <本技能目录>/tools && npm install   # 仅首次，依赖 eta / ajv / ajv-formats / highlight.js / mathjax（含 mhchem）/ pele
+node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <name|file>] [--schema <file>]
 ```
 
-默认读 `<workspace>/data.json`，写 `<workspace>/dist/page.html` 和 `<workspace>/dist/page.json`。退出码 0 即渲染完成。
+默认用技能自带 `assets/scaffold/` 的 schema、模板与样式，不需要复制 scaffold 或初始化工作区。`--out` 省略时写 `<data 所在目录>/dist/<data 名>.html`，并在同目录产出同名 `.json`。退出码 0 即渲染完成。
 
-`--theme`：选 `themes/<name>.css`（名字可带可不带 `.css`），也可给相对 workspace 的路径。省略时用 `theme-emerald`；workspace 没有 `themes/` 时退回只读 `theme.css`，兼容 token 还写在里面的旧 workspace。显式指定但文件不存在会直接失败。主题是构建期选择，产物里没有切换脚本。
+`--theme`：选 `assets/scaffold/themes/<name>.css`（名字可带可不带 `.css`），也可给文件路径；省略时用 `theme-emerald`。主题是构建期选择，产物里没有切换脚本。用户用自然语言说主题时（如「用翡翠主题」），按这张表换成文件名再传，不要把描述原样传进去：
 
-JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`），内容是校验通过时的快照，图片保持原始路径、不写 base64，方便再次渲染或给别的程序用。
+| 用户说法（示例） | `--theme` |
+| --- | --- |
+| 金色、金、黄金、golden | `theme-golden` |
+| 暖纸、米色、赤陶、衬线、orbit | `theme-orbit` |
+| 翡翠、墨黑、深色、黑底绿、emerald | `theme-emerald`（默认） |
+
+描述对不上任何一套时，选最接近的并在交付时说明；不要为一次需求新建主题，除非用户要求。新增主题时把这一行补上。
+
+渲染前确认构建机：页面含 `plot` 需要 gnuplot，含 `asy` 需要 asy、latex、dvisvgm；缺了渲染直接失败并给出安装命令。其它页面不需要。
 
 渲染器另外做三件事：
 
-- 本地图片按相对 workspace 的路径读入并 base64 内联；限制在白名单扩展名内、单张 ≤ 2 MB，且不许越出 workspace（防止模型借页面把本机文件带出去）
+- 本地图片按 data.json 所在目录的路径读入并 base64 内联；限制在白名单扩展名内、单张 ≤ 2 MB，且不许越出该目录（防止模型借页面把本机文件带出去）
 - 扫描产物里的 `<script src>`、`<link rel="stylesheet">`、`url(http`，发现外链就告警
 - 打印产物大小与块数
 
-### 5. 完成校验
+### 3. 完成校验
 
 - 内容：按 `references/content-design.md` 的「交付前自检」过：体裁唯一、主排序唯一、标题串联、首屏结论、每节自包含
 - 文案：按 `references/anti-ai-writing.md` 的「交付前自检」逐条过，硬配额零命中；标题逐个对照模板词清单
@@ -131,6 +86,14 @@ JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`）
 - 用了 `asy`：按 `references/asymptote.md`「准确性与验收」过
 - 源码里搜不到 `<script src`、`<link rel="stylesheet"`、`url(http`
 - 体积在 200 KB 以内（内联图片另算）；超出说明该裁组件或压图片
+
+## 定制（可选）
+
+默认管线直接用 `assets/scaffold`，多数页面不需要改。要收窄数据契约或换配色，复制单个文件、用参数传入：
+
+- 收窄 schema：复制 `assets/scaffold/page.schema.json`，从 `$defs.Block.oneOf` 删掉不用的分支和只被这些分支引用的 `$defs`（如 `Href`、`ImageSrc`），`additionalProperties` 保持 `false`，用 `--schema <file>` 传入。schema 越窄，模型越不容易乱造字段
+- 换主题：复制 `assets/scaffold/themes/theme-<name>.css` 改 token，用 `--theme <file>` 传入。组件样式与固定 code 色板（Ayu）在 `theme.css`，颜色一律走 token
+- 改组件模板、加组件、重建 gallery：见 `references/maintaining.md`
 
 ## 组件目录
 

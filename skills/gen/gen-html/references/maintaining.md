@@ -38,6 +38,8 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 
 ## 扩展组件
 
+改技能本身时直接编辑 `assets/scaffold`——默认渲染都走它。只给自己的项目用一份定制模板时，把 `assets/scaffold` 复制成 workspace，作为 `render.mjs` 的第一个参数传入；省略时用自带 scaffold。
+
 新增一个组件要改四处，渲染器不动：
 
 1. `page.schema.json`：在 `$defs` 加分支，并加进 `Block.oneOf`

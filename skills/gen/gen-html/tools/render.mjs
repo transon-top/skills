@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Render validated page JSON into one self-contained HTML file.
 import {readFile, writeFile, mkdir, stat} from 'node:fs/promises';
+import {existsSync} from 'node:fs';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {Eta} from 'eta';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
@@ -147,16 +149,31 @@ function renderFormulas(page, math) {
   walk(page.blocks, '/blocks');
 }
 
-const USAGE = `用法: node render.mjs <workspace> [--data <file>] [--out <file>] [--schema <file>] [--theme <name|file>]
+// The shipped scaffold is the default workspace, so a plain `--data` render
+// needs no copying or per-project setup.
+const SKILL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DEFAULT_WORKSPACE = path.join(SKILL_DIR, 'assets', 'scaffold');
+
+const USAGE = `用法: node render.mjs [<workspace>] --data <file> [--out <file>] [--schema <file>] [--theme <name|file>]
 
 每次渲染都产出两个文件：HTML，以及和它同目录同名的 .json
 （校验通过的数据快照，图片保留原始路径）。
 
---theme 选主题 token：给名字时读 <workspace>/themes/<name>.css，给路径时按
-workspace 相对路径（或绝对路径）读。省略时用 themes/theme-emerald.css；
-workspace 没有 themes/ 时退回只读 theme.css（旧 workspace 的 token 仍在里面）。
+省略 <workspace> 时直接用技能自带的 assets/scaffold（schema、模板、样式、主题）：
+  node render.mjs --data report.json
+  → 产物写到 report.json 同目录的 dist/report.html
 
-workspace 需要:
+--out 省略时写 <data 所在目录>/dist/<data 名>.html；给了 <workspace> 时
+写 <workspace>/dist/page.html。
+
+--theme 选主题 token：给名字时读 <workspace>/themes/<name>.css，找不到再按
+当前目录找同名文件；给路径时按当前目录解析（绝对路径直接用）。省略时用
+themes/theme-emerald.css；workspace 没有 themes/ 时退回只读 theme.css
+（旧 workspace 的 token 仍在里面）。
+
+--schema 换一份数据契约，默认 <workspace>/page.schema.json。
+
+<workspace> 只在改模板、样式或组件时需要，放在第一个位置、用 scaffold 的副本：
   page.schema.json   JSON Schema 契约（$defs.Block 即组件白名单）
   components/        Eta 模板（page.eta + blocks.eta + b-<type>.eta）
   theme.css          组件样式 + 固定 code 色板（不随主题变）
@@ -178,7 +195,6 @@ function parseArgs(argv) {
     else if (!opts.workspace) opts.workspace = arg;
     else throw new Error(`未知参数: ${arg}`);
   }
-  if (!opts.workspace) throw new Error(`缺少 workspace 参数\n\n${USAGE}`);
   return opts;
 }
 
@@ -194,9 +210,9 @@ const MIME = {
 
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
-async function inlineImages(node, root) {
+async function inlineImages(node, root, label) {
   if (Array.isArray(node)) {
-    for (const item of node) await inlineImages(item, root);
+    for (const item of node) await inlineImages(item, root, label);
     return;
   }
   if (!node || typeof node !== 'object') return;
@@ -206,7 +222,7 @@ async function inlineImages(node, root) {
     // Agent-authored data must not be able to pull arbitrary local files into
     // a published page.
     if (file !== root && !file.startsWith(root + path.sep)) {
-      throw new Error(`图片路径越出 workspace: ${node.src}`);
+      throw new Error(`图片路径越出 ${label}: ${node.src}`);
     }
     const ext = path.extname(file).toLowerCase();
     const mime = MIME[ext];
@@ -222,7 +238,7 @@ async function inlineImages(node, root) {
   }
 
   for (const value of Object.values(node)) {
-    if (value && typeof value === 'object') await inlineImages(value, root);
+    if (value && typeof value === 'object') await inlineImages(value, root, label);
   }
 }
 
@@ -318,23 +334,37 @@ function diagnoseBlocks(page, rootSchema, ajv) {
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
-  const root = path.resolve(opts.workspace);
-  const schemaPath = path.resolve(opts.schema ?? path.join(root, 'page.schema.json'));
+  const root = path.resolve(opts.workspace ?? DEFAULT_WORKSPACE);
   const dataPath = path.resolve(opts.data ?? path.join(root, 'data.json'));
-  const outPath = path.resolve(opts.out ?? path.join(root, 'dist', 'page.html'));
+  // Images resolve against the data file so a bare `--data` render works
+  // without a workspace; a custom workspace keeps its own root.
+  const imageRoot = opts.workspace ? root : path.dirname(dataPath);
+  const imageRootLabel = opts.workspace ? 'workspace' : 'data.json 所在目录';
+  const outPath = path.resolve(
+    opts.out ?? (opts.workspace
+      ? path.join(root, 'dist', 'page.html')
+      : path.join(imageRoot, 'dist', `${path.parse(dataPath).name}.html`)),
+  );
+  const schemaPath = path.resolve(opts.schema ?? path.join(root, 'page.schema.json'));
   const componentsDir = path.join(root, 'components');
   const cssPath = path.join(root, 'theme.css');
-  // A bare name resolves under themes/; anything with a path separator is a path.
-  const themeRel = opts.theme && !/[\\/]/.test(opts.theme)
-    ? path.join('themes', opts.theme.endsWith('.css') ? opts.theme : `${opts.theme}.css`)
-    : opts.theme;
-  const themePath = themeRel ? path.resolve(root, themeRel) : path.join(root, 'themes', 'theme-emerald.css');
+  // A bare name resolves under <workspace>/themes/, falling back to the
+  // current directory; anything with a path separator resolves from cwd,
+  // like --data and --schema.
+  const namedTheme = opts.theme && !/[\\/]/.test(opts.theme)
+    ? path.join(root, 'themes', opts.theme.endsWith('.css') ? opts.theme : `${opts.theme}.css`)
+    : null;
+  const themePath = !opts.theme
+    ? path.join(root, 'themes', 'theme-emerald.css')
+    : namedTheme && existsSync(namedTheme)
+      ? namedTheme
+      : path.resolve(opts.theme);
 
   const [schema, page, styles] = await Promise.all([
     readFile(schemaPath, 'utf8').then(JSON.parse),
     readFile(dataPath, 'utf8')
       .catch((error) => {
-        throw new Error(`数据不可读: ${dataPath}（${error.code ?? error.message}）；用 --data 指定数据文件，或把数据写到 <workspace>/data.json`);
+        throw new Error(`数据不可读: ${dataPath}（${error.code ?? error.message}）；用 --data 指定数据文件`);
       })
       .then(JSON.parse),
     readFile(cssPath, 'utf8'),
@@ -356,7 +386,7 @@ async function main() {
     const lines = [formatErrors(general), ...blockErrors].filter(Boolean);
     if (!lines.length) lines.push('  结构不符合 schema');
     if (blockErrors.some((line) => line.includes('未知组件'))) lines.push(`  可用组件: ${types.join(', ')}`);
-    throw new Error(`数据不符合 schema（${path.relative(root, dataPath)}）:\n${lines.join('\n')}`);
+    throw new Error(`数据不符合 schema（${path.basename(dataPath)}）:\n${lines.join('\n')}`);
   }
 
   // Snapshot before any render-time mutation (heading ids, inlined images), so
@@ -364,7 +394,7 @@ async function main() {
   const pageForData = structuredClone(page);
   const toc = collectToc(page);
 
-  await inlineImages(page, root);
+  await inlineImages(page, imageRoot, imageRootLabel);
 
   const hasPlot = hasBlockType(page.blocks, 'plot');
   const hasFormula = hasBlockType(page.blocks, 'formula');
