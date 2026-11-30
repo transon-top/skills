@@ -651,6 +651,26 @@ td code {
   font-size: 0.9rem;
 }
 
+/* Function plots: gnuplot draws the SVG at build time with sentinel colors
+   that tools/plot.mjs swaps for theme tokens, so light, dark and print all
+   follow the page. Fonts are stripped from the SVG and inherit the page. */
+.plot {
+  margin: 28px 0;
+}
+.plot-scroll {
+  padding: 12px 16px 4px;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.plot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font);
+}
+
 /* Diagrams: pele renders Mermaid to inline SVG at build time and reads its
    colors from --pele-* on the svg, so light, dark and print follow the theme
    tokens without per-diagram options or runtime scripts. */
@@ -1077,6 +1097,7 @@ hr {
   .flow-row { grid-template-columns: minmax(0, 1fr); text-align: center; }
   .flow-node { padding: 14px 16px; }
   .chart-figure { padding: 14px 14px 8px; }
+  .plot-scroll { padding: 14px 14px 4px; }
   .diagram-scroll { padding: 14px; }
   th,
   td { padding: 10px 14px; }
@@ -1084,7 +1105,8 @@ hr {
   /* Keep short row labels from breaking into one character per line. */
   .table-wrap td:first-child { min-width: 4.5em; }
   /* Keep SVG labels at a readable size; the figure scrolls instead of shrinking the drawing. */
-  .chart { min-width: 680px; }
+  .chart,
+  .plot svg { min-width: 680px; }
   /* Multi-column tables scroll sideways instead of squeezing Chinese into 2-character lines. */
   .table-wrap table { min-width: 520px; }
 }
@@ -1127,6 +1149,8 @@ hr {
   .formula mjx-container[jax="SVG"] > svg { max-width: 100%; height: auto; }
   .diagram-scroll { min-width: 0 !important; overflow: visible; }
   .diagram svg { max-width: 100%; height: auto; }
+  .plot-scroll { overflow: visible; }
+  .plot svg { min-width: 0 !important; max-width: 100%; height: auto; }
   .table-wrap { overflow: visible; }
   /* Paper cannot scroll sideways: drop the column floor so cells reflow to fit. */
   .table-wrap table:has(th:nth-child(3)) td,

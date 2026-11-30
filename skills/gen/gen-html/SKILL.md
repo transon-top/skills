@@ -1,7 +1,7 @@
 ---
 name: gen-html
 argument-hint: '[数据文件 / 页面需求] [--out <file>] [--theme <theme>]'
-description: 生成单文件静态 HTML 报告页：agent 只写 JSON，技能用固定 Eta 模板和 schema 白名单渲染成自包含页面（CSS 内联、构建期 SVG，零外链、零运行时依赖）。用于静态报告、说明页、数据页、学习笔记、调研/对比报告（工具选型、方案优缺点、知识对比），需要 TeX 公式（数学/化学/物理）、Mermaid 图（流程图/时序图/ER/时间线/思维导图），或要让模型输出稳定变成可发布页面、避免模型直接写 HTML 导致结构飘/样式乱/体积大，或页面文案空泛读起来像 AI 写的场合。
+description: 生成单文件静态 HTML 报告页：agent 只写 JSON，技能用固定 Eta 模板和 schema 白名单渲染成自包含页面（CSS 内联、构建期 SVG，零外链、零运行时依赖）。用于静态报告、说明页、数据页、学习笔记、调研/对比报告（工具选型、方案优缺点、知识对比），需要 TeX 公式（数学/化学/物理）、Mermaid 图（流程图/时序图/ER/时间线/思维导图）、函数曲线图（y=f(x)，gnuplot 构建期采样），或要让模型输出稳定变成可发布页面、避免模型直接写 HTML 导致结构飘/样式乱/体积大，或页面文案空泛读起来像 AI 写的场合。
 ---
 
 # Gen HTML
@@ -35,6 +35,7 @@ description: 生成单文件静态 HTML 报告页：agent 只写 JSON，技能�
 ```bash
 cp -r <本技能目录>/assets/scaffold/. <workspace>/
 cd <本技能目录>/tools && npm install   # 仅首次，依赖 eta / ajv / ajv-formats / highlight.js / mathjax（含 mhchem）/ pele
+gnuplot --version                      # 只在页面含 plot 时需要；没装会在渲染时报错并给出安装命令
 ```
 
 workspace 结构固定为：
@@ -71,7 +72,7 @@ done
 
 ### 1. 按需裁剪 schema
 
-默认保留全部 18 个组件，这步可跳过。要收窄时：从 `$defs.Block.oneOf` 删掉不用的分支、对应的 `b-<type>.eta`，以及只被这些分支引用的 `$defs`（如 `Href`、`ImageSrc`）。schema 越窄，模型越不容易乱造字段；`additionalProperties` 保持 `false`。
+默认保留全部 19 个组件，这步可跳过。要收窄时：从 `$defs.Block.oneOf` 删掉不用的分支、对应的 `b-<type>.eta`，以及只被这些分支引用的 `$defs`（如 `Href`、`ImageSrc`）。schema 越窄，模型越不容易乱造字段；`additionalProperties` 保持 `false`。
 
 剪完，保留下来的示例仍要退出码 0：示例里被剪掉组件的字段一并删，用不上的示例文件直接删，删掉的不再验。
 
@@ -137,7 +138,8 @@ JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`）
 - 交付 HTML + 同名 JSON 两份
 - 浏览器打开产物：亮色、暗色（`prefers-color-scheme`）、手机宽度、打印预览各看一眼；手机上图表可横向滚动，打印时标题不应孤零零留在页尾
 - 换过主题时：链接、目录高亮、图表在亮暗两种模式下都仍然可读（主题 token 已按对比度配好，新主题要自己验）
-- 有 `toc` / `formula` / `diagram` 时：按对应小节的响应式、打印与外链要求验收
+- 有 `toc` / `formula` / `plot` / `diagram` 时：按对应小节的响应式、打印与外链要求验收
+- 有 `plot` 时：构建机已装 gnuplot；曲线在定义域内形状正确，渐近线没有被错误连线，图例与 `caption` 对得上
 - 源码里搜不到 `<script src`、`<link rel="stylesheet"`、`url(http`
 - 体积在 200 KB 以内（内联图片另算）；超出说明该裁组件或压图片
 
@@ -154,6 +156,7 @@ JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`）
 | `callout` | `tone`、`title`、`text` | `tone`：info / warn / danger / success |
 | `image` | `src`、`alt`、`caption` | 本地路径或 http(s)，本地会被内联 |
 | `chart` | `kind`、`data`、`title`、`note` | `kind`：bar / line / pie；单系列，1–12 项，值 ≥ 0 |
+| `plot` | `series`（`expr`、`label`）、`xmin`、`xmax`、`ymin`/`ymax`、`xlabel`/`ylabel`、`samples` | gnuplot 构建期画 y=f(x) 函数曲线，见「函数图（plot）」 |
 | `formula` | `tex`、`caption` | TeX 构建期排成内联 SVG，见「公式」 |
 | `diagram` | `source`（Mermaid 文本）、`caption` | 构建期用 pele 渲染成内联 SVG，见「图（Mermaid）」 |
 | `compare` | `options`：`name`、`summary`、`pros`、`cons`、`bestFor`；`verdict` | 2–3 个方案并排，结论自动落在下方；超过 3 个方案改用 `table` |
@@ -194,6 +197,26 @@ JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`）
 - 安全：TeX 的 `html`、`require`、`autoload` 扩展不加载，`\href`、`\style`、`\require` 会被当作未知命令拒绝；产物 SVG 里没有脚本和外链
 - 无障碍：每个公式附带屏幕阅读器用的 MathML，可视 SVG 标记 `aria-hidden`
 - 为什么不用 KaTeX：它的 HTML 输出要内联约 400 KB 的 woff2 字体才能离线显示，破体积预算；MathJax 在构建期把字形转成路径，整页只多一份共享 `<defs>`，无字体依赖
+
+## 函数图（plot）
+
+`plot` 块把 `y=f(x)` 交给 gnuplot 在构建期采样成内联 SVG：产物不含 gnuplot、脚本或字体，曲线、坐标轴、网格、图例的颜色换成主题 token，亮暗与打印自动跟随。只在页面含 `plot` 时调用 gnuplot，其它页面不需要安装。
+
+```json
+{"type": "plot", "title": "阻尼振荡", "xmin": 0, "xmax": 10,
+ "ymin": -1, "ymax": 1, "xlabel": "t", "ylabel": "y",
+ "series": [{"expr": "exp(-0.3*x)*sin(2*x)", "label": "exp(-0.3t)·sin(2t)"},
+            {"expr": "exp(-0.3*x)", "label": "包络线"}]}
+```
+
+- 构建机没有 gnuplot 时渲染直接失败，报错带安装命令；安装：macOS `brew install gnuplot`，Debian/Ubuntu `sudo apt install gnuplot`，Fedora `sudo dnf install gnuplot`
+- `xmin`/`xmax` 必填且 `xmin < xmax`；`ymin`/`ymax` 可省略，也可只给一边（另一边自动）
+- `series` 1–4 条；表达式只有变量 `x`，可用白名单函数（`sin`、`cos`、`exp`、`log`、`sqrt`、`abs`、`atan2` 等，完整表见 `references/plotting.md`）；引号、字符串、`system`、`rand` 一律拒绝
+- 采样默认 200 点，`samples` 可调 50–2000；渐近线（如 `tan`）会跨采样点连线，增大采样仍不保证分开，必要时拆区间
+- 只画笛卡尔坐标的连续函数：离散数据用 `chart`，公式排版用 `formula`；对数轴、参数方程、3D 未开放，需要时先扩展 `tools/plot.mjs`
+- `label` 与轴标签是纯文本，不排 TeX；正式公式放相邻的 `formula` 块
+- 报错按 `/blocks/<i>` 定位；安装、表达式规则、错误对照与安全边界见 `references/plotting.md`
+- 中学二次函数、大学泰勒展开的完整用例见 `references/plotting.md` 的「教学案例」和 gallery
 
 ## 图（Mermaid）
 

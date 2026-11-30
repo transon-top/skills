@@ -1,0 +1,6 @@
+<figure class="plot">
+<div class="plot-scroll">
+<%~ it.block.svg %>
+</div>
+<% if (it.block.title || it.block.caption) { %><figcaption><%= it.block.title || '' %><% if (it.block.title && it.block.caption) { %> · <% } %><%= it.block.caption || '' %></figcaption>
+<% } %></figure>

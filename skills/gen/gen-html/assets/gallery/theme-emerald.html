@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>组件列表</title>
-<meta name="description" content="gen-html 全部组件的渲染总览：基于 assets/scaffold 的模板与主题 token，覆盖标题、表格、图表、公式、流程图与对比卡片，改样式后重新生成即可对比。">
-<meta property="og:description" content="gen-html 全部组件的渲染总览：基于 assets/scaffold 的模板与主题 token，覆盖标题、表格、图表、公式、流程图与对比卡片，改样式后重新生成即可对比。">
+<meta name="description" content="gen-html 全部组件的渲染总览：基于 assets/scaffold 的模板与主题 token，覆盖标题、表格、图表、函数图、公式、流程图与对比卡片，改样式后重新生成即可对比。">
+<meta property="og:description" content="gen-html 全部组件的渲染总览：基于 assets/scaffold 的模板与主题 token，覆盖标题、表格、图表、函数图、公式、流程图与对比卡片，改样式后重新生成即可对比。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="组件列表">
 <meta name="twitter:card" content="summary">
@@ -651,6 +651,26 @@ td code {
   font-size: 0.9rem;
 }
 
+/* Function plots: gnuplot draws the SVG at build time with sentinel colors
+   that tools/plot.mjs swaps for theme tokens, so light, dark and print all
+   follow the page. Fonts are stripped from the SVG and inherit the page. */
+.plot {
+  margin: 28px 0;
+}
+.plot-scroll {
+  padding: 12px 16px 4px;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.plot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font);
+}
+
 /* Diagrams: pele renders Mermaid to inline SVG at build time and reads its
    colors from --pele-* on the svg, so light, dark and print follow the theme
    tokens without per-diagram options or runtime scripts. */
@@ -1077,6 +1097,7 @@ hr {
   .flow-row { grid-template-columns: minmax(0, 1fr); text-align: center; }
   .flow-node { padding: 14px 16px; }
   .chart-figure { padding: 14px 14px 8px; }
+  .plot-scroll { padding: 14px 14px 4px; }
   .diagram-scroll { padding: 14px; }
   th,
   td { padding: 10px 14px; }
@@ -1084,7 +1105,8 @@ hr {
   /* Keep short row labels from breaking into one character per line. */
   .table-wrap td:first-child { min-width: 4.5em; }
   /* Keep SVG labels at a readable size; the figure scrolls instead of shrinking the drawing. */
-  .chart { min-width: 680px; }
+  .chart,
+  .plot svg { min-width: 680px; }
   /* Multi-column tables scroll sideways instead of squeezing Chinese into 2-character lines. */
   .table-wrap table { min-width: 520px; }
 }
@@ -1127,6 +1149,8 @@ hr {
   .formula mjx-container[jax="SVG"] > svg { max-width: 100%; height: auto; }
   .diagram-scroll { min-width: 0 !important; overflow: visible; }
   .diagram svg { max-width: 100%; height: auto; }
+  .plot-scroll { overflow: visible; }
+  .plot svg { min-width: 0 !important; max-width: 100%; height: auto; }
   .table-wrap { overflow: visible; }
   /* Paper cannot scroll sideways: drop the column floor so cells reflow to fit. */
   .table-wrap table:has(th:nth-child(3)) td,
@@ -1166,7 +1190,7 @@ hr {
 </div>
 <div>
 <dt>组件</dt>
-<dd>18 个</dd>
+<dd>19 个</dd>
 </div>
 </dl>
 </header>
@@ -1190,20 +1214,24 @@ hr {
 <li class="toc-level-3"><a href="#section-15">formula · 数学</a></li>
 <li class="toc-level-3"><a href="#section-16">formula · 化学</a></li>
 <li class="toc-level-3"><a href="#section-17">formula · 物理</a></li>
-<li class="toc-level-2"><a href="#section-18">图（Mermaid）</a></li>
-<li class="toc-level-3"><a href="#section-19">diagram · flowchart</a></li>
-<li class="toc-level-3"><a href="#section-20">diagram · sequence</a></li>
-<li class="toc-level-2"><a href="#section-21">数据与图表</a></li>
-<li class="toc-level-3"><a href="#section-22">stats</a></li>
-<li class="toc-level-3"><a href="#section-23">chart · bar</a></li>
-<li class="toc-level-3"><a href="#section-24">chart · line</a></li>
-<li class="toc-level-3"><a href="#section-25">chart · pie</a></li>
-<li class="toc-level-2"><a href="#section-26">对比与流程</a></li>
-<li class="toc-level-3"><a href="#section-27">compare</a></li>
-<li class="toc-level-3"><a href="#section-28">timeline</a></li>
-<li class="toc-level-3"><a href="#section-29">steps</a></li>
-<li class="toc-level-3"><a href="#section-30">todo</a></li>
-<li class="toc-level-3"><a href="#section-31">flow</a></li>
+<li class="toc-level-2"><a href="#section-18">函数图（plot）</a></li>
+<li class="toc-level-3"><a href="#section-19">plot · 阻尼振荡</a></li>
+<li class="toc-level-3"><a href="#section-20">plot · 二次函数（中学）</a></li>
+<li class="toc-level-3"><a href="#section-21">plot · 泰勒展开（大学）</a></li>
+<li class="toc-level-2"><a href="#section-22">图（Mermaid）</a></li>
+<li class="toc-level-3"><a href="#section-23">diagram · flowchart</a></li>
+<li class="toc-level-3"><a href="#section-24">diagram · sequence</a></li>
+<li class="toc-level-2"><a href="#section-25">数据与图表</a></li>
+<li class="toc-level-3"><a href="#section-26">stats</a></li>
+<li class="toc-level-3"><a href="#section-27">chart · bar</a></li>
+<li class="toc-level-3"><a href="#section-28">chart · line</a></li>
+<li class="toc-level-3"><a href="#section-29">chart · pie</a></li>
+<li class="toc-level-2"><a href="#section-30">对比与流程</a></li>
+<li class="toc-level-3"><a href="#section-31">compare</a></li>
+<li class="toc-level-3"><a href="#section-32">timeline</a></li>
+<li class="toc-level-3"><a href="#section-33">steps</a></li>
+<li class="toc-level-3"><a href="#section-34">todo</a></li>
+<li class="toc-level-3"><a href="#section-35">flow</a></li>
 </ol>
 </nav>
 </details>
@@ -1366,26 +1394,974 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 <figure class="formula">
 <mjx-container class="MathJax" jax="SVG" overflow="overflow" display="true" style="position: relative;"><svg style="vertical-align: -1.577ex;" xmlns="http://www.w3.org/2000/svg" width="31.927ex" height="4.676ex" role="img" focusable="false" viewBox="0 -1370 14111.8 2067" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math" data-latex="\dv{\vb{p}}{t} = \vb{F}, \qquad \bra{\psi}\hat{H}\ket{\psi} = E\braket{\psi|\psi}"><g data-mml-node="mfrac" data-latex="\frac{\mathrm{d}\vb{p}}{\mathrm{d}t}"><g data-mml-node="mrow" data-latex="\mathbf{p}" transform="translate(220,676)"><g data-mml-node="TeXAtom" data-latex="\mathrm{d}" data-mjx-texclass="ORD"><g data-mml-node="mi" data-latex="d"><use data-c="64" xlink:href="#MJX-NCM-N-64"/></g></g><g data-mml-node="TeXAtom" data-latex="\mathbf{p}" data-mjx-texclass="ORD" transform="translate(556,0)"><g data-mml-node="mi" data-latex="p"><use data-c="1D429" xlink:href="#MJX-NCM-B-1D429"/></g></g></g><g data-mml-node="mrow" data-latex="\mathrm{d}t" transform="translate(359,-686)"><g data-mml-node="TeXAtom" data-latex="\mathrm{d}" data-mjx-texclass="ORD"><g data-mml-node="mi" data-latex="d"><use data-c="64" xlink:href="#MJX-NCM-N-64"/></g></g><g data-mml-node="mi" data-latex="t" transform="translate(556,0)"><use data-c="1D461" xlink:href="#MJX-NCM-I-1D461"/></g></g><rect width="1395" height="60" x="120" y="220"/></g><g data-mml-node="mo" data-latex="=" transform="translate(1912.8,0)"><use data-c="3D" xlink:href="#MJX-NCM-N-3D"/></g><g data-mml-node="TeXAtom" data-latex="\mathbf{F}" data-mjx-texclass="ORD" transform="translate(2968.6,0)"><g data-mml-node="mi" data-latex="F"><use data-c="1D405" xlink:href="#MJX-NCM-B-1D405"/></g></g><g data-mml-node="mo" data-latex="," transform="translate(3692.6,0)"><use data-c="2C" xlink:href="#MJX-NCM-N-2C"/></g><g data-mml-node="mstyle" data-latex="\qquad" transform="translate(3970.6,0)"><g data-mml-node="mspace"/></g><g data-mml-node="mo" data-latex="\langle" transform="translate(6137.2,0)"><use data-c="27E8" xlink:href="#MJX-NCM-N-27E8"/></g><g data-mml-node="mi" data-latex="\psi" transform="translate(6526.2,0)"><use data-c="1D713" xlink:href="#MJX-NCM-I-1D713"/></g><g data-mml-node="mo" data-latex="|" transform="translate(7177.2,0)"><use data-c="7C" xlink:href="#MJX-NCM-N-7C"/></g><g data-mml-node="TeXAtom" data-latex="\hat{H}" data-mjx-texclass="ORD" transform="translate(7455.2,0)"><g data-mml-node="mover"><g data-mml-node="mi" data-latex="H"><use data-c="1D43B" xlink:href="#MJX-NCM-I-1D43B"/></g><g data-mml-node="mo" transform="translate(542,273) translate(-250 0)"><use data-c="2C6" xlink:href="#MJX-NCM-N-2C6"/></g></g></g><g data-mml-node="mo" data-latex="|" transform="translate(8336.2,0)"><use data-c="7C" xlink:href="#MJX-NCM-N-7C"/></g><g data-mml-node="mi" data-latex="\psi" transform="translate(8614.2,0)"><use data-c="1D713" xlink:href="#MJX-NCM-I-1D713"/></g><g data-mml-node="mo" data-latex="\rangle" transform="translate(9265.2,0)"><use data-c="27E9" xlink:href="#MJX-NCM-N-27E9"/></g><g data-mml-node="mo" data-latex="=" transform="translate(9932,0)"><use data-c="3D" xlink:href="#MJX-NCM-N-3D"/></g><g data-mml-node="mi" data-latex="E" transform="translate(10987.8,0)"><use data-c="1D438" xlink:href="#MJX-NCM-I-1D438"/></g><g data-mml-node="mo" data-latex="\langle" transform="translate(11753.8,0)"><use data-c="27E8" xlink:href="#MJX-NCM-N-27E8"/></g><g data-mml-node="mi" data-latex="\psi" transform="translate(12142.8,0)"><use data-c="1D713" xlink:href="#MJX-NCM-I-1D713"/></g><g data-mml-node="mo" data-latex="|" transform="translate(12793.8,0)"><use data-c="7C" xlink:href="#MJX-NCM-N-7C"/></g><g data-mml-node="mi" data-latex="\psi" transform="translate(13071.8,0)"><use data-c="1D713" xlink:href="#MJX-NCM-I-1D713"/></g><g data-mml-node="mo" data-latex="\rangle" transform="translate(13722.8,0)"><use data-c="27E9" xlink:href="#MJX-NCM-N-27E9"/></g></g></g></svg><mjx-assistive-mml unselectable="on" display="block"><math xmlns="http://www.w3.org/1998/Math/MathML" data-latex="\dv{\vb{p}}{t} = \vb{F}, \qquad \bra{\psi}\hat{H}\ket{\psi} = E\braket{\psi|\psi}" display="block"><mfrac data-latex="\frac{\mathrm{d}\vb{p}}{\mathrm{d}t}"><mrow data-latex="\mathbf{p}"><mrow data-mjx-texclass="ORD" data-latex="\mathrm{d}"><mi mathvariant="normal" data-latex="d">d</mi></mrow><mrow data-mjx-texclass="ORD" data-latex="\mathbf{p}"><mi mathvariant="bold" data-latex="p">p</mi></mrow></mrow><mrow data-latex="\mathrm{d}t"><mrow data-mjx-texclass="ORD" data-latex="\mathrm{d}"><mi mathvariant="normal" data-latex="d">d</mi></mrow><mi data-latex="t">t</mi></mrow></mfrac><mo data-latex="=">=</mo><mrow data-mjx-texclass="ORD" data-latex="\mathbf{F}"><mi mathvariant="bold" data-latex="F">F</mi></mrow><mo data-latex=",">,</mo><mstyle scriptlevel="0" data-latex="\qquad"><mspace width="2em"/></mstyle><mo fence="false" stretchy="false" data-latex="\langle">⟨</mo><mi data-latex="\psi">ψ</mi><mo data-mjx-texclass="ORD" stretchy="false" data-latex="|">|</mo><mrow data-mjx-texclass="ORD" data-latex="\hat{H}"><mover><mi data-latex="H">H</mi><mo stretchy="false">^</mo></mover></mrow><mo data-mjx-texclass="ORD" stretchy="false" data-latex="|">|</mo><mi data-latex="\psi">ψ</mi><mo fence="false" stretchy="false" data-latex="\rangle">⟩</mo><mo data-latex="=">=</mo><mi data-latex="E">E</mi><mo fence="false" stretchy="false" data-latex="\langle">⟨</mo><mi data-latex="\psi">ψ</mi><mo data-mjx-texclass="ORD" stretchy="false" data-latex="|">|</mo><mi data-latex="\psi">ψ</mi><mo fence="false" stretchy="false" data-latex="\rangle">⟩</mo></math></mjx-assistive-mml></mjx-container><figcaption>physics 风格宏：\vb、\dv、\bra、\ket、\braket</figcaption>
 </figure>
-<h2 id="section-18">图（Mermaid）</h2>
+<h2 id="section-18">函数图（plot）</h2>
+<p>plot 块把 y=f(x) 交给 gnuplot 在构建期采样成内联 SVG：坐标轴、网格、图例与曲线颜色都换成主题 token，亮暗与打印自动跟随。chart 画离散数据的柱、线、饼，plot 画连续函数曲线。构建机需要 gnuplot；未安装时渲染会报错并给出安装命令。</p>
+<h3 id="section-19">plot · 阻尼振荡</h3>
+<figure class="plot">
+<div class="plot-scroll">
+<svg class="plot-svg" role="img" aria-label="阻尼振荡与包络"
+ width="760" height="320"
+ viewBox="0 0 760 320"
+ xmlns="http://www.w3.org/2000/svg"
+ xmlns:xlink="http://www.w3.org/1999/xlink"
+>
+
+<title>阻尼振荡与包络</title>
+
+
+<g id="gnuplot_canvas">
+
+<rect x="0" y="0" width="760" height="320" fill="none"/>
+<defs>
+
+	<circle id='gpDot' r='0.5' stroke-width='0.5' stroke='currentColor'/>
+	<path id='gpPt0' stroke-width='0.222' stroke='currentColor' d='M-1,0 h2 M0,-1 v2'/>
+	<path id='gpPt1' stroke-width='0.222' stroke='currentColor' d='M-1,-1 L1,1 M1,-1 L-1,1'/>
+	<path id='gpPt2' stroke-width='0.222' stroke='currentColor' d='M-1,0 L1,0 M0,-1 L0,1 M-1,-1 L1,1 M-1,1 L1,-1'/>
+	<rect id='gpPt3' stroke-width='0.222' stroke='currentColor' x='-1' y='-1' width='2' height='2'/>
+	<rect id='gpPt4' stroke-width='0.222' stroke='currentColor' fill='currentColor' x='-1' y='-1' width='2' height='2'/>
+	<circle id='gpPt5' stroke-width='0.222' stroke='currentColor' cx='0' cy='0' r='1'/>
+	<use xlink:href='#gpPt5' id='gpPt6' fill='currentColor' stroke='none'/>
+	<path id='gpPt7' stroke-width='0.222' stroke='currentColor' d='M0,-1.33 L-1.33,0.67 L1.33,0.67 z'/>
+	<use xlink:href='#gpPt7' id='gpPt8' fill='currentColor' stroke='none'/>
+	<use xlink:href='#gpPt7' id='gpPt9' stroke='currentColor' transform='rotate(180)'/>
+	<use xlink:href='#gpPt9' id='gpPt10' fill='currentColor' stroke='none'/>
+	<use xlink:href='#gpPt3' id='gpPt11' stroke='currentColor' transform='rotate(45)'/>
+	<use xlink:href='#gpPt11' id='gpPt12' fill='currentColor' stroke='none'/>
+	<path id='gpPt13' stroke-width='0.222' stroke='currentColor' d='M0,1.330 L1.265,0.411 L0.782,-1.067 L-0.782,-1.076 L-1.265,0.411 z'/>
+	<use xlink:href='#gpPt13' id='gpPt14' fill='currentColor' stroke='none'/>
+	<filter id='textbox' filterUnits='objectBoundingBox' x='0' y='0' height='1' width='1'>
+	  <feFlood flood-color='white' flood-opacity='1' result='bgnd'/>
+	  <feComposite in='SourceGraphic' in2='bgnd' operator='atop'/>
+	</filter>
+	<filter id='greybox' filterUnits='objectBoundingBox' x='0' y='0' height='1' width='1'>
+	  <feFlood flood-color='lightgrey' flood-opacity='1' result='grey'/>
+	  <feComposite in='SourceGraphic' in2='grey' operator='atop'/>
+	</filter>
+</defs>
+<g fill="none" color="var(--surface)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M72.53,262.40 L734.82,262.40  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M72.53,262.40 L81.53,262.40  '/>	<g transform="translate(64.14,266.30)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="end">
+		<text>-1</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M72.53,201.30 L734.82,201.30  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M72.53,201.30 L81.53,201.30  '/>	<g transform="translate(64.14,205.20)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="end">
+		<text>-0.5</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M72.53,140.20 L734.82,140.20  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M72.53,140.20 L81.53,140.20  '/>	<g transform="translate(64.14,144.10)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="end">
+		<text> 0</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M72.53,79.11 L734.82,79.11  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M72.53,79.11 L81.53,79.11  '/>	<g transform="translate(64.14,83.01)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="end">
+		<text> 0.5</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M72.53,18.01 L734.82,18.01  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M72.53,18.01 L81.53,18.01  '/>	<g transform="translate(64.14,21.91)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="end">
+		<text> 1</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M72.53,262.40 L72.53,18.01  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M72.53,262.40 L72.53,253.40  '/>	<g transform="translate(72.53,284.30)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="middle">
+		<text> 0</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M204.99,262.40 L204.99,18.01  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M204.99,262.40 L204.99,253.40  '/>	<g transform="translate(204.99,284.30)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="middle">
+		<text> 2</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M337.45,262.40 L337.45,18.01  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M337.45,262.40 L337.45,253.40  '/>	<g transform="translate(337.45,284.30)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="middle">
+		<text> 4</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M469.90,262.40 L469.90,18.01  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M469.90,262.40 L469.90,253.40  '/>	<g transform="translate(469.90,284.30)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="middle">
+		<text> 6</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M602.36,262.40 L602.36,63.01 M602.36,27.01 L602.36,18.01  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M602.36,262.40 L602.36,253.40  '/>	<g transform="translate(602.36,284.30)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="middle">
+		<text> 8</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M734.82,262.40 L734.82,18.01  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M734.82,262.40 L734.82,253.40  '/>	<g transform="translate(734.82,284.30)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="middle">
+		<text> 10</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)' stroke-dasharray='2,4'  d='M72.53,140.20 L734.82,140.20  '/></g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)' stroke-dasharray='2,4'  d='M72.53,262.40 L72.53,18.01  '/></g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M72.53,18.01 L72.53,262.40 L734.82,262.40 M734.82,18.01 M72.53,18.01  '/></g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+	<g id="gnuplot_plot_1"  fill="none"><title>gnuplot_plot_1</title>
+<g fill="none" color="var(--surface)" stroke="var(--muted)" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g transform="translate(667.09,39.91)" stroke="none" fill="var(--text)"  font-size="12.00"  text-anchor="end">
+		<text>exp(-0.3t)·sin(2t)</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--chart-1)'  d='M675.48,36.01 L718.04,36.01 M72.53,140.20 L75.86,128.13 L79.19,116.53 L82.51,105.52 L85.84,95.19 L89.17,85.63
+		L92.50,76.90 L95.83,69.07 L99.15,62.20 L102.48,56.33 L105.81,51.49 L109.14,47.69 L112.47,44.94 L115.80,43.24
+		L119.12,42.58 L122.45,42.94 L125.78,44.27 L129.11,46.53 L132.44,49.68 L135.76,53.66 L139.09,58.40 L142.42,63.83
+		L145.75,69.87 L149.08,76.45 L152.40,83.49 L155.73,90.89 L159.06,98.57 L162.39,106.44 L165.72,114.43 L169.04,122.44
+		L172.37,130.40 L175.70,138.21 L179.03,145.82 L182.36,153.14 L185.69,160.11 L189.01,166.68 L192.34,172.78 L195.67,178.37
+		L199.00,183.40 L202.33,187.84 L205.65,191.67 L208.98,194.87 L212.31,197.41 L215.64,199.29 L218.97,200.52 L222.29,201.10
+		L225.62,201.04 L228.95,200.37 L232.28,199.10 L235.61,197.27 L238.93,194.92 L242.26,192.08 L245.59,188.80 L248.92,185.12
+		L252.25,181.09 L255.57,176.77 L258.90,172.21 L262.23,167.45 L265.56,162.56 L268.89,157.59 L272.22,152.59 L275.54,147.61
+		L278.87,142.70 L282.20,137.91 L285.53,133.29 L288.86,128.88 L292.18,124.71 L295.51,120.83 L298.84,117.25 L302.17,114.02
+		L305.50,111.15 L308.82,108.66 L312.15,106.56 L315.48,104.87 L318.81,103.59 L322.14,102.71 L325.46,102.25 L328.79,102.18
+		L332.12,102.51 L335.45,103.20 L338.78,104.25 L342.11,105.64 L345.43,107.34 L348.76,109.32 L352.09,111.55 L355.42,114.01
+		L358.75,116.66 L362.07,119.48 L365.40,122.42 L368.73,125.45 L372.06,128.55 L375.39,131.67 L378.71,134.78 L382.04,137.86
+		L385.37,140.87 L388.70,143.78 L392.03,146.57 L395.35,149.22 L398.68,151.69 L402.01,153.97 L405.34,156.05 L408.67,157.90
+		L412.00,159.52 L415.32,160.89 L418.65,162.01 L421.98,162.88 L425.31,163.49 L428.64,163.85 L431.96,163.95 L435.29,163.81
+		L438.62,163.44 L441.95,162.84 L445.28,162.02 L448.60,161.01 L451.93,159.82 L455.26,158.47 L458.59,156.97 L461.92,155.34
+		L465.24,153.61 L468.57,151.79 L471.90,149.91 L475.23,147.98 L478.56,146.04 L481.89,144.09 L485.21,142.16 L488.54,140.27
+		L491.87,138.44 L495.20,136.67 L498.53,135.00 L501.85,133.42 L505.18,131.97 L508.51,130.64 L511.84,129.44 L515.17,128.40
+		L518.49,127.50 L521.82,126.76 L525.15,126.18 L528.48,125.75 L531.81,125.49 L535.13,125.38 L538.46,125.43 L541.79,125.63
+		L545.12,125.97 L548.45,126.44 L551.78,127.04 L555.10,127.76 L558.43,128.58 L561.76,129.49 L565.09,130.49 L568.42,131.55
+		L571.74,132.68 L575.07,133.84 L578.40,135.04 L581.73,136.25 L585.06,137.46 L588.38,138.67 L591.71,139.86 L595.04,141.02
+		L598.37,142.13 L601.70,143.19 L605.02,144.19 L608.35,145.12 L611.68,145.97 L615.01,146.74 L618.34,147.42 L621.66,148.00
+		L624.99,148.49 L628.32,148.88 L631.65,149.17 L634.98,149.36 L638.31,149.45 L641.63,149.44 L644.96,149.34 L648.29,149.16
+		L651.62,148.88 L654.95,148.53 L658.27,148.10 L661.60,147.60 L664.93,147.05 L668.26,146.44 L671.59,145.78 L674.91,145.09
+		L678.24,144.37 L681.57,143.63 L684.90,142.87 L688.23,142.11 L691.55,141.36 L694.88,140.61 L698.21,139.88 L701.54,139.18
+		L704.87,138.51 L708.20,137.87 L711.52,137.28 L714.85,136.74 L718.18,136.25 L721.51,135.81 L724.84,135.43 L728.16,135.11
+		L731.49,134.85 L734.82,134.65  '/></g>
+	</g>
+	<g id="gnuplot_plot_2"  fill="none"><title>gnuplot_plot_2</title>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g transform="translate(667.09,57.91)" stroke="none" fill="var(--text)"  font-size="12.00"  text-anchor="end">
+		<text>包络线</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--chart-2)'  d='M675.48,54.01 L718.04,54.01 M72.53,18.01 L75.86,19.84 L79.19,21.64 L82.51,23.41 L85.84,25.16 L89.17,26.88
+		L92.50,28.58 L95.83,30.25 L99.15,31.89 L102.48,33.51 L105.81,35.11 L109.14,36.68 L112.47,38.23 L115.80,39.76
+		L119.12,41.26 L122.45,42.74 L125.78,44.20 L129.11,45.64 L132.44,47.05 L135.76,48.44 L139.09,49.82 L142.42,51.17
+		L145.75,52.50 L149.08,53.81 L152.40,55.11 L155.73,56.38 L159.06,57.63 L162.39,58.87 L165.72,60.09 L169.04,61.29
+		L172.37,62.47 L175.70,63.63 L179.03,64.77 L182.36,65.90 L185.69,67.02 L189.01,68.11 L192.34,69.19 L195.67,70.25
+		L199.00,71.30 L202.33,72.33 L205.65,73.34 L208.98,74.35 L212.31,75.33 L215.64,76.30 L218.97,77.26 L222.29,78.20
+		L225.62,79.13 L228.95,80.04 L232.28,80.94 L235.61,81.83 L238.93,82.70 L242.26,83.56 L245.59,84.41 L248.92,85.24
+		L252.25,86.07 L255.57,86.88 L258.90,87.67 L262.23,88.46 L265.56,89.23 L268.89,90.00 L272.22,90.75 L275.54,91.49
+		L278.87,92.22 L282.20,92.94 L285.53,93.64 L288.86,94.34 L292.18,95.03 L295.51,95.70 L298.84,96.37 L302.17,97.02
+		L305.50,97.67 L308.82,98.31 L312.15,98.93 L315.48,99.55 L318.81,100.16 L322.14,100.76 L325.46,101.35 L328.79,101.93
+		L332.12,102.50 L335.45,103.07 L338.78,103.62 L342.11,104.17 L345.43,104.71 L348.76,105.24 L352.09,105.76 L355.42,106.28
+		L358.75,106.79 L362.07,107.29 L365.40,107.78 L368.73,108.26 L372.06,108.74 L375.39,109.21 L378.71,109.68 L382.04,110.13
+		L385.37,110.58 L388.70,111.03 L392.03,111.46 L395.35,111.89 L398.68,112.32 L402.01,112.73 L405.34,113.14 L408.67,113.55
+		L412.00,113.95 L415.32,114.34 L418.65,114.73 L421.98,115.11 L425.31,115.48 L428.64,115.85 L431.96,116.22 L435.29,116.58
+		L438.62,116.93 L441.95,117.28 L445.28,117.62 L448.60,117.96 L451.93,118.29 L455.26,118.62 L458.59,118.94 L461.92,119.26
+		L465.24,119.58 L468.57,119.88 L471.90,120.19 L475.23,120.49 L478.56,120.78 L481.89,121.07 L485.21,121.36 L488.54,121.64
+		L491.87,121.92 L495.20,122.19 L498.53,122.46 L501.85,122.73 L505.18,122.99 L508.51,123.25 L511.84,123.50 L515.17,123.75
+		L518.49,124.00 L521.82,124.24 L525.15,124.48 L528.48,124.71 L531.81,124.95 L535.13,125.17 L538.46,125.40 L541.79,125.62
+		L545.12,125.84 L548.45,126.05 L551.78,126.26 L555.10,126.47 L558.43,126.68 L561.76,126.88 L565.09,127.08 L568.42,127.28
+		L571.74,127.47 L575.07,127.66 L578.40,127.85 L581.73,128.03 L585.06,128.22 L588.38,128.40 L591.71,128.57 L595.04,128.75
+		L598.37,128.92 L601.70,129.09 L605.02,129.25 L608.35,129.42 L611.68,129.58 L615.01,129.74 L618.34,129.89 L621.66,130.05
+		L624.99,130.20 L628.32,130.35 L631.65,130.50 L634.98,130.64 L638.31,130.79 L641.63,130.93 L644.96,131.07 L648.29,131.20
+		L651.62,131.34 L654.95,131.47 L658.27,131.60 L661.60,131.73 L664.93,131.86 L668.26,131.98 L671.59,132.10 L674.91,132.22
+		L678.24,132.34 L681.57,132.46 L684.90,132.58 L688.23,132.69 L691.55,132.80 L694.88,132.91 L698.21,133.02 L701.54,133.13
+		L704.87,133.24 L708.20,133.34 L711.52,133.44 L714.85,133.55 L718.18,133.64 L721.51,133.74 L724.84,133.84 L728.16,133.94
+		L731.49,134.03 L734.82,134.12  '/></g>
+	</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--text)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M72.53,18.01 L72.53,262.40 L734.82,262.40 M734.82,18.01 M72.53,18.01  '/>	<g transform="translate(19.18,140.21) rotate(270.00)" stroke="none" fill="var(--text)"  font-size="12.00"  text-anchor="middle">
+		<text>y</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g transform="translate(403.67,311.30)" stroke="none" fill="var(--text)"  font-size="12.00"  text-anchor="middle">
+		<text>t</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+</g>
+</svg>
+
+</div>
+<figcaption>阻尼振荡与包络 · xmin/xmax 给定定义域，ymin/ymax 可省略；label 进入图例，纯文本不排 TeX</figcaption>
+</figure>
+<h3 id="section-20">plot · 二次函数（中学）</h3>
+<figure class="plot">
+<div class="plot-scroll">
+<svg class="plot-svg" role="img" aria-label="二次函数：y = x² - 4x + 3"
+ width="760" height="320"
+ viewBox="0 0 760 320"
+ xmlns="http://www.w3.org/2000/svg"
+ xmlns:xlink="http://www.w3.org/1999/xlink"
+>
+
+<title>二次函数：y = x² - 4x + 3</title>
+
+
+<g id="gnuplot_canvas">
+
+<rect x="0" y="0" width="760" height="320" fill="none"/>
+<defs>
+
+	<circle id='gpDot' r='0.5' stroke-width='0.5' stroke='currentColor'/>
+	<path id='gpPt0' stroke-width='0.222' stroke='currentColor' d='M-1,0 h2 M0,-1 v2'/>
+	<path id='gpPt1' stroke-width='0.222' stroke='currentColor' d='M-1,-1 L1,1 M1,-1 L-1,1'/>
+	<path id='gpPt2' stroke-width='0.222' stroke='currentColor' d='M-1,0 L1,0 M0,-1 L0,1 M-1,-1 L1,1 M-1,1 L1,-1'/>
+	<rect id='gpPt3' stroke-width='0.222' stroke='currentColor' x='-1' y='-1' width='2' height='2'/>
+	<rect id='gpPt4' stroke-width='0.222' stroke='currentColor' fill='currentColor' x='-1' y='-1' width='2' height='2'/>
+	<circle id='gpPt5' stroke-width='0.222' stroke='currentColor' cx='0' cy='0' r='1'/>
+	<use xlink:href='#gpPt5' id='gpPt6' fill='currentColor' stroke='none'/>
+	<path id='gpPt7' stroke-width='0.222' stroke='currentColor' d='M0,-1.33 L-1.33,0.67 L1.33,0.67 z'/>
+	<use xlink:href='#gpPt7' id='gpPt8' fill='currentColor' stroke='none'/>
+	<use xlink:href='#gpPt7' id='gpPt9' stroke='currentColor' transform='rotate(180)'/>
+	<use xlink:href='#gpPt9' id='gpPt10' fill='currentColor' stroke='none'/>
+	<use xlink:href='#gpPt3' id='gpPt11' stroke='currentColor' transform='rotate(45)'/>
+	<use xlink:href='#gpPt11' id='gpPt12' fill='currentColor' stroke='none'/>
+	<path id='gpPt13' stroke-width='0.222' stroke='currentColor' d='M0,1.330 L1.265,0.411 L0.782,-1.067 L-0.782,-1.076 L-1.265,0.411 z'/>
+	<use xlink:href='#gpPt13' id='gpPt14' fill='currentColor' stroke='none'/>
+	<filter id='textbox' filterUnits='objectBoundingBox' x='0' y='0' height='1' width='1'>
+	  <feFlood flood-color='white' flood-opacity='1' result='bgnd'/>
+	  <feComposite in='SourceGraphic' in2='bgnd' operator='atop'/>
+	</filter>
+	<filter id='greybox' filterUnits='objectBoundingBox' x='0' y='0' height='1' width='1'>
+	  <feFlood flood-color='lightgrey' flood-opacity='1' result='grey'/>
+	  <feComposite in='SourceGraphic' in2='grey' operator='atop'/>
+	</filter>
+</defs>
+<g fill="none" color="var(--surface)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M55.75,262.40 L734.82,262.40  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M55.75,262.40 L64.75,262.40  '/>	<g transform="translate(47.36,266.30)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="end">
+		<text>-2</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M55.75,213.52 L734.82,213.52  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M55.75,213.52 L64.75,213.52  '/>	<g transform="translate(47.36,217.42)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="end">
+		<text> 0</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M55.75,164.64 L734.82,164.64  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M55.75,164.64 L64.75,164.64  '/>	<g transform="translate(47.36,168.54)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="end">
+		<text> 2</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M55.75,115.77 L734.82,115.77  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M55.75,115.77 L64.75,115.77  '/>	<g transform="translate(47.36,119.67)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="end">
+		<text> 4</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M55.75,66.89 L734.82,66.89  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M55.75,66.89 L64.75,66.89  '/>	<g transform="translate(47.36,70.79)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="end">
+		<text> 6</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M55.75,18.01 L734.82,18.01  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M55.75,18.01 L64.75,18.01  '/>	<g transform="translate(47.36,21.91)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="end">
+		<text> 8</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M55.75,262.40 L55.75,18.01  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M55.75,262.40 L55.75,253.40  '/>	<g transform="translate(55.75,284.30)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="middle">
+		<text>-1</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M168.93,262.40 L168.93,18.01  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M168.93,262.40 L168.93,253.40  '/>	<g transform="translate(168.93,284.30)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="middle">
+		<text> 0</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M282.11,262.40 L282.11,18.01  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M282.11,262.40 L282.11,253.40  '/>	<g transform="translate(282.11,284.30)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="middle">
+		<text> 1</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M395.29,262.40 L395.29,18.01  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M395.29,262.40 L395.29,253.40  '/>	<g transform="translate(395.29,284.30)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="middle">
+		<text> 2</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M508.46,262.40 L508.46,18.01  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M508.46,262.40 L508.46,253.40  '/>	<g transform="translate(508.46,284.30)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="middle">
+		<text> 3</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M621.64,262.40 L621.64,45.01 M621.64,27.01 L621.64,18.01  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M621.64,262.40 L621.64,253.40  '/>	<g transform="translate(621.64,284.30)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="middle">
+		<text> 4</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M734.82,262.40 L734.82,18.01  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M734.82,262.40 L734.82,253.40  '/>	<g transform="translate(734.82,284.30)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="middle">
+		<text> 5</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)' stroke-dasharray='2,4'  d='M55.75,213.52 L734.82,213.52  '/></g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)' stroke-dasharray='2,4'  d='M168.93,262.40 L168.93,18.01  '/></g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M55.75,18.01 L55.75,262.40 L734.82,262.40 M734.82,18.01 M55.75,18.01  '/></g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+	<g id="gnuplot_plot_1"  fill="none"><title>gnuplot_plot_1</title>
+<g fill="none" color="var(--surface)" stroke="var(--muted)" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g transform="translate(667.09,39.91)" stroke="none" fill="var(--text)"  font-size="12.00"  text-anchor="end">
+		<text>y = x² - 4x + 3</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--chart-1)'  d='M675.48,36.01 L718.04,36.01 M55.75,18.01 L59.16,22.41 L62.57,26.76 L65.99,31.07 L69.40,35.34 L72.81,39.56
+		L76.22,43.74 L79.64,47.87 L83.05,51.96 L86.46,56.00 L89.87,60.00 L93.29,63.95 L96.70,67.86 L100.11,71.73
+		L103.52,75.55 L106.94,79.33 L110.35,83.06 L113.76,86.75 L117.17,90.39 L120.59,93.99 L124.00,97.55 L127.41,101.06
+		L130.82,104.52 L134.24,107.94 L137.65,111.32 L141.06,114.65 L144.47,117.94 L147.89,121.18 L151.30,124.38 L154.71,127.54
+		L158.12,130.65 L161.53,133.71 L164.95,136.74 L168.36,139.71 L171.77,142.65 L175.18,145.53 L178.60,148.38 L182.01,151.18
+		L185.42,153.93 L188.83,156.64 L192.25,159.31 L195.66,161.93 L199.07,164.51 L202.48,167.04 L205.90,169.53 L209.31,171.97
+		L212.72,174.37 L216.13,176.73 L219.55,179.04 L222.96,181.30 L226.37,183.52 L229.78,185.70 L233.20,187.83 L236.61,189.92
+		L240.02,191.97 L243.43,193.97 L246.85,195.92 L250.26,197.83 L253.67,199.70 L257.08,201.52 L260.49,203.30 L263.91,205.03
+		L267.32,206.72 L270.73,208.36 L274.14,209.96 L277.56,211.52 L280.97,213.03 L284.38,214.49 L287.79,215.92 L291.21,217.29
+		L294.62,218.63 L298.03,219.92 L301.44,221.16 L304.86,222.36 L308.27,223.51 L311.68,224.63 L315.09,225.69 L318.51,226.71
+		L321.92,227.69 L325.33,228.62 L328.74,229.51 L332.16,230.36 L335.57,231.16 L338.98,231.91 L342.39,232.62 L345.81,233.29
+		L349.22,233.91 L352.63,234.49 L356.04,235.02 L359.45,235.51 L362.87,235.96 L366.28,236.36 L369.69,236.71 L373.10,237.02
+		L376.52,237.29 L379.93,237.51 L383.34,237.69 L386.75,237.82 L390.17,237.91 L393.58,237.96 L396.99,237.96 L400.40,237.91
+		L403.82,237.82 L407.23,237.69 L410.64,237.51 L414.05,237.29 L417.47,237.02 L420.88,236.71 L424.29,236.36 L427.70,235.96
+		L431.12,235.51 L434.53,235.02 L437.94,234.49 L441.35,233.91 L444.76,233.29 L448.18,232.62 L451.59,231.91 L455.00,231.16
+		L458.41,230.36 L461.83,229.51 L465.24,228.62 L468.65,227.69 L472.06,226.71 L475.48,225.69 L478.89,224.63 L482.30,223.51
+		L485.71,222.36 L489.13,221.16 L492.54,219.92 L495.95,218.63 L499.36,217.29 L502.78,215.92 L506.19,214.49 L509.60,213.03
+		L513.01,211.52 L516.43,209.96 L519.84,208.36 L523.25,206.72 L526.66,205.03 L530.08,203.30 L533.49,201.52 L536.90,199.70
+		L540.31,197.83 L543.72,195.92 L547.14,193.97 L550.55,191.97 L553.96,189.92 L557.37,187.83 L560.79,185.70 L564.20,183.52
+		L567.61,181.30 L571.02,179.04 L574.44,176.73 L577.85,174.37 L581.26,171.97 L584.67,169.53 L588.09,167.04 L591.50,164.51
+		L594.91,161.93 L598.32,159.31 L601.74,156.64 L605.15,153.93 L608.56,151.18 L611.97,148.38 L615.39,145.53 L618.80,142.65
+		L622.21,139.71 L625.62,136.74 L629.04,133.71 L632.45,130.65 L635.86,127.54 L639.27,124.38 L642.68,121.18 L646.10,117.94
+		L649.51,114.65 L652.92,111.32 L656.33,107.94 L659.75,104.52 L663.16,101.06 L666.57,97.55 L669.98,93.99 L673.40,90.39
+		L676.81,86.75 L680.22,83.06 L683.63,79.33 L687.05,75.55 L690.46,71.73 L693.87,67.86 L697.28,63.95 L700.70,60.00
+		L704.11,56.00 L707.52,51.96 L710.93,47.87 L714.35,43.74 L717.76,39.56 L721.17,35.34 L724.58,31.07 L728.00,26.76
+		L731.41,22.41 L734.82,18.01  '/></g>
+	</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--text)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M55.75,18.01 L55.75,262.40 L734.82,262.40 M734.82,18.01 M55.75,18.01  '/>	<g transform="translate(19.18,140.21) rotate(270.00)" stroke="none" fill="var(--text)"  font-size="12.00"  text-anchor="middle">
+		<text>y</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g transform="translate(395.28,311.30)" stroke="none" fill="var(--text)"  font-size="12.00"  text-anchor="middle">
+		<text>x</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+</g>
+</svg>
+
+</div>
+<figcaption>二次函数：y = x² - 4x + 3 · 开口向上，顶点 (2, -1)，零点 x=1、3；中学函数图像用例</figcaption>
+</figure>
+<h3 id="section-21">plot · 泰勒展开（大学）</h3>
+<figure class="plot">
+<div class="plot-scroll">
+<svg class="plot-svg" role="img" aria-label="sin x 与泰勒展开"
+ width="760" height="320"
+ viewBox="0 0 760 320"
+ xmlns="http://www.w3.org/2000/svg"
+ xmlns:xlink="http://www.w3.org/1999/xlink"
+>
+
+<title>sin x 与泰勒展开</title>
+
+
+<g id="gnuplot_canvas">
+
+<rect x="0" y="0" width="760" height="320" fill="none"/>
+<defs>
+
+	<circle id='gpDot' r='0.5' stroke-width='0.5' stroke='currentColor'/>
+	<path id='gpPt0' stroke-width='0.222' stroke='currentColor' d='M-1,0 h2 M0,-1 v2'/>
+	<path id='gpPt1' stroke-width='0.222' stroke='currentColor' d='M-1,-1 L1,1 M1,-1 L-1,1'/>
+	<path id='gpPt2' stroke-width='0.222' stroke='currentColor' d='M-1,0 L1,0 M0,-1 L0,1 M-1,-1 L1,1 M-1,1 L1,-1'/>
+	<rect id='gpPt3' stroke-width='0.222' stroke='currentColor' x='-1' y='-1' width='2' height='2'/>
+	<rect id='gpPt4' stroke-width='0.222' stroke='currentColor' fill='currentColor' x='-1' y='-1' width='2' height='2'/>
+	<circle id='gpPt5' stroke-width='0.222' stroke='currentColor' cx='0' cy='0' r='1'/>
+	<use xlink:href='#gpPt5' id='gpPt6' fill='currentColor' stroke='none'/>
+	<path id='gpPt7' stroke-width='0.222' stroke='currentColor' d='M0,-1.33 L-1.33,0.67 L1.33,0.67 z'/>
+	<use xlink:href='#gpPt7' id='gpPt8' fill='currentColor' stroke='none'/>
+	<use xlink:href='#gpPt7' id='gpPt9' stroke='currentColor' transform='rotate(180)'/>
+	<use xlink:href='#gpPt9' id='gpPt10' fill='currentColor' stroke='none'/>
+	<use xlink:href='#gpPt3' id='gpPt11' stroke='currentColor' transform='rotate(45)'/>
+	<use xlink:href='#gpPt11' id='gpPt12' fill='currentColor' stroke='none'/>
+	<path id='gpPt13' stroke-width='0.222' stroke='currentColor' d='M0,1.330 L1.265,0.411 L0.782,-1.067 L-0.782,-1.076 L-1.265,0.411 z'/>
+	<use xlink:href='#gpPt13' id='gpPt14' fill='currentColor' stroke='none'/>
+	<filter id='textbox' filterUnits='objectBoundingBox' x='0' y='0' height='1' width='1'>
+	  <feFlood flood-color='white' flood-opacity='1' result='bgnd'/>
+	  <feComposite in='SourceGraphic' in2='bgnd' operator='atop'/>
+	</filter>
+	<filter id='greybox' filterUnits='objectBoundingBox' x='0' y='0' height='1' width='1'>
+	  <feFlood flood-color='lightgrey' flood-opacity='1' result='grey'/>
+	  <feComposite in='SourceGraphic' in2='grey' operator='atop'/>
+	</filter>
+</defs>
+<g fill="none" color="var(--surface)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M72.53,262.40 L734.82,262.40  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M72.53,262.40 L81.53,262.40  '/>	<g transform="translate(64.14,266.30)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="end">
+		<text>-2</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M72.53,231.85 L734.82,231.85  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M72.53,231.85 L81.53,231.85  '/>	<g transform="translate(64.14,235.75)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="end">
+		<text>-1.5</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M72.53,201.30 L734.82,201.30  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M72.53,201.30 L81.53,201.30  '/>	<g transform="translate(64.14,205.20)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="end">
+		<text>-1</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M72.53,170.75 L734.82,170.75  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M72.53,170.75 L81.53,170.75  '/>	<g transform="translate(64.14,174.65)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="end">
+		<text>-0.5</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M72.53,140.20 L734.82,140.20  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M72.53,140.20 L81.53,140.20  '/>	<g transform="translate(64.14,144.10)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="end">
+		<text> 0</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M72.53,109.66 L734.82,109.66  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M72.53,109.66 L81.53,109.66  '/>	<g transform="translate(64.14,113.56)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="end">
+		<text> 0.5</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M72.53,79.11 L499.29,79.11 M726.43,79.11 L734.82,79.11  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M72.53,79.11 L81.53,79.11  '/>	<g transform="translate(64.14,83.01)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="end">
+		<text> 1</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M72.53,48.56 L499.29,48.56 M726.43,48.56 L734.82,48.56  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M72.53,48.56 L81.53,48.56  '/>	<g transform="translate(64.14,52.46)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="end">
+		<text> 1.5</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M72.53,18.01 L734.82,18.01  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M72.53,18.01 L81.53,18.01  '/>	<g transform="translate(64.14,21.91)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="end">
+		<text> 2</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M87.45,262.40 L87.45,18.01  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M87.45,262.40 L87.45,253.40  '/>	<g transform="translate(87.45,284.30)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="middle">
+		<text>-6</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M192.86,262.40 L192.86,18.01  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M192.86,262.40 L192.86,253.40  '/>	<g transform="translate(192.86,284.30)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="middle">
+		<text>-4</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M298.27,262.40 L298.27,18.01  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M298.27,262.40 L298.27,253.40  '/>	<g transform="translate(298.27,284.30)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="middle">
+		<text>-2</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M403.68,262.40 L403.68,18.01  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M403.68,262.40 L403.68,253.40  '/>	<g transform="translate(403.68,284.30)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="middle">
+		<text> 0</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M509.08,262.40 L509.08,81.01 M509.08,27.01 L509.08,18.01  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M509.08,262.40 L509.08,253.40  '/>	<g transform="translate(509.08,284.30)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="middle">
+		<text> 2</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M614.49,262.40 L614.49,81.01 M614.49,27.01 L614.49,18.01  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M614.49,262.40 L614.49,253.40  '/>	<g transform="translate(614.49,284.30)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="middle">
+		<text> 4</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--muted)" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--line)' stroke-dasharray='2,4' class="gridline"  d='M719.90,262.40 L719.90,81.01 M719.90,27.01 L719.90,18.01  '/></g>
+<g fill="none" color="var(--muted)" stroke="var(--line)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M719.90,262.40 L719.90,253.40  '/>	<g transform="translate(719.90,284.30)" stroke="none" fill="var(--muted)"  font-size="12.00"  text-anchor="middle">
+		<text> 6</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)' stroke-dasharray='2,4'  d='M72.53,140.20 L734.82,140.20  '/></g>
+<g fill="none" color="var(--muted)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)' stroke-dasharray='2,4'  d='M403.68,262.40 L403.68,18.01  '/></g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M72.53,18.01 L72.53,262.40 L734.82,262.40 M734.82,18.01 M72.53,18.01  '/></g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+	<g id="gnuplot_plot_1"  fill="none"><title>gnuplot_plot_1</title>
+<g fill="none" color="var(--surface)" stroke="var(--muted)" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g transform="translate(667.09,39.91)" stroke="none" fill="var(--text)"  font-size="12.00"  text-anchor="end">
+		<text>sin x</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--chart-1)'  d='M675.48,36.01 L718.04,36.01 M72.53,140.19 L75.86,136.34 L79.19,132.50 L82.51,128.69 L85.84,124.93 L89.17,121.22
+		L92.50,117.60 L95.83,114.06 L99.15,110.63 L102.48,107.31 L105.81,104.13 L109.14,101.09 L112.47,98.21 L115.80,95.49
+		L119.12,92.95 L122.45,90.60 L125.78,88.45 L129.11,86.50 L132.44,84.77 L135.76,83.26 L139.09,81.98 L142.42,80.93
+		L145.75,80.11 L149.08,79.53 L152.40,79.20 L155.73,79.11 L159.06,79.26 L162.39,79.66 L165.72,80.29 L169.04,81.17
+		L172.37,82.28 L175.70,83.62 L179.03,85.19 L182.36,86.98 L185.69,88.98 L189.01,91.18 L192.34,93.58 L195.67,96.16
+		L199.00,98.92 L202.33,101.85 L205.65,104.93 L208.98,108.14 L212.31,111.49 L215.64,114.95 L218.97,118.51 L222.29,122.16
+		L225.62,125.88 L228.95,129.65 L232.28,133.47 L235.61,137.32 L238.93,141.18 L242.26,145.03 L245.59,148.86 L248.92,152.66
+		L252.25,156.41 L255.57,160.10 L258.90,163.70 L262.23,167.21 L265.56,170.62 L268.89,173.90 L272.22,177.05 L275.54,180.05
+		L278.87,182.90 L282.20,185.57 L285.53,188.06 L288.86,190.36 L292.18,192.46 L295.51,194.36 L298.84,196.03 L302.17,197.49
+		L305.50,198.72 L308.82,199.71 L312.15,200.47 L315.48,200.98 L318.81,201.26 L322.14,201.29 L325.46,201.07 L328.79,200.62
+		L332.12,199.92 L335.45,198.99 L338.78,197.82 L342.11,196.42 L345.43,194.79 L348.76,192.95 L352.09,190.90 L355.42,188.65
+		L358.75,186.21 L362.07,183.58 L365.40,180.77 L368.73,177.81 L372.06,174.70 L375.39,171.45 L378.71,168.07 L382.04,164.58
+		L385.37,161.00 L388.70,157.33 L392.03,153.60 L395.35,149.81 L398.68,145.98 L402.01,142.13 L405.34,138.28 L408.67,134.43
+		L412.00,130.60 L415.32,126.81 L418.65,123.08 L421.98,119.41 L425.31,115.83 L428.64,112.34 L431.96,108.96 L435.29,105.71
+		L438.62,102.60 L441.95,99.64 L445.28,96.83 L448.60,94.20 L451.93,91.76 L455.26,89.51 L458.59,87.46 L461.92,85.62
+		L465.24,83.99 L468.57,82.59 L471.90,81.42 L475.23,80.49 L478.56,79.79 L481.89,79.34 L485.21,79.12 L488.54,79.15
+		L491.87,79.43 L495.20,79.94 L498.53,80.70 L501.85,81.69 L505.18,82.92 L508.51,84.38 L511.84,86.05 L515.17,87.95
+		L518.49,90.05 L521.82,92.35 L525.15,94.84 L528.48,97.51 L531.81,100.36 L535.13,103.36 L538.46,106.51 L541.79,109.79
+		L545.12,113.20 L548.45,116.71 L551.78,120.31 L555.10,124.00 L558.43,127.75 L561.76,131.55 L565.09,135.38 L568.42,139.23
+		L571.74,143.09 L575.07,146.94 L578.40,150.76 L581.73,154.53 L585.06,158.25 L588.38,161.90 L591.71,165.46 L595.04,168.92
+		L598.37,172.27 L601.70,175.48 L605.02,178.56 L608.35,181.49 L611.68,184.25 L615.01,186.83 L618.34,189.23 L621.66,191.43
+		L624.99,193.43 L628.32,195.22 L631.65,196.79 L634.98,198.13 L638.31,199.24 L641.63,200.12 L644.96,200.75 L648.29,201.15
+		L651.62,201.30 L654.95,201.21 L658.27,200.88 L661.60,200.30 L664.93,199.48 L668.26,198.43 L671.59,197.15 L674.91,195.64
+		L678.24,193.91 L681.57,191.96 L684.90,189.81 L688.23,187.46 L691.55,184.92 L694.88,182.20 L698.21,179.32 L701.54,176.28
+		L704.87,173.10 L708.20,169.78 L711.52,166.35 L714.85,162.81 L718.18,159.19 L721.51,155.48 L724.84,151.72 L728.16,147.91
+		L731.49,144.07 L734.82,140.22  '/></g>
+	</g>
+	<g id="gnuplot_plot_2"  fill="none"><title>gnuplot_plot_2</title>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g transform="translate(667.09,57.91)" stroke="none" fill="var(--text)"  font-size="12.00"  text-anchor="end">
+		<text>x - x³/6</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--chart-2)'  d='M675.48,54.01 L718.04,54.01 M238.45,18.01 L238.93,20.21 L242.26,34.82 L245.59,48.68 L248.92,61.82 L252.25,74.23
+		L255.57,85.95 L258.90,96.99 L262.23,107.35 L265.56,117.06 L268.89,126.13 L272.22,134.58 L275.54,142.43 L278.87,149.68
+		L282.20,156.35 L285.53,162.46 L288.86,168.02 L292.18,173.06 L295.51,177.58 L298.84,181.60 L302.17,185.13 L305.50,188.20
+		L308.82,190.81 L312.15,192.98 L315.48,194.73 L318.81,196.07 L322.14,197.02 L325.46,197.59 L328.79,197.81 L332.12,197.67
+		L335.45,197.21 L338.78,196.43 L342.11,195.35 L345.43,193.98 L348.76,192.35 L352.09,190.46 L355.42,188.33 L358.75,185.98
+		L362.07,183.42 L365.40,180.67 L368.73,177.75 L372.06,174.66 L375.39,171.42 L378.71,168.06 L382.04,164.58 L385.37,161.00
+		L388.70,157.33 L392.03,153.60 L395.35,149.81 L398.68,145.98 L402.01,142.13 L405.34,138.28 L408.67,134.43 L412.00,130.60
+		L415.32,126.81 L418.65,123.08 L421.98,119.41 L425.31,115.83 L428.64,112.35 L431.96,108.99 L435.29,105.75 L438.62,102.66
+		L441.95,99.74 L445.28,96.99 L448.60,94.43 L451.93,92.08 L455.26,89.95 L458.59,88.06 L461.92,86.43 L465.24,85.06
+		L468.57,83.98 L471.90,83.20 L475.23,82.74 L478.56,82.60 L481.89,82.82 L485.21,83.39 L488.54,84.34 L491.87,85.68
+		L495.20,87.43 L498.53,89.60 L501.85,92.21 L505.18,95.28 L508.51,98.81 L511.84,102.83 L515.17,107.35 L518.49,112.39
+		L521.82,117.95 L525.15,124.06 L528.48,130.73 L531.81,137.98 L535.13,145.83 L538.46,154.28 L541.79,163.35 L545.12,173.06
+		L548.45,183.42 L551.78,194.46 L555.10,206.18 L558.43,218.59 L561.76,231.73 L565.09,245.59 L568.42,260.20 L568.89,262.40
+		 '/></g>
+	</g>
+	<g id="gnuplot_plot_3"  fill="none"><title>gnuplot_plot_3</title>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g transform="translate(667.09,75.91)" stroke="none" fill="var(--text)"  font-size="12.00"  text-anchor="end">
+		<text>x - x³/6 + x⁵/120</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--chart-3)'  d='M675.48,72.01 L718.04,72.01 M191.04,262.40 L192.34,256.46 L195.67,242.86 L199.00,230.80 L202.33,220.17 L205.65,210.88
+		L208.98,202.82 L212.31,195.91 L215.64,190.06 L218.97,185.19 L222.29,181.20 L225.62,178.04 L228.95,175.62 L232.28,173.87
+		L235.61,172.72 L238.93,172.12 L242.26,171.99 L245.59,172.29 L248.92,172.94 L252.25,173.92 L255.57,175.15 L258.90,176.60
+		L262.23,178.23 L265.56,179.98 L268.89,181.83 L272.22,183.74 L275.54,185.66 L278.87,187.58 L282.20,189.46 L285.53,191.28
+		L288.86,193.01 L292.18,194.62 L295.51,196.11 L298.84,197.45 L302.17,198.62 L305.50,199.62 L308.82,200.42 L312.15,201.02
+		L315.48,201.41 L318.81,201.58 L322.14,201.53 L325.46,201.26 L328.79,200.75 L332.12,200.02 L335.45,199.06 L338.78,197.87
+		L342.11,196.45 L345.43,194.82 L348.76,192.97 L352.09,190.91 L355.42,188.66 L358.75,186.21 L362.07,183.58 L365.40,180.78
+		L368.73,177.81 L372.06,174.70 L375.39,171.45 L378.71,168.07 L382.04,164.58 L385.37,161.00 L388.70,157.33 L392.03,153.60
+		L395.35,149.81 L398.68,145.98 L402.01,142.13 L405.34,138.28 L408.67,134.43 L412.00,130.60 L415.32,126.81 L418.65,123.08
+		L421.98,119.41 L425.31,115.83 L428.64,112.34 L431.96,108.96 L435.29,105.71 L438.62,102.60 L441.95,99.63 L445.28,96.83
+		L448.60,94.20 L451.93,91.75 L455.26,89.50 L458.59,87.44 L461.92,85.59 L465.24,83.96 L468.57,82.54 L471.90,81.35
+		L475.23,80.39 L478.56,79.66 L481.89,79.15 L485.21,78.88 L488.54,78.83 L491.87,79.00 L495.20,79.39 L498.53,79.99
+		L501.85,80.79 L505.18,81.79 L508.51,82.96 L511.84,84.30 L515.17,85.79 L518.49,87.40 L521.82,89.13 L525.15,90.95
+		L528.48,92.83 L531.81,94.75 L535.13,96.67 L538.46,98.58 L541.79,100.43 L545.12,102.18 L548.45,103.81 L551.78,105.26
+		L555.10,106.49 L558.43,107.47 L561.76,108.12 L565.09,108.42 L568.42,108.29 L571.74,107.69 L575.07,106.54 L578.40,104.79
+		L581.73,102.37 L585.06,99.21 L588.38,95.22 L591.71,90.35 L595.04,84.50 L598.37,77.59 L601.70,69.53 L605.02,60.24
+		L608.35,49.61 L611.68,37.55 L615.01,23.95 L616.30,18.01  '/></g>
+	</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="var(--text)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='var(--muted)'  d='M72.53,18.01 L72.53,262.40 L734.82,262.40 M734.82,18.01 M72.53,18.01  '/>	<g transform="translate(19.18,140.21) rotate(270.00)" stroke="none" fill="var(--text)"  font-size="12.00"  text-anchor="middle">
+		<text>y</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g transform="translate(403.67,311.30)" stroke="none" fill="var(--text)"  font-size="12.00"  text-anchor="middle">
+		<text>x</text>
+	</g>
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="var(--text)" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+</g>
+</svg>
+
+</div>
+<figcaption>sin x 与泰勒展开 · 三次、五次多项式在 x=0 附近逼近 sin x；|x| 越大误差越明显，大学微积分用例</figcaption>
+</figure>
+<h2 id="section-22">图（Mermaid）</h2>
 <p>diagram 块的 source 是 Mermaid 文本，构建期用 pele 渲染成内联 SVG。颜色取自主题 token，亮暗模式与打印自动跟随；不支持运行时缩放、点击链接与外部图片。</p>
-<h3 id="section-19">diagram · flowchart</h3>
+<h3 id="section-23">diagram · flowchart</h3>
 <figure class="diagram">
 <div class="diagram-scroll">
 <svg xmlns="http://www.w3.org/2000/svg" class="pele pele-flowchart" viewBox="0 0 323 424" width="323" height="424" style="max-width:100%;height:auto;--_bg:var(--pele-bg,#fff);--_fg:var(--pele-fg,#1f1f1f);--_m:var(--pele-muted,#6e6e6e);--_l:var(--pele-line,#1f1f1f);--_s:var(--pele-surface,#f3f3f3);--_a:var(--pele-surface-alt,#e6e6e6);--_b:var(--pele-border,#8a8a8a);--_c:var(--pele-accent,#5b7bd5);color:var(--_fg);--_r:var(--pele-radius,4px);--_fm:var(--pele-font-mono,monospace);font:14px sans-serif;letter-spacing:normal;word-spacing:normal;text-transform:none;direction:ltr;font-family:var(--pele-font,sans-serif)" fill="var(--_fg)" role="graphics-document document" aria-roledescription="flowchart"><g class="pele-edges" fill="none" stroke="var(--_l)" stroke-linecap="round"><g class="pele-edge" data-id="L_A_B_0"><path d="M154.23,53L154.23,66C154.23,77 94,77 94,88L94,94"/><path class="pele-marker" d="M94,101L90.64,93L97.36,93Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge" data-id="L_B_C_0"><path d="M68,175.78L68,262.53"/><path class="pele-marker" d="M68,269.53L64.64,261.53L71.36,261.53Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge" data-id="L_B_D_0"><path d="M97.69,189.72C97.69,201.12 222.45,201.12 222.45,212.53L222.45,255.03"/><path class="pele-marker" d="M222.45,262.03L219.09,254.03L225.81,254.03Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge" data-id="L_C_E_0"><path d="M68,314.53L68,363.03"/><path class="pele-marker" d="M68,370.03L64.64,362.03L71.36,362.03Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge" data-id="L_D_A_0"><path d="M248.45,262.03L248.45,101C248.45,83.5 170.23,83.5 170.23,66L170.23,60"/><path class="pele-marker" d="M170.23,53L173.59,61L166.87,61Z" fill="var(--_l)" stroke="none"/></g></g><g class="pele-edge-labels" font-size="12"><g class="pele-edge-label" data-id="L_B_C_0"><rect x="52" y="214.53" width="32" height="18" rx="3" fill="var(--_bg)"/><text x="68" y="227.73" text-anchor="middle">通过</text></g><g class="pele-edge-label" data-id="L_B_D_0"><rect x="206.45" y="214.53" width="32" height="18" rx="3" fill="var(--_bg)"/><text x="222.45" y="227.73" text-anchor="middle">失败</text></g></g><g class="pele-nodes"><g class="pele-node pele-shape-rect" data-id="A" transform="translate(162.23,30.5)"><rect x="-46" y="-22.5" width="92" height="45" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="0" y="4.9" text-anchor="middle">用户请求</text></g><g class="pele-node pele-shape-diam" data-id="B" transform="translate(94,146.51)"><polygon points="0,-45.51 72.82,0 0,45.51 -72.82,0" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="4.9" text-anchor="middle">Schema 校验</text></g><g class="pele-node pele-shape-rect" data-id="C" transform="translate(68,292.03)"><rect x="-58.45" y="-22.5" width="116.91" height="45" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="0" y="4.9" text-anchor="middle">Eta 模板渲染</text></g><g class="pele-node pele-shape-rect" data-id="D" transform="translate(240.45,292.03)"><rect x="-74" y="-30" width="148" height="60" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" text-anchor="middle" xml:space="preserve"><tspan x="0" y="-4.1">报错回给模型，附</tspan><tspan x="0" y="13.9">/blocks/3/type</tspan></text></g><g class="pele-node pele-shape-rect" data-id="E" transform="translate(68,392.53)"><rect x="-60" y="-22.5" width="120" height="45" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="0" y="4.9" text-anchor="middle">单文件 HTML</text></g></g></svg></div>
 <figcaption>flowchart：节点写完整短语；中文标签超出宽度时自动换行</figcaption>
 </figure>
-<h3 id="section-20">diagram · sequence</h3>
+<h3 id="section-24">diagram · sequence</h3>
 <figure class="diagram">
 <div class="diagram-scroll">
 <svg xmlns="http://www.w3.org/2000/svg" class="pele pele-sequence" viewBox="0 0 277 260" width="277" height="260" style="max-width:100%;height:auto;--_bg:var(--pele-bg,#fff);--_fg:var(--pele-fg,#1f1f1f);--_m:var(--pele-muted,#6e6e6e);--_l:var(--pele-line,#1f1f1f);--_s:var(--pele-surface,#f3f3f3);--_a:var(--pele-surface-alt,#e6e6e6);--_b:var(--pele-border,#8a8a8a);--_c:var(--pele-accent,#5b7bd5);color:var(--_fg);--_r:var(--pele-radius,4px);--_fm:var(--pele-font-mono,monospace);font:14px sans-serif;letter-spacing:normal;word-spacing:normal;text-transform:none;direction:ltr;font-family:var(--pele-font,sans-serif)" fill="var(--_fg)" role="graphics-document document" aria-roledescription="sequence"><g transform="translate(40,8)"><g class="pele-lifelines" fill="none" stroke="var(--_b)"><path class="pele-lifeline" data-id="M" d="M0,41V203"/><path class="pele-lifeline" data-id="R" d="M179.37,41V203"/></g><g class="pele-edges" fill="none" stroke="var(--_l)" stroke-linecap="round"><g class="pele-edge pele-message" data-id="i0"><path d="M0,81H172.37"/><path class="pele-marker" d="M179.37,81L171.37,84.36L171.37,77.64Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-message" data-id="i1"><path d="M179.37,115H7" stroke-dasharray="4 4"/><path class="pele-marker" d="M0,115L8,111.64L8,118.36Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-message" data-id="i2"><path d="M0,149H172.37"/><path class="pele-marker" d="M179.37,149L171.37,152.36L171.37,145.64Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-message" data-id="i3"><path d="M179.37,183H7" stroke-dasharray="4 4"/><path class="pele-marker" d="M0,183L8,179.64L8,186.36Z" fill="var(--_l)" stroke="none"/></g></g><g class="pele-edge-labels" font-size="12"><g class="pele-edge-label" data-id="i0"><text x="89.68" y="72.2" text-anchor="middle">page.json</text></g><g class="pele-edge-label" data-id="i1"><text x="89.68" y="106.2" text-anchor="middle">校验错误（/blocks/3/type）</text></g><g class="pele-edge-label" data-id="i2"><text x="89.68" y="140.2" text-anchor="middle">修正后的 page.json</text></g><g class="pele-edge-label" data-id="i3"><text x="89.68" y="174.2" text-anchor="middle">dist/page.html</text></g></g><g class="pele-nodes"><g class="pele-node pele-actor pele-actor-participant pele-actor-footer" data-id="M"><rect x="-32" y="203" width="64" height="41" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="0" y="228.4" text-anchor="middle">模型</text></g><g class="pele-node pele-actor pele-actor-participant pele-actor-footer" data-id="R"><rect x="130.31" y="203" width="98.12" height="41" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="179.37" y="228.4" text-anchor="middle">render.mjs</text></g><g class="pele-node pele-actor pele-actor-participant" data-id="M"><rect x="-32" y="0" width="64" height="41" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="0" y="25.4" text-anchor="middle">模型</text></g><g class="pele-node pele-actor pele-actor-participant" data-id="R"><rect x="130.31" y="0" width="98.12" height="41" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="179.37" y="25.4" text-anchor="middle">render.mjs</text></g></g></g></svg></div>
 <figcaption>sequence：参与者名字建议同时给英文标识与中文别名</figcaption>
 </figure>
-<h2 id="section-21">数据与图表</h2>
-<h3 id="section-22">stats</h3>
+<h2 id="section-25">数据与图表</h2>
+<h3 id="section-26">stats</h3>
 <dl class="stats">
 <div class="stat">
 <dt>组件</dt>
-<dd>18 个</dd>
+<dd>19 个</dd>
 </div>
 <div class="stat">
 <dt>外部请求</dt>
@@ -1397,24 +2373,24 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 </div>
 <div class="stat">
 <dt>本页大小</dt>
-<dd>约 96 KB<span class="stat-note">含内联图片、公式与图</span></dd>
+<dd>约 173 KB<span class="stat-note">含内联图片、公式与图</span></dd>
 </div>
 </dl>
-<h3 id="section-23">chart · bar</h3>
+<h3 id="section-27">chart · bar</h3>
 <figure class="chart-figure">
 <svg class="chart" viewBox="0 0 760 300" role="img" aria-label="柱状图" xmlns="http://www.w3.org/2000/svg"><title>柱状图</title><line x1="52" y1="252.0" x2="748" y2="252.0" class="grid"/><text x="44" y="256.0" text-anchor="end" class="axis">0</text><line x1="52" y1="194.0" x2="748" y2="194.0" class="grid"/><text x="44" y="198.0" text-anchor="end" class="axis">10</text><line x1="52" y1="136.0" x2="748" y2="136.0" class="grid"/><text x="44" y="140.0" text-anchor="end" class="axis">20</text><line x1="52" y1="78.0" x2="748" y2="78.0" class="grid"/><text x="44" y="82.0" text-anchor="end" class="axis">30</text><line x1="52" y1="20.0" x2="748" y2="20.0" class="grid"/><text x="44" y="24.0" text-anchor="end" class="axis">40</text><line x1="52" y1="252" x2="748" y2="252" class="axis-line"/><rect x="107.0" y="182.4" width="64.0" height="69.6" rx="3" fill="var(--chart-1)"/><text x="139.0" y="176.4" text-anchor="middle" class="val">12</text><text x="139.0" y="272" text-anchor="middle" class="axis" font-size="12">一月</text><rect x="281.0" y="147.6" width="64.0" height="104.4" rx="3" fill="var(--chart-1)"/><text x="313.0" y="141.6" text-anchor="middle" class="val">18</text><text x="313.0" y="272" text-anchor="middle" class="axis" font-size="12">二月</text><rect x="455.0" y="199.8" width="64.0" height="52.2" rx="3" fill="var(--chart-1)"/><text x="487.0" y="193.8" text-anchor="middle" class="val">9</text><text x="487.0" y="272" text-anchor="middle" class="axis" font-size="12">三月</text><rect x="629.0" y="112.8" width="64.0" height="139.2" rx="3" fill="var(--chart-1)"/><text x="661.0" y="106.8" text-anchor="middle" class="val">24</text><text x="661.0" y="272" text-anchor="middle" class="axis" font-size="12">四月</text></svg><figcaption>柱状图 · 单系列，1–12 项，值 ≥ 0</figcaption>
 </figure>
-<h3 id="section-24">chart · line</h3>
+<h3 id="section-28">chart · line</h3>
 <figure class="chart-figure">
 <svg class="chart" viewBox="0 0 760 300" role="img" aria-label="折线图" xmlns="http://www.w3.org/2000/svg"><title>折线图</title><line x1="52" y1="252.0" x2="744" y2="252.0" class="grid"/><text x="44" y="256.0" text-anchor="end" class="axis">0</text><line x1="52" y1="194.0" x2="744" y2="194.0" class="grid"/><text x="44" y="198.0" text-anchor="end" class="axis">100</text><line x1="52" y1="136.0" x2="744" y2="136.0" class="grid"/><text x="44" y="140.0" text-anchor="end" class="axis">200</text><line x1="52" y1="78.0" x2="744" y2="78.0" class="grid"/><text x="44" y="82.0" text-anchor="end" class="axis">300</text><line x1="52" y1="20.0" x2="744" y2="20.0" class="grid"/><text x="44" y="24.0" text-anchor="end" class="axis">400</text><line x1="52" y1="252" x2="744" y2="252" class="axis-line"/><polyline points="52.0,182.4 225.0,147.6 398.0,165.0 571.0,130.2 744.0,101.2" class="line"/><circle cx="52.0" cy="182.4" r="4" class="dot"/><text x="52.0" y="172.4" text-anchor="middle" class="val">120</text><text x="52.0" y="272" text-anchor="middle" class="axis" font-size="12">周一</text><circle cx="225.0" cy="147.6" r="4" class="dot"/><text x="225.0" y="137.6" text-anchor="middle" class="val">180</text><text x="225.0" y="272" text-anchor="middle" class="axis" font-size="12">周二</text><circle cx="398.0" cy="165.0" r="4" class="dot"/><text x="398.0" y="155.0" text-anchor="middle" class="val">150</text><text x="398.0" y="272" text-anchor="middle" class="axis" font-size="12">周三</text><circle cx="571.0" cy="130.2" r="4" class="dot"/><text x="571.0" y="120.2" text-anchor="middle" class="val">210</text><text x="571.0" y="272" text-anchor="middle" class="axis" font-size="12">周四</text><circle cx="744.0" cy="101.2" r="4" class="dot"/><text x="744.0" y="91.2" text-anchor="middle" class="val">260</text><text x="744.0" y="272" text-anchor="middle" class="axis" font-size="12">周五</text></svg><figcaption>折线图 · 适合看趋势，不适合精确读数</figcaption>
 </figure>
-<h3 id="section-25">chart · pie</h3>
+<h3 id="section-29">chart · pie</h3>
 <figure class="chart-figure">
 <svg class="chart" viewBox="0 0 760 300" role="img" aria-label="饼图" xmlns="http://www.w3.org/2000/svg"><title>饼图</title><path d="M190,150 L190.0,54.0 A96,96 0 0 1 246.4,227.7 Z" fill="var(--chart-1)"/><text x="246.6" y="131.6" text-anchor="middle" class="slice">40%</text><rect x="410" y="54" width="10" height="10" rx="2" fill="var(--chart-1)"/><text x="430" y="64" class="axis">模板 · 40</text><path d="M190,150 L246.4,227.7 A96,96 0 0 1 98.7,179.7 Z" fill="var(--chart-2)"/><text x="171.6" y="206.6" text-anchor="middle" class="slice">30%</text><rect x="410" y="80" width="10" height="10" rx="2" fill="var(--chart-2)"/><text x="430" y="90" class="axis">数据 · 30</text><path d="M190,150 L98.7,179.7 A96,96 0 0 1 133.6,72.3 Z" fill="var(--chart-3)"/><text x="133.4" y="131.6" text-anchor="middle" class="slice">20%</text><rect x="410" y="106" width="10" height="10" rx="2" fill="var(--chart-3)"/><text x="430" y="116" class="axis">样式 · 20</text><path d="M190,150 L133.6,72.3 A96,96 0 0 1 190.0,54.0 Z" fill="var(--chart-4)"/><text x="171.6" y="93.4" text-anchor="middle" class="slice">10%</text><rect x="410" y="132" width="10" height="10" rx="2" fill="var(--chart-4)"/><text x="430" y="142" class="axis">校验 · 10</text></svg><figcaption>饼图 · 类别不超过 8 个</figcaption>
 </figure>
 <hr>
-<h2 id="section-26">对比与流程</h2>
-<h3 id="section-27">compare</h3>
+<h2 id="section-30">对比与流程</h2>
+<h3 id="section-31">compare</h3>
 <section class="compare">
 <h3 class="compare-title">构建期模板 vs 运行时渲染</h3>
 <div class="compare-grid">
@@ -1452,7 +2428,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
   </div>
 </aside>
 </section>
-<h3 id="section-28">timeline</h3>
+<h3 id="section-32">timeline</h3>
 <ol class="timeline">
 <li>
 <p class="timeline-time">10:00</p>
@@ -1470,7 +2446,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 <p>只发出一个 HTML 文件。</p>
 </li>
 </ol>
-<h3 id="section-29">steps</h3>
+<h3 id="section-33">steps</h3>
 <ol class="steps">
 <li>
 <p class="step-title">复制 scaffold</p>
@@ -1485,7 +2461,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 <p>模型出数据，render.mjs 出页面。</p>
 </li>
 </ol>
-<h3 id="section-30">todo</h3>
+<h3 id="section-34">todo</h3>
 <p>todo 是静态待办清单：done 为 true 的条目打勾并划线，标题行右侧显示完成数。没有脚本与交互，适合在报告里列交付项或检查项。</p>
 <figure class="todo">
 <div class="todo-head">
@@ -1501,7 +2477,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 </ul>
 <figcaption>todo：done 的条目打勾划线，标题行显示已完成数量</figcaption>
 </figure>
-<h3 id="section-31">flow</h3>
+<h3 id="section-35">flow</h3>
 <p>flow 把每个阶段画成一张带底色的卡：同一行并排 1–4 张，行间用下箭头连接，单卡行自动居中。卡片底色按顺序从图表色板循环取色。</p>
 <figure class="flow">
 <p class="flow-title">JSON 到页面的构建流水线</p>
@@ -1583,20 +2559,24 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 <li class="toc-level-3"><a href="#section-15">formula · 数学</a></li>
 <li class="toc-level-3"><a href="#section-16">formula · 化学</a></li>
 <li class="toc-level-3"><a href="#section-17">formula · 物理</a></li>
-<li class="toc-level-2"><a href="#section-18">图（Mermaid）</a></li>
-<li class="toc-level-3"><a href="#section-19">diagram · flowchart</a></li>
-<li class="toc-level-3"><a href="#section-20">diagram · sequence</a></li>
-<li class="toc-level-2"><a href="#section-21">数据与图表</a></li>
-<li class="toc-level-3"><a href="#section-22">stats</a></li>
-<li class="toc-level-3"><a href="#section-23">chart · bar</a></li>
-<li class="toc-level-3"><a href="#section-24">chart · line</a></li>
-<li class="toc-level-3"><a href="#section-25">chart · pie</a></li>
-<li class="toc-level-2"><a href="#section-26">对比与流程</a></li>
-<li class="toc-level-3"><a href="#section-27">compare</a></li>
-<li class="toc-level-3"><a href="#section-28">timeline</a></li>
-<li class="toc-level-3"><a href="#section-29">steps</a></li>
-<li class="toc-level-3"><a href="#section-30">todo</a></li>
-<li class="toc-level-3"><a href="#section-31">flow</a></li>
+<li class="toc-level-2"><a href="#section-18">函数图（plot）</a></li>
+<li class="toc-level-3"><a href="#section-19">plot · 阻尼振荡</a></li>
+<li class="toc-level-3"><a href="#section-20">plot · 二次函数（中学）</a></li>
+<li class="toc-level-3"><a href="#section-21">plot · 泰勒展开（大学）</a></li>
+<li class="toc-level-2"><a href="#section-22">图（Mermaid）</a></li>
+<li class="toc-level-3"><a href="#section-23">diagram · flowchart</a></li>
+<li class="toc-level-3"><a href="#section-24">diagram · sequence</a></li>
+<li class="toc-level-2"><a href="#section-25">数据与图表</a></li>
+<li class="toc-level-3"><a href="#section-26">stats</a></li>
+<li class="toc-level-3"><a href="#section-27">chart · bar</a></li>
+<li class="toc-level-3"><a href="#section-28">chart · line</a></li>
+<li class="toc-level-3"><a href="#section-29">chart · pie</a></li>
+<li class="toc-level-2"><a href="#section-30">对比与流程</a></li>
+<li class="toc-level-3"><a href="#section-31">compare</a></li>
+<li class="toc-level-3"><a href="#section-32">timeline</a></li>
+<li class="toc-level-3"><a href="#section-33">steps</a></li>
+<li class="toc-level-3"><a href="#section-34">todo</a></li>
+<li class="toc-level-3"><a href="#section-35">flow</a></li>
 </ol>
 </nav>
 </div>

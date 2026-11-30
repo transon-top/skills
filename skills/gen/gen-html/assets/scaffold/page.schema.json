@@ -68,6 +68,7 @@
         {"$ref": "#/$defs/CalloutBlock"},
         {"$ref": "#/$defs/ImageBlock"},
         {"$ref": "#/$defs/ChartBlock"},
+        {"$ref": "#/$defs/PlotBlock"},
         {"$ref": "#/$defs/FormulaBlock"},
         {"$ref": "#/$defs/DiagramBlock"},
         {"$ref": "#/$defs/CompareBlock"},
@@ -191,6 +192,37 @@
             "properties": {
               "label": {"type": "string", "minLength": 1, "maxLength": 40},
               "value": {"type": "number", "minimum": 0}
+            }
+          }
+        }
+      }
+    },
+    "PlotBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "xmin", "xmax", "series"],
+      "properties": {
+        "type": {"const": "plot"},
+        "title": {"$ref": "#/$defs/Label"},
+        "caption": {"$ref": "#/$defs/ShortText"},
+        "xmin": {"type": "number", "minimum": -1000000000, "maximum": 1000000000},
+        "xmax": {"type": "number", "minimum": -1000000000, "maximum": 1000000000},
+        "ymin": {"type": "number", "minimum": -1000000000000, "maximum": 1000000000000},
+        "ymax": {"type": "number", "minimum": -1000000000000, "maximum": 1000000000000},
+        "xlabel": {"type": "string", "minLength": 1, "maxLength": 20},
+        "ylabel": {"type": "string", "minLength": 1, "maxLength": 20},
+        "samples": {"type": "integer", "minimum": 50, "maximum": 2000, "default": 200},
+        "series": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["expr"],
+            "properties": {
+              "expr": {"type": "string", "minLength": 1, "maxLength": 200},
+              "label": {"type": "string", "minLength": 1, "maxLength": 40}
             }
           }
         }

@@ -34,7 +34,7 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 
 案例页用默认主题；组件列表页的「内容设计案例」卡片链接到它们。
 
-`assets/gallery/*.html` 入库，重新生成后 diff 应只有预期改动；这也是模板改动的回归检查。
+`assets/gallery/*.html` 入库，重新生成后 diff 应只有预期改动；这也是模板改动的回归检查。gallery 含 `plot` 示例，构建机需要 gnuplot。
 
 ## 扩展组件
 
@@ -47,6 +47,8 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 
 模板只做固定结构与插值，模型数据只以文本进入；需要新的图表类型才动 `tools/charts.mjs`，需要新的物理宏才动 `tools/math.mjs`（所有项目共用，改动要谨慎）。
 
+函数图走 `tools/plot.mjs`：gnuplot 在构建期出 SVG，表达式白名单是安全边界。扩展曲线样式、坐标类型或函数白名单时，先读 `references/plotting.md`，并补一个拒绝用例。gallery 的 plot 示例会顺带回归这条管线，构建机需要安装 gnuplot。
+
 ## 安全边界
 
 页面承诺**自包含**：CSS、图片、SVG、字体全部构建期内联；外链和模型注入的 HTML 进不来，运行时 JS 的唯一位点是 `toc-script.eta`。
@@ -57,6 +59,7 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 - 所有资源构建期内联；运行时 JS 的唯一位点是 `toc-script.eta`
 - 公式的 TeX 按不可信输入处理：MathJax 不加载可注入属性的扩展，输出只有 SVG 路径与 MathML
 - Mermaid 源同样不可信：pele 转义标签文本、链接与图片关闭；`tools/diagrams.mjs` 渲染后再扫 SVG，出现外部 URL、`<script>` 或 `javascript:` 就让构建失败
+- 函数表达式同样不可信：`tools/plot.mjs` 先做字符与函数名双白名单，再以 `-d`、临时目录、15 秒超时运行 gnuplot；SVG 产出后再扫外部引用与脚本。没有 gnuplot safe 模式，白名单就是边界
 
 ## 设计取舍
 
@@ -66,6 +69,7 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 - 目录由 `toc` 承担；标签页、阅读进度条属于新组件，先确认需求
 - 主题在构建期由 `--theme` 定死，产物里只有一份样式
 - 图表保持三种、单系列；多系列或时间轴是专用图表库的活
+- 连续函数曲线走 `plot`（gnuplot 构建期采样），不引入运行时图表库；只开放笛卡尔坐标与线性轴
 - 图是静态 SVG；需要缩放、平移、节点点击时，这页不该用本技能
 - Mermaid 走 pele；不支持的语法让模型换图型，或用 `gen-diagrams` 技能出 SVG 再当 `image` 内联
 - 调研页用 `compare` + `table` 表达优缺点；雷达图、矩阵图可读性差、打印也糟

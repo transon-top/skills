@@ -42,6 +42,24 @@ const highlightCode = (code, language) => {
 const hasBlockType = (blocks, type) =>
   (blocks ?? []).some((block) => block?.type === type || hasBlockType(block?.blocks, type));
 
+async function renderPlots(page) {
+  const {ensureGnuplot, renderPlot} = await import('./plot.mjs');
+  await ensureGnuplot();
+  const walk = async (blocks, at) => {
+    for (const [i, block] of (blocks ?? []).entries()) {
+      if (block.type === 'plot') {
+        try {
+          Object.assign(block, await renderPlot(block));
+        } catch (error) {
+          throw new Error(`函数图错误（${at}/${i}）: ${error.message}`);
+        }
+      }
+      if (Array.isArray(block.blocks)) await walk(block.blocks, `${at}/${i}/blocks`);
+    }
+  };
+  await walk(page.blocks, '/blocks');
+}
+
 async function renderDiagrams(page) {
   const {renderDiagram} = await import('./diagrams.mjs');
   let index = 0;
@@ -296,6 +314,7 @@ async function main() {
 
   await inlineImages(page, root);
 
+  if (hasBlockType(page.blocks, 'plot')) await renderPlots(page);
   if (hasBlockType(page.blocks, 'diagram')) await renderDiagrams(page);
 
   let mathDefs = '';
