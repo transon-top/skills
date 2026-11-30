@@ -16,6 +16,20 @@
       "text": "本页与正式页面走同一条渲染管线：token 来自 themes/，组件样式来自 theme.css。改完主题或模板后重新生成，这里就是最新的组件与样式。"
     },
     {
+      "type": "heading",
+      "level": 2,
+      "text": "内容设计案例"
+    },
+    {
+      "type": "card",
+      "title": "按体裁骨架生成的两份页面",
+      "text": "调研报告与学习笔记，完整走 JSON → 模板管线；案例页用默认翡翠主题。",
+      "links": [
+        {"label": "调研报告：日志选型", "href": "./case-research.html"},
+        {"label": "学习笔记：B+ 树", "href": "./case-study-notes.html"}
+      ]
+    },
+    {
       "type": "table",
       "head": ["类别", "组件", "用途"],
       "rows": [

@@ -1,0 +1,1408 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B+ 树学习笔记：磁盘索引为什么选它</title>
+<meta name="description" content="B+ 树学习笔记：从磁盘页和扇出讲起，拆开三个不变量、与 B 树的差异、一次范围查询的完整路径，附代价边界、自测题与速查表。">
+<meta property="og:description" content="B+ 树学习笔记：从磁盘页和扇出讲起，拆开三个不变量、与 B 树的差异、一次范围查询的完整路径，附代价边界、自测题与速查表。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="B+ 树学习笔记：磁盘索引为什么选它">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2320242c'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h9' stroke='%23b8c0cc' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>/* theme-emerald — off-black ground, one emerald accent, mono micro-labels:
+   a status-report look for data pages. Fonts fall back to system stacks
+   (Archivo / JetBrains Mono are not loaded; no CDN allowed).
+   Dark mode is the reference palette (#121417 / #3ecf8e); the light palette
+   is its counterpart, with the accent deepened to hold ≥ 4.5:1 on paper. */
+:root {
+  color-scheme: light;
+  --bg: #f7f9f8;
+  --surface: #ffffff;
+  --text: #121417;
+  --muted: #5b625d;
+  --line: #e2e6e3;
+  --accent: #0b7048;
+  --accent-soft: #e3f4ea;
+  --info: #3f5d86;
+  --warn: #7a5c0e;
+  --danger: #b23a2c;
+  --ok: #167a52;
+  --tint-info: #eef2f8;
+  --tint-warn: #f8f2e0;
+  --tint-danger: #fbecea;
+  --tint-ok: #e7f4ed;
+  --chart-1: #0b7048;
+  --chart-2: #2f6fa8;
+  --chart-3: #6f5ea8;
+  --chart-4: #a87a1f;
+  --chart-5: #b04a3f;
+  --chart-6: #6b716c;
+  --font: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-display: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --radius: 3px;
+  --maxw: 860px;
+}
+
+/* Screen-only: print always uses the light palette, so dark tokens never
+   reach paper. */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #121417;
+    --surface: #181b1f;
+    --text: #edefe9;
+    --muted: #a3aaa1;
+    --line: #2b2e32;
+    --accent: #3ecf8e;
+    --accent-soft: #15211b;
+    --info: #93a9c9;
+    --warn: #d9b34a;
+    --danger: #e0857d;
+    --ok: #6fbf95;
+    --tint-info: #171c23;
+    --tint-warn: #241f14;
+    --tint-danger: #2a1a18;
+    --tint-ok: #14241c;
+    --chart-1: #3ecf8e;
+    --chart-2: #7cb8e8;
+    --chart-3: #a99be0;
+    --chart-4: #d9b34a;
+    --chart-5: #e0857d;
+    --chart-6: #a3aaa1;
+  }
+}
+
+/* Component styles only. Colors, type and spacing come from
+   themes/theme-*.css; switch with `render.mjs --theme <name>`.
+   The print block below pins page colors regardless of theme. */
+
+/* Code blocks keep one palette across themes; only the OS light/dark
+   setting switches it. Official Ayu Light / Ayu Dark surfaces. */
+:root {
+  --code-bg: #fafafa;
+  --code-fg: #5c6166;
+  --code-comment: #727378;
+  --code-keyword: #c05205;
+  --code-string: #5e7e00;
+  --code-constant: #8e5cc0;
+  --code-function: #996b00;
+  --code-entity: #147aaf;
+  --code-tag: #277c99;
+  --code-operator: #d63819;
+  --code-special: #aa6218;
+  --code-regexp: #2e8166;
+  --code-markup: #e41818;
+}
+
+/* Screen-only: printed code blocks always use the light palette. */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --code-bg: #0b0e14;
+    --code-fg: #bfbdb6;
+    --code-comment: #728191;
+    --code-keyword: #ff8f40;
+    --code-string: #aad94c;
+    --code-constant: #d2a6ff;
+    --code-function: #ffb454;
+    --code-entity: #59c2ff;
+    --code-tag: #39bae6;
+    --code-operator: #f29668;
+    --code-special: #e6c08a;
+    --code-regexp: #95e6cb;
+    --code-markup: #f07178;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* Root size is the rem base for every size below; body inherits it. */
+html { font-size: 14px; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  line-height: 1.75;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+.layout {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 56px 24px 88px;
+}
+.page {
+  max-width: none;
+}
+
+a {
+  color: var(--accent);
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  text-underline-offset: 3px;
+}
+a:hover {
+  text-decoration-color: currentColor;
+}
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.page-head {
+  margin-bottom: 36px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--line);
+}
+h1 {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4.4vw, 2.9rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+.subtitle {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+/* Page metadata: field name as a mono micro-label, value below it. Each pair
+   is one flex item, so a wrapped row never splits a label from its value. */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 40px;
+  margin: 20px 0 0;
+  padding: 0;
+}
+.meta > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.meta dt {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.meta dd {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* Table of contents: collapsed list on narrow screens (a hairline row, not a
+   card); on wide ones the rail hangs in the left margin so the content column
+   stays centered in the viewport. */
+.toc-mobile {
+  margin: 0 0 32px;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.toc-mobile summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  list-style: none;
+}
+.toc-mobile summary::-webkit-details-marker {
+  display: none;
+}
+/* Chevron flips on open; the only affordance once the card chrome is gone. */
+.toc-mobile summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  margin-right: 2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translate(-2px);
+  transition: transform 0.15s ease;
+}
+.toc-mobile[open] summary::after {
+  transform: rotate(-135deg) translate(-2px);
+}
+.toc-mobile[open] summary {
+  margin-bottom: 10px;
+}
+/* Room above the bottom rule; the last link's own padding is not enough. */
+.toc-mobile[open] {
+  padding-bottom: 10px;
+}
+
+.toc-rail {
+  display: none;
+}
+.toc-inner {
+  /* Frame for the scroll edges: positioned so the gradients pin to its exact
+     box, not to the padding box of the scroller. */
+  position: relative;
+}
+.toc-scroll {
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+  /* No card, so no scrollbar either: a floating track would read as a stray
+     rule. Lists still scroll by wheel; links keep themselves in view on focus. */
+  scrollbar-width: none;
+  padding: 4px 0;
+}
+.toc-scroll::-webkit-scrollbar {
+  display: none;
+}
+/* Soften the scroll edges: page-background gradients laid over the frame,
+   shown only while there is more list beyond that edge (classes set by the
+   toc script). Absolute, so they can sit a hair outside the box. */
+.toc-inner::before,
+.toc-inner::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  height: 24px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+/* Eased multi-stop ramp: stays dense through the edge and tapers gently, so
+   the fade reads deeper and smoother than a straight linear ramp. */
+.toc-inner::before {
+  top: -2px;
+  background: linear-gradient(
+    var(--bg) 0,
+    color-mix(in srgb, var(--bg) 96%, transparent) 4px,
+    color-mix(in srgb, var(--bg) 82%, transparent) 9px,
+    color-mix(in srgb, var(--bg) 60%, transparent) 14px,
+    color-mix(in srgb, var(--bg) 36%, transparent) 18px,
+    color-mix(in srgb, var(--bg) 16%, transparent) 21px,
+    transparent 24px
+  );
+}
+.toc-inner::after {
+  bottom: -2px;
+  background: linear-gradient(
+    transparent 0,
+    color-mix(in srgb, var(--bg) 16%, transparent) 3px,
+    color-mix(in srgb, var(--bg) 36%, transparent) 6px,
+    color-mix(in srgb, var(--bg) 60%, transparent) 10px,
+    color-mix(in srgb, var(--bg) 82%, transparent) 15px,
+    color-mix(in srgb, var(--bg) 96%, transparent) 20px,
+    var(--bg) 24px
+  );
+}
+.toc-inner.can-scroll-up::before,
+.toc-inner.can-scroll-down::after {
+  opacity: 1;
+}
+.toc-title {
+  margin: 0 0 10px;
+  padding-left: 12px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.toc ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.toc li {
+  margin: 0;
+}
+.toc a {
+  display: block;
+  padding: 5px 10px;
+  border-left: 2px solid transparent;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.toc a:hover {
+  color: var(--text);
+}
+.toc a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.toc .toc-level-2 > a {
+  color: var(--text);
+}
+.toc .toc-level-3 > a {
+  padding-left: 22px;
+  font-size: 0.84rem;
+}
+.toc a.is-active {
+  border-left-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+h2 {
+  margin: 56px 0 14px;
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+h2,
+h3,
+h4 {
+  scroll-margin-top: 24px;
+}
+h3 {
+  margin: 32px 0 10px;
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+h4 {
+  margin: 24px 0 6px;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+p {
+  margin: 0 0 16px;
+}
+.lead {
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+ul,
+ol {
+  margin: 0 0 18px;
+  padding-left: 1.4em;
+}
+li {
+  margin: 6px 0;
+}
+li::marker {
+  color: var(--muted);
+}
+
+/* Tables sit in a card so they read as data panels, not stray hairlines. */
+.table-wrap {
+  margin: 28px 0;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+}
+th,
+td {
+  padding: 12px 20px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  padding-top: 14px;
+  padding-bottom: 10px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+tbody tr:hover {
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+/* Three or more columns get a width floor, so no column is squeezed into a few
+   characters per line; the card scrolls sideways instead. */
+.table-wrap table:has(th:nth-child(3)) td {
+  min-width: 12.5rem;
+}
+.table-wrap table:has(th:nth-child(3)) td:first-child {
+  min-width: 7.5rem;
+}
+.table-wrap figcaption {
+  margin: 0;
+  padding: 0 20px 14px;
+}
+figcaption {
+  margin-top: 8px;
+  font-size: 0.83rem;
+  color: var(--muted);
+}
+
+.card {
+  margin: 28px 0;
+  padding: 26px 28px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.card-title {
+  margin: 0 0 10px;
+  font-size: 1.06rem;
+  font-weight: 600;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 8px 0 0;
+  font-weight: 500;
+}
+
+.code {
+  margin: 28px 0;
+  overflow: hidden;
+  background: var(--code-bg);
+  color: var(--code-fg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.code figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 20px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+.code-lang {
+  color: var(--muted);
+}
+/* highlight.js token classes; emitted only for registered code languages. */
+.hljs-comment,
+.hljs-quote { color: var(--code-comment); }
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-doctag { color: var(--code-keyword); }
+.hljs-string,
+.hljs-attr,
+.hljs-template-tag,
+.hljs-template-variable { color: var(--code-string); }
+.hljs-number,
+.hljs-symbol,
+.hljs-built_in,
+.hljs-variable.language_ { color: var(--code-constant); }
+.hljs-title,
+.hljs-section { color: var(--code-function); }
+.hljs-title.class_,
+.hljs-type { color: var(--code-entity); }
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class { color: var(--code-tag); }
+.hljs-operator,
+.hljs-punctuation { color: var(--code-operator); }
+.hljs-meta,
+.hljs-bullet,
+.hljs-link { color: var(--code-special); }
+.hljs-regexp { color: var(--code-regexp); }
+.hljs-deletion { color: var(--code-markup); }
+pre {
+  margin: 0;
+  padding: 18px 20px;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+p code,
+li code,
+td code {
+  padding: 1px 6px;
+  background: color-mix(in srgb, var(--line) 60%, var(--surface));
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+
+.callout {
+  --tone: var(--muted);
+  display: flex;
+  gap: 14px;
+  margin: 26px 0;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--tone) 28%, var(--line));
+  border-radius: 14px;
+}
+.callout-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 6px;
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  border-radius: 9px;
+  color: var(--tone);
+}
+.callout-body {
+  min-width: 0;
+}
+.callout p:last-child {
+  margin: 0;
+}
+.callout-title {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+.callout-info { --tone: var(--info); background: var(--tint-info); }
+.callout-warn { --tone: var(--warn); background: var(--tint-warn); }
+.callout-danger { --tone: var(--danger); background: var(--tint-danger); }
+.callout-success { --tone: var(--ok); background: var(--tint-ok); }
+
+.image {
+  margin: 28px 0;
+}
+.image img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.chart-figure {
+  margin: 28px 0;
+  padding: 18px 20px 10px;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--font);
+}
+.chart .grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.chart .axis-line {
+  stroke: var(--muted);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+.chart .axis {
+  fill: var(--muted);
+  font-size: 11px;
+}
+.chart .val {
+  fill: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+}
+.chart .line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chart .dot {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+/* Slice labels land on fills of any lightness; a surface-colored halo keeps
+   them readable wherever the slice falls on the palette. */
+.chart .slice {
+  fill: var(--text);
+  stroke: var(--surface);
+  stroke-width: 3px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  font-size: 12px;
+  font-weight: 600;
+}
+.chart-empty {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Diagrams: pele renders Mermaid to inline SVG at build time and reads its
+   colors from --pele-* on the svg, so light, dark and print follow the theme
+   tokens without per-diagram options or runtime scripts. */
+.diagram {
+  margin: 28px 0;
+}
+.diagram-scroll {
+  padding: 20px;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.diagram svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  --pele-bg: var(--surface);
+  --pele-fg: var(--text);
+  --pele-muted: var(--muted);
+  --pele-line: var(--muted);
+  --pele-surface: color-mix(in srgb, var(--text) 4%, var(--surface));
+  --pele-surface-alt: color-mix(in srgb, var(--text) 8%, var(--surface));
+  --pele-border: var(--muted);
+  --pele-accent: var(--accent);
+  --pele-radius: var(--radius);
+  --pele-font: var(--font);
+  --pele-series-1: var(--chart-1);
+  --pele-series-2: var(--chart-2);
+  --pele-series-3: var(--chart-3);
+  --pele-series-4: var(--chart-4);
+  --pele-series-5: var(--chart-5);
+  --pele-series-6: var(--chart-6);
+  --pele-series-7: var(--chart-2);
+  --pele-series-8: var(--chart-4);
+}
+
+/* Formulas: MathJax typesets TeX to inline SVG at build time, so no math
+   fonts or scripts load at runtime. Long equations scroll instead of shrink. */
+.formula {
+  margin: 26px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.formula figcaption {
+  text-align: center;
+}
+mjx-container[jax="SVG"] {
+  direction: ltr;
+}
+mjx-container[jax="SVG"][display="true"] {
+  display: block;
+  margin: 0;
+  text-align: center;
+}
+mjx-container[jax="SVG"] > svg {
+  overflow: visible;
+  min-height: 1px;
+  min-width: 1px;
+}
+/* Screen-reader MathML; the visible SVG is aria-hidden. */
+mjx-assistive-mml {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  clip: rect(1px, 1px, 1px, 1px);
+  padding: 1px 0 0 0 !important;
+  border: 0 !important;
+  display: block !important;
+  width: auto !important;
+  height: auto !important;
+  overflow: hidden !important;
+  user-select: none;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 28px 0;
+}
+.stats > div {
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.stat dt {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+.stat dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.stat-note {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--font);
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.compare {
+  margin: 28px 0;
+}
+.compare-title {
+  margin: 0 0 14px;
+}
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+.compare-option {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 22px 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.compare-option h4 {
+  margin: 0 0 6px;
+  font-size: 1.02rem;
+}
+.compare-summary {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.compare-option ul {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.compare-option li {
+  position: relative;
+  margin: 6px 0;
+  padding-left: 20px;
+  font-size: 0.92rem;
+}
+.compare-option li::before {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: 700;
+}
+.pros li::before {
+  content: "+";
+  color: var(--ok);
+}
+.cons li::before {
+  content: "−";
+  color: var(--danger);
+}
+.compare-best {
+  margin: auto 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+.compare-best span {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.76rem;
+}
+.timeline {
+  position: relative;
+  margin: 26px 0;
+  padding: 0;
+  list-style: none;
+}
+.timeline::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  /* 5px = dot center: the 10px dot has no border. */
+  left: 5px;
+  width: 1px;
+  background: var(--line);
+}
+.timeline li {
+  position: relative;
+  margin: 0;
+  padding: 0 0 24px 28px;
+}
+.timeline li:last-child {
+  padding-bottom: 0;
+}
+.timeline li::before {
+  content: "";
+  position: absolute;
+  /* Center the dot on the first line of text, not on the list item box. */
+  top: 7px;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.timeline-time {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.timeline-title {
+  margin: 2px 0 4px;
+  font-weight: 600;
+}
+
+.steps {
+  margin: 26px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.steps li {
+  position: relative;
+  margin: 0;
+  padding: 0 0 22px 46px;
+  counter-increment: step;
+}
+.steps li:last-child {
+  padding-bottom: 0;
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  top: -1px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  background: var(--accent-soft);
+  border-radius: 10px;
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.step-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Todo: static checklist. The box is drawn in CSS, so no icon or script is
+   needed; done items keep a screen-reader label because the check is visual. */
+.todo {
+  margin: 26px 0;
+}
+.todo-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 10px;
+}
+.todo-title {
+  margin: 0;
+  font-weight: 600;
+}
+.todo-count {
+  margin-left: auto;
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.todo-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.todo-list li {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 8px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+}
+.todo-list li:last-child {
+  border-bottom: 0;
+}
+.todo-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 4px;
+  border: 1.5px solid var(--muted);
+  border-radius: 5px;
+}
+.todo-mark::after {
+  content: "";
+  width: 9px;
+  height: 4.5px;
+  border-left: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  transform: translateY(-1px) rotate(-45deg);
+  opacity: 0;
+}
+.todo-list .is-done .todo-mark {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.todo-list .is-done .todo-mark::after {
+  opacity: 1;
+}
+.todo-list .is-done .todo-text {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--muted) 50%, transparent);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Flow: rows of tinted cards joined by down arrows. Cards cycle the chart
+   palette so stages differ without any color data; a one-card row centers,
+   which is how the first and last stage of a pipeline usually read. */
+.flow {
+  margin: 28px 0;
+  padding: 22px 22px 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.flow-title {
+  margin: 0 0 18px;
+  font-size: 1.06rem;
+  font-weight: 600;
+}
+.flow-row {
+  display: grid;
+  grid-template-columns: repeat(var(--flow-cols, 1), minmax(0, 1fr));
+  gap: 12px;
+}
+.flow-node {
+  --flow-tint: var(--chart-1);
+  padding: 16px 18px;
+  background: color-mix(in srgb, var(--flow-tint) 12%, var(--surface));
+  border-radius: calc(var(--radius) + 5px);
+}
+.flow-node-title {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.flow-points {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.flow-points li {
+  margin: 0;
+}
+.flow-row.is-single {
+  text-align: center;
+}
+.flow-arrow {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0;
+  color: var(--muted);
+}
+.flow-arrow svg {
+  display: block;
+}
+
+hr {
+  margin: 48px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.page-foot {
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  font-size: 0.82rem;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .layout { padding: 36px 18px 64px; }
+  h2 { margin-top: 44px; }
+  .card { padding: 22px 20px; }
+  .flow { padding: 18px 14px 20px; }
+  .flow-row { grid-template-columns: minmax(0, 1fr); text-align: center; }
+  .flow-node { padding: 14px 16px; }
+  .chart-figure { padding: 14px 14px 8px; }
+  .diagram-scroll { padding: 14px; }
+  th,
+  td { padding: 10px 14px; }
+  th { white-space: nowrap; }
+  /* Keep short row labels from breaking into one character per line. */
+  .table-wrap td:first-child { min-width: 4.5em; }
+  /* Keep SVG labels at a readable size; the figure scrolls instead of shrinking the drawing. */
+  .chart { min-width: 680px; }
+  /* Multi-column tables scroll sideways instead of squeezing Chinese into 2-character lines. */
+  .table-wrap table { min-width: 520px; }
+}
+
+/* With an inline TOC the head rule would sit right above the TOC's own top
+   rule, so it only stays when the TOC hangs in the side margin. */
+@media screen and (max-width: 1359.98px) {
+  .layout.with-toc .page-head { border-bottom: 0; }
+}
+
+/* Wide enough for the centered content column plus a 200px rail in the left
+   margin. Below this the rail would overlap the text, so use the card. */
+@media (min-width: 1360px) {
+  .layout.with-toc { position: relative; }
+  .toc-mobile { display: none; }
+  .toc-rail {
+    display: block;
+    position: absolute;
+    top: 56px;
+    bottom: 88px;
+    width: 200px;
+    right: calc(100% + 24px);
+  }
+  .toc-inner {
+    position: sticky;
+    top: 32px;
+  }
+}
+
+@media print {
+  :root {
+    --bg: #ffffff;
+    --surface: #ffffff;
+  }
+  .layout { max-width: none; padding: 0; }
+  .toc-rail,
+  .toc-mobile { display: none; }
+  /* No scrolling on paper: scale over-wide formulas and diagrams to the page. */
+  .formula { overflow: visible; }
+  .formula mjx-container[jax="SVG"] > svg { max-width: 100%; height: auto; }
+  .diagram-scroll { min-width: 0 !important; overflow: visible; }
+  .diagram svg { max-width: 100%; height: auto; }
+  .table-wrap { overflow: visible; }
+  /* Paper cannot scroll sideways: drop the column floor so cells reflow to fit. */
+  .table-wrap table:has(th:nth-child(3)) td,
+  .table-wrap table:has(th:nth-child(3)) td:first-child { min-width: 0; }
+  /* Paper drops background fills, so flow cards keep a hairline instead. */
+  .flow-node { background: none; border: 1px solid var(--line); }
+  .todo-list .is-done .todo-mark { background: none; }
+  .todo-list li { break-inside: avoid; }
+  .timeline li { break-inside: avoid; }
+  .card,
+  .code,
+  .callout,
+  .chart-figure,
+  figure { break-inside: avoid; }
+  h2,
+  h3,
+  h4 { break-after: avoid; }
+  figcaption { break-before: avoid; }
+  a { color: inherit; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<div class="layout with-toc">
+<main class="page">
+<header class="page-head">
+<h1>B+ 树学习笔记：磁盘索引为什么选它</h1>
+<p class="subtitle">从磁盘页、扇出到范围查询：概念、对比、一次完整查询与自测</p>
+<dl class="meta">
+<div>
+<dt>日期</dt>
+<dd>2026-11-29</dd>
+</div>
+<div>
+<dt>类型</dt>
+<dd>学习笔记</dd>
+</div>
+<div>
+<dt>难度</dt>
+<dd>入门</dd>
+</div>
+<div>
+<dt>前置</dt>
+<dd>二叉搜索树、磁盘页</dd>
+</div>
+</dl>
+</header>
+<details class="toc-mobile">
+<summary>目录</summary>
+<nav class="toc" aria-label="目录">
+<ol>
+<li class="toc-level-2"><a href="#section-1">三个不变量</a></li>
+<li class="toc-level-2"><a href="#section-2">从磁盘页算扇出</a></li>
+<li class="toc-level-2"><a href="#section-3">B+ 树与 B 树</a></li>
+<li class="toc-level-2"><a href="#section-4">一次范围查询</a></li>
+<li class="toc-level-2"><a href="#section-5">代价与边界</a></li>
+<li class="toc-level-2"><a href="#section-6">自测</a></li>
+<li class="toc-level-2"><a href="#section-7">速查</a></li>
+</ol>
+</nav>
+</details>
+<p class="lead">目标：能解释 B+ 树为什么适合磁盘索引，并能手画一次范围查询。前置：知道二叉搜索树，知道磁盘按页读写。</p>
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.9v.01M8 7.3v3.9"/></svg>
+  <div class="callout-body">
+<p class="callout-title">一句话模型</p>
+<p>B+ 树用高扇出（一个节点指向多少个子节点）把树高压到 3–4 层，把一次查询变成少量页读；数据全放叶子并用链表串起来，范围查询只多一次顺序扫描。</p>
+  </div>
+</aside>
+<h2 id="section-1">三个不变量</h2>
+<ol>
+<li>所有数据都在叶子节点，内部节点只存键和子指针。</li>
+<li>叶子节点按键有序，并用双向链表连接。</li>
+<li>每个节点的大小按磁盘页分配，扇出由页大小决定。</li>
+</ol>
+<figure class="diagram">
+<div class="diagram-scroll">
+<svg xmlns="http://www.w3.org/2000/svg" class="pele pele-flowchart" viewBox="0 0 366 433" width="366" height="433" style="max-width:100%;height:auto;--_bg:var(--pele-bg,#fff);--_fg:var(--pele-fg,#1f1f1f);--_m:var(--pele-muted,#6e6e6e);--_l:var(--pele-line,#1f1f1f);--_s:var(--pele-surface,#f3f3f3);--_a:var(--pele-surface-alt,#e6e6e6);--_b:var(--pele-border,#8a8a8a);--_c:var(--pele-accent,#5b7bd5);color:var(--_fg);--_r:var(--pele-radius,4px);--_fm:var(--pele-font-mono,monospace);font:14px sans-serif;letter-spacing:normal;word-spacing:normal;text-transform:none;direction:ltr;font-family:var(--pele-font,sans-serif)" fill="var(--_fg)" role="graphics-document document" aria-roledescription="flowchart"><g class="pele-edges" fill="none" stroke="var(--_l)" stroke-linecap="round"><g class="pele-edge" data-id="L_Root_N1_0"><path d="M193.85,53C193.85,70.5 74.77,70.5 74.77,88L74.77,94"/><path class="pele-marker" d="M74.77,101L71.41,93L78.13,93Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge" data-id="L_Root_N2_0"><path d="M209.85,53C209.85,70.5 195.9,70.5 195.9,88L195.9,94"/><path class="pele-marker" d="M195.9,101L192.54,93L199.26,93Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge" data-id="L_Root_N3_0"><path d="M225.85,53C225.85,70.5 317.04,70.5 317.04,88L317.04,94"/><path class="pele-marker" d="M317.04,101L313.68,93L320.4,93Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge" data-id="L_N1_L1_0"><path d="M65.74,146C65.74,163.5 37.84,163.5 37.84,181L37.84,187"/><path class="pele-marker" d="M37.84,194L34.48,186L41.2,186Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge" data-id="L_N1_L2_0"><path d="M81.74,146C81.74,170 95.69,170 95.69,194L95.69,239C95.69,256.5 72.77,256.5 72.77,274L72.77,280"/><path class="pele-marker" d="M72.77,287L69.41,279L76.13,279Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge" data-id="L_N1_L3_0"><path d="M97.74,146C97.74,170 132.39,170 132.39,194L132.39,332C132.39,349.5 80.77,349.5 80.77,367L80.77,373"/><path class="pele-marker" d="M80.77,380L77.41,372L84.13,372Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge" data-id="L_L1_L2_0"><path d="M37.84,239C37.84,256.5 56.77,256.5 56.77,274L56.77,280" stroke-dasharray="3 4"/><path class="pele-marker" d="M56.77,287L53.41,279L60.13,279Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge" data-id="L_L2_L3_0"><path d="M64.77,332L64.77,373" stroke-dasharray="3 4"/><path class="pele-marker" d="M64.77,380L61.41,372L68.13,372Z" fill="var(--_l)" stroke="none"/></g></g><g class="pele-nodes"><g class="pele-node pele-shape-rect" data-id="Root" transform="translate(216.82,30.5)"><rect x="-54.57" y="-22.5" width="109.14" height="45" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="0" y="4.9" text-anchor="middle">根：30、60</text></g><g class="pele-node pele-shape-rect" data-id="N1" transform="translate(74.77,123.5)"><rect x="-40.57" y="-22.5" width="81.14" height="45" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="0" y="4.9" text-anchor="middle">10、20</text></g><g class="pele-node pele-shape-rect" data-id="N2" transform="translate(195.9,123.5)"><rect x="-40.57" y="-22.5" width="81.14" height="45" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="0" y="4.9" text-anchor="middle">40、50</text></g><g class="pele-node pele-shape-rect" data-id="N3" transform="translate(317.04,123.5)"><rect x="-40.57" y="-22.5" width="81.14" height="45" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="0" y="4.9" text-anchor="middle">70、80</text></g><g class="pele-node pele-shape-rect" data-id="L1" transform="translate(37.84,216.5)"><rect x="-29.84" y="-22.5" width="59.69" height="45" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="0" y="4.9" text-anchor="middle">1–9</text></g><g class="pele-node pele-shape-rect" data-id="L2" transform="translate(64.77,309.5)"><rect x="-37.63" y="-22.5" width="75.26" height="45" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="0" y="4.9" text-anchor="middle">10–19</text></g><g class="pele-node pele-shape-rect" data-id="L3" transform="translate(78.77,402.5)"><rect x="-37.63" y="-22.5" width="75.26" height="45" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="0" y="4.9" text-anchor="middle">20–29</text></g></g></svg></div>
+<figcaption>三层 B+ 树示意：内部节点只存键，叶子按序链表（左分支展开）</figcaption>
+</figure>
+<h2 id="section-2">从磁盘页算扇出</h2>
+<figure class="formula">
+<mjx-container class="MathJax" jax="SVG" overflow="overflow" display="true" style="position: relative;"><svg style="vertical-align: -1.909ex;" xmlns="http://www.w3.org/2000/svg" width="15.489ex" height="4.984ex" role="img" focusable="false" viewBox="0 -1359 6846.2 2202.8" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math" data-latex="f = \left\lfloor \frac{P}{K + P_{tr}} \right\rfloor"><g data-mml-node="mi" data-latex="f"><use data-c="1D453" xlink:href="#MJX-NCM-I-1D453"/></g><g data-mml-node="mo" data-latex="=" transform="translate(829.8,0)"><use data-c="3D" xlink:href="#MJX-NCM-N-3D"/></g><g data-mml-node="mrow" data-latex="\left\lfloor \frac{P}{K + P_{tr}} \right\rfloor" transform="translate(1885.6,0)"><g data-mml-node="mo" data-latex="\left\lfloor "><use data-c="230A" xlink:href="#MJX-NCM-S5-230A"/></g><g data-mml-node="mfrac" data-latex="\frac{P}{K + P_{tr}}" transform="translate(555,0)"><g data-mml-node="mi" data-latex="P" transform="translate(1548.3,676)"><use data-c="1D443" xlink:href="#MJX-NCM-I-1D443"/></g><g data-mml-node="mrow" data-latex="K + P_{tr}" transform="translate(220,-686)"><g data-mml-node="mi" data-latex="K"><use data-c="1D43E" xlink:href="#MJX-NCM-I-1D43E"/></g><g data-mml-node="mo" data-latex="+" transform="translate(1111.2,0)"><use data-c="2B" xlink:href="#MJX-NCM-N-2B"/></g><g data-mml-node="msub" data-latex="P_{t r}" transform="translate(2111.4,0)"><g data-mml-node="mi" data-latex="P"><use data-c="1D443" xlink:href="#MJX-NCM-I-1D443"/></g><g data-mml-node="TeXAtom" transform="translate(675,-150) scale(0.707)" data-latex="{t r}" data-mjx-texclass="ORD"><g data-mml-node="mi" data-latex="t"><use data-c="1D461" xlink:href="#MJX-NCM-I-1D461"/></g><g data-mml-node="mi" data-latex="r" transform="translate(361,0)"><use data-c="1D45F" xlink:href="#MJX-NCM-I-1D45F"/></g></g></g></g><rect width="3610.6" height="60" x="120" y="220"/></g><g data-mml-node="mo" data-latex="\right\rfloor" transform="translate(4405.6,0)"><use data-c="230B" xlink:href="#MJX-NCM-S5-230B"/></g></g></g></g></svg><mjx-assistive-mml unselectable="on" display="block"><math xmlns="http://www.w3.org/1998/Math/MathML" data-latex="f = \left\lfloor \frac{P}{K + P_{tr}} \right\rfloor" display="block"><mi data-latex="f">f</mi><mo data-latex="=">=</mo><mrow data-mjx-texclass="INNER" data-latex="\left\lfloor \frac{P}{K + P_{tr}} \right\rfloor"><mo data-mjx-texclass="OPEN" data-latex="\left\lfloor ">⌊</mo><mfrac data-latex="\frac{P}{K + P_{tr}}"><mi data-latex="P">P</mi><mrow data-latex="K + P_{tr}"><mi data-latex="K">K</mi><mo data-latex="+">+</mo><msub data-latex="P_{t r}"><mi data-latex="P">P</mi><mrow data-mjx-texclass="ORD" data-latex="{t r}"><mi data-latex="t">t</mi><mi data-latex="r">r</mi></mrow></msub></mrow></mfrac><mo data-mjx-texclass="CLOSE" data-latex="\right\rfloor">⌋</mo></mrow></math></mjx-assistive-mml></mjx-container><figcaption>扇出估算：页大小 P ÷（键大小 K + 指针大小 Ptr）</figcaption>
+</figure>
+<p>以 16 KB 页、8 字节键、6 字节指针为例，一个内部节点约放 1170 个键。扇出 1170 时，三层就能覆盖十亿级条目；这是 B+ 树在磁盘上矮的原因。</p>
+<h2 id="section-3">B+ 树与 B 树</h2>
+<section class="compare">
+<h3 class="compare-title">同一页大小下的差异</h3>
+<div class="compare-grid">
+<article class="compare-option">
+<h4>B 树</h4>
+<p class="compare-summary">每个节点都存数据，查找可能在内部节点结束。</p>
+<ul class="pros">
+<li>点查可在内部节点结束</li>
+<li>每个节点都存数据</li>
+</ul>
+<ul class="cons">
+<li>范围查询要中序遍历，跨节点跳转多</li>
+<li>同样页大小下扇出更低</li>
+</ul>
+<p class="compare-best"><span>适合</span>内存索引或数据量较小的场景。</p>
+</article>
+<article class="compare-option">
+<h4>B+ 树</h4>
+<p class="compare-summary">内部节点只存键，数据全在叶子，叶子串成链表。</p>
+<ul class="pros">
+<li>扇出更高，树更矮</li>
+<li>范围查询沿叶子链表顺序扫描</li>
+<li>所有点查路径等长</li>
+</ul>
+<ul class="cons">
+<li>点查必须走到叶子</li>
+<li>代码要多维护一层叶子链表</li>
+</ul>
+<p class="compare-best"><span>适合</span>磁盘索引、范围查询多的场景。</p>
+</article>
+</div>
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.9v.01M8 7.3v3.9"/></svg>
+  <div class="callout-body">
+<p class="callout-title">结论</p>
+<p>磁盘索引选 B+ 树：树矮减少页读，叶子链表让范围查询变成顺序读写。</p>
+  </div>
+</aside>
+</section>
+<h2 id="section-4">一次范围查询</h2>
+<ol class="steps">
+<li>
+<p class="step-title">从根开始</p>
+<p>读根页，比较目标键，选子指针。</p>
+</li>
+<li>
+<p class="step-title">走到叶子</p>
+<p>每层读一页；3 层树最多 3 次页读。</p>
+</li>
+<li>
+<p class="step-title">叶子定位</p>
+<p>在叶子内二分，找到起始键。</p>
+</li>
+<li>
+<p class="step-title">链表扫描</p>
+<p>沿叶子链表向后读，直到超过范围上界。</p>
+</li>
+</ol>
+<p>点查同样走 3 次页读；范围查询多出的成本是叶子链表的顺序扫描。树高每降一层，就少一次随机页读。</p>
+<h2 id="section-5">代价与边界</h2>
+<figure class="table-wrap">
+<table>
+<thead><tr><th scope="col">操作</th><th scope="col">B+ 树代价</th><th scope="col">说明</th></tr></thead>
+<tbody>
+<tr><td>点查</td><td>O(log N) 次页读</td><td>底数为扇出 f；N=10^9 时约 3 次</td></tr>
+<tr><td>范围查询</td><td>定位 + 顺序扫描</td><td>扫描量取决于结果集</td></tr>
+<tr><td>写入</td><td>可能分裂节点</td><td>分裂会产生随机写</td></tr>
+<tr><td>删除</td><td>可能合并节点</td><td>合并逻辑比插入复杂</td></tr>
+</tbody>
+</table>
+<figcaption>复杂度按页读计，不按比较次数计</figcaption></figure>
+<aside class="callout callout-warn">
+  <svg class="callout-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.9 15 14H1z"/><path d="M8 6v3.6M8 11.8v.01"/></svg>
+  <div class="callout-body">
+<p class="callout-title">不适用</p>
+<p>数据能全部放进内存、或写入远多于查询时，B+ 树的按页存取与分裂成本不划算；先评估哈希索引或 LSM 树（日志结构合并树）。</p>
+  </div>
+</aside>
+<h2 id="section-6">自测</h2>
+<figure class="todo">
+<div class="todo-head">
+<p class="todo-title">先自答，再看答案</p>
+<span class="todo-count" aria-hidden="true">✓ 0 / 4</span>
+</div>
+<ul class="todo-list">
+<li><span class="todo-mark" aria-hidden="true"></span><span class="todo-text">为什么 B+ 树的内部节点不存数据？</span></li>
+<li><span class="todo-mark" aria-hidden="true"></span><span class="todo-text">三层 B+ 树、扇出 1000，最多能索引多少条记录？</span></li>
+<li><span class="todo-mark" aria-hidden="true"></span><span class="todo-text">范围查询为什么比点查多一次顺序扫描？</span></li>
+<li><span class="todo-mark" aria-hidden="true"></span><span class="todo-text">什么场景不该用 B+ 树？</span></li>
+</ul>
+<figcaption>能答出 3 条以上再往下看</figcaption>
+</figure>
+<aside class="callout callout-success">
+  <svg class="callout-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.5"/><path d="m5 8.2 2.1 2.1 4.1-4.3"/></svg>
+  <div class="callout-body">
+<p class="callout-title">答案要点</p>
+<p>1）提高扇出、降低树高；2）约 10 亿条；3）叶子链表要跨页读；4）全内存或写多读少。</p>
+  </div>
+</aside>
+<h2 id="section-7">速查</h2>
+<figure class="table-wrap">
+<table>
+<thead><tr><th scope="col">术语</th><th scope="col">一句话</th></tr></thead>
+<tbody>
+<tr><td>扇出</td><td>一个节点最多指向多少个子节点</td></tr>
+<tr><td>页</td><td>磁盘一次读写的最小单位</td></tr>
+<tr><td>叶子链表</td><td>把所有叶子按序串起来的双向链表</td></tr>
+<tr><td>树高</td><td>从根到叶子的页读次数</td></tr>
+</tbody>
+</table>
+<figcaption>复习时先背这四个</figcaption></figure>
+<footer class="page-foot">学习笔记；数字为教学假设，实际扇出按页大小与键长计算。</footer>
+</main>
+<aside class="toc-rail">
+<div class="toc-inner">
+<div class="toc-scroll">
+<p class="toc-title">目录</p>
+<nav class="toc" aria-label="目录">
+<ol>
+<li class="toc-level-2"><a href="#section-1">三个不变量</a></li>
+<li class="toc-level-2"><a href="#section-2">从磁盘页算扇出</a></li>
+<li class="toc-level-2"><a href="#section-3">B+ 树与 B 树</a></li>
+<li class="toc-level-2"><a href="#section-4">一次范围查询</a></li>
+<li class="toc-level-2"><a href="#section-5">代价与边界</a></li>
+<li class="toc-level-2"><a href="#section-6">自测</a></li>
+<li class="toc-level-2"><a href="#section-7">速查</a></li>
+</ol>
+</nav>
+</div>
+</div>
+</aside>
+<script>
+(() => {
+  // Fade the rail's top/bottom edge only when the list overflows that side.
+  const scroller = document.querySelector('.toc-scroll');
+  const rail = scroller && scroller.closest('.toc-inner');
+  if (rail) {
+    const edges = () => {
+      rail.classList.toggle('can-scroll-up', scroller.scrollTop > 1);
+      rail.classList.toggle('can-scroll-down',
+        scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1);
+    };
+    scroller.addEventListener('scroll', edges, {passive: true});
+    addEventListener('resize', edges, {passive: true});
+    edges();
+  }
+
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length) return;
+
+  const ids = new Set(links.map((a) => a.hash.slice(1)));
+  const heads = [...document.querySelectorAll('h2[id], h3[id], h4[id]')].filter((h) => ids.has(h.id));
+  let current = '';
+
+  const setActive = (id) => {
+    if (id === current) return;
+    current = id;
+    for (const a of links) {
+      const on = a.hash === '#' + id;
+      a.classList.toggle('is-active', on);
+      if (on) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    }
+  };
+
+  const update = () => {
+    let id = '';
+    for (const h of heads) {
+      if (h.getBoundingClientRect().top <= 96) id = h.id;
+      else break;
+    }
+    const doc = document.documentElement;
+    if (innerHeight + scrollY >= doc.scrollHeight - 2 && heads.length) {
+      id = heads[heads.length - 1].id;
+    }
+    setActive(id);
+  };
+
+  let raf = 0;
+  const schedule = () => {
+    if (!raf) raf = requestAnimationFrame(() => {
+      raf = 0;
+      update();
+    });
+  };
+  addEventListener('scroll', schedule, {passive: true});
+  addEventListener('resize', schedule, {passive: true});
+  update();
+})();
+</script>
+</div>
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true"><defs><path id="MJX-NCM-I-1D453" d="M552 633C552 677 509 705 462 705C400 705 357 665 334 586C329 568 318 517 302 433L237 433C215 433 204 432 204 411C204 400 214 395 235 395L295 395L222 8C211-49 201-91 192-119C180-156 163-175 141-175C126-175 114-171 103-164C135-159 151-140 151-108C151-82 138-69 111-69C77-69 53-99 53-133C53-177 94-205 141-205C166-205 189-195 208-174C240-141 265-94 283-31C294 8 304 46 311 84L369 395L451 395C474 395 484 396 484 419C484 428 474 433 454 433L377 433C383 474 411 625 420 644C430 665 444 675 462 675C477 675 490 671 501 664C470 657 454 639 454 608C454 582 467 569 494 569C528 569 552 599 552 633Z"/><path id="MJX-NCM-N-3D" d="M698 367L80 367C64 367 56 359 56 344C56 329 64 321 80 321L698 321C714 321 722 329 722 344C722 356 711 367 698 367M698 179L80 179C64 179 56 171 56 156C56 141 64 133 80 133L698 133C714 133 722 141 722 156C722 169 711 179 698 179Z"/><path id="MJX-NCM-S5-230A" d="M498-738L264-738L264 1269C264 1290 254 1300 233 1300C213 1300 203 1290 203 1269L203-800L498-800C518-800 528-790 528-769C528-753 514-738 498-738Z"/><path id="MJX-NCM-I-1D443" d="M555 683L235 683C212 683 201 682 201 660C201 649 212 644 234 644C254 644 294 647 294 631C294 629 293 623 290 613L158 82C152 60 142 47 128 42C121 40 103 39 72 39C50 39 40 37 40 16C40 5 46 0 59 0L184 3L248 2C259 2 299 0 312 0C328 0 336 8 336 24C336 34 325 39 304 39C264 39 244 43 244 52C244 52 245 55 247 68L307 312L472 312C537 312 599 332 657 371C722 414 754 467 754 530C754 629 660 683 555 683M524 644C611 644 654 614 654 554C654 498 626 423 597 397C559 363 509 346 447 346L313 346L379 610C387 644 387 644 429 644Z"/><path id="MJX-NCM-I-1D43E" d="M804 680C783 680 715 683 694 683C679 683 671 675 671 659C671 651 678 646 692 643C706 640 714 635 714 628C714 617 703 602 680 585L302 296L379 602C384 623 393 636 406 641C412 643 429 644 458 644C484 644 496 644 496 668C496 678 490 683 478 683L351 680L223 683C207 684 199 676 199 660C199 649 210 644 232 644C252 644 293 647 293 631C293 629 292 623 289 613L156 82C151 60 141 47 126 42C119 40 101 39 70 39C48 39 38 37 38 16C38 5 44 0 57 0L183 3L246 2C257 2 299 0 310 0C326 0 334 8 334 24C334 34 324 39 303 39C262 39 242 43 242 52C242 57 245 72 251 95L290 249L433 359L546 98C553 81 557 70 557 65C557 48 541 39 510 39C492 39 484 35 484 15C484 5 490 0 502 0C524 0 600 3 622 3C641 3 701 0 720 0C734 0 741 8 741 24C741 33 733 38 718 39C677 39 667 50 653 81L512 404C511 409 509 413 508 416L708 570C757 608 799 631 833 639C857 643 889 642 889 668C889 678 884 683 874 683C860 683 818 680 804 680Z"/><path id="MJX-NCM-N-2B" d="M698 274L413 274L413 559C413 575 405 583 389 583C373 583 365 575 365 559L365 274L80 274C64 274 56 266 56 250C56 234 64 226 80 226L365 226L365-59C365-75 373-83 389-83C405-83 413-75 413-59L413 226L698 226C714 226 722 234 722 250C722 263 711 274 698 274Z"/><path id="MJX-NCM-I-1D461" d="M330 419C330 428 320 433 299 433L218 433C244 537 257 591 257 595C257 616 246 626 225 626C202 626 188 613 182 587L145 433L56 433C34 433 23 432 23 411C23 400 33 395 54 395L135 395C86 200 62 97 62 84C62 28 100-11 156-11C194-11 227 6 256 41C280 70 297 98 308 125C312 136 314 142 314 145C314 154 309 159 299 159C291 159 285 154 281 143C247 60 206 19 157 19C140 19 131 33 131 60C131 75 133 91 137 107L208 395L297 395C323 395 330 397 330 419Z"/><path id="MJX-NCM-I-1D45F" d="M436 374C436 416 395 442 351 442C302 442 261 419 227 372C217 411 183 442 136 442C95 442 65 410 44 345C34 312 29 293 29 287C29 278 34 273 45 273C50 273 53 274 56 276C61 285 64 292 65 299C83 375 106 413 133 413C150 413 159 399 159 371C159 358 154 331 144 290L87 63C84 50 78 24 78 19C78-1 89-11 110-11C130-11 143-1 150 19L169 91C180 134 187 162 190 175L221 303C223 311 231 324 244 343C271 381 302 413 351 413C363 413 373 411 382 406C352 397 337 378 337 351C337 325 351 312 378 312C411 312 436 341 436 374Z"/><path id="MJX-NCM-S5-230B" d="M57-800L352-800L352 1269C352 1290 342 1300 322 1300C301 1300 291 1290 291 1269L291-738L57-738C37-738 27-748 27-769C27-790 37-800 57-800Z"/></defs></svg></body>
+</html>

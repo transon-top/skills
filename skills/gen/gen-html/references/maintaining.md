@@ -20,6 +20,20 @@ rm -f <本技能目录>/assets/gallery/theme-*.json   # 渲染附带的 JSON 与
 
 新增或修改组件后，同步更新 `assets/gallery/data.json` 并重新生成全部预览；漏了就会在列表里缺项。新增主题时补一份 `theme-<name>.html`，并把它加进上面的循环。
 
+案例页同样走这条管线，数据来自 scaffold 的体裁示例；改完案例或模板后重新生成：
+
+```bash
+node <本技能目录>/tools/render.mjs <本技能目录>/assets/scaffold \
+  --data <本技能目录>/assets/scaffold/sample-research.json \
+  --out <本技能目录>/assets/gallery/case-research.html
+node <本技能目录>/tools/render.mjs <本技能目录>/assets/scaffold \
+  --data <本技能目录>/assets/scaffold/sample-study-notes.json \
+  --out <本技能目录>/assets/gallery/case-study-notes.html
+rm -f <本技能目录>/assets/gallery/case-*.json
+```
+
+案例页用默认主题；组件列表页的「内容设计案例」卡片链接到它们。
+
 `assets/gallery/*.html` 入库，重新生成后 diff 应只有预期改动；这也是模板改动的回归检查。
 
 ## 扩展组件

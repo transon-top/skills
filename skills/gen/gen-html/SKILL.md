@@ -1,7 +1,7 @@
 ---
 name: gen-html
 argument-hint: '[数据文件 / 页面需求] [--out <file>] [--theme <theme>]'
-description: 生成单文件静态 HTML 报告页：agent 只写 JSON，技能用固定 Eta 模板和 schema 白名单渲染成自包含页面（CSS 内联、构建期 SVG，零外链、零运行时依赖）。用于静态报告、说明页、数据页、调研/对比报告（工具选型、方案优缺点、知识对比），需要 TeX 公式（数学/化学/物理）、Mermaid 图（流程图/时序图/ER/时间线/思维导图），或要让模型输出稳定变成可发布页面、避免模型直接写 HTML 导致结构飘/样式乱/体积大，或页面文案空泛读起来像 AI 写的场合。
+description: 生成单文件静态 HTML 报告页：agent 只写 JSON，技能用固定 Eta 模板和 schema 白名单渲染成自包含页面（CSS 内联、构建期 SVG，零外链、零运行时依赖）。用于静态报告、说明页、数据页、学习笔记、调研/对比报告（工具选型、方案优缺点、知识对比），需要 TeX 公式（数学/化学/物理）、Mermaid 图（流程图/时序图/ER/时间线/思维导图），或要让模型输出稳定变成可发布页面、避免模型直接写 HTML 导致结构飘/样式乱/体积大，或页面文案空泛读起来像 AI 写的场合。
 ---
 
 # Gen HTML
@@ -12,7 +12,7 @@ description: 生成单文件静态 HTML 报告页：agent 只写 JSON，技能�
 
 ## 何时用 / 何时不用
 
-**用**：报告、说明、数据展示等静态页面；模型负责内容、页面结构必须固定；产物要双击可开、可直接发出去或丢上静态站。
+**用**：报告、说明、学习笔记、数据展示等静态页面；模型负责内容、页面结构必须固定；产物要双击可开、可直接发出去或丢上静态站。
 
 **不用**：页面加载后 agent 还要继续改 UI（那是运行时生成 UI，考虑 A2UI）；需要表单、复杂交互、图表联动（用前端框架或图表库）。默认不写脚本；开启 `toc` 时会附带一段约 55 行的目录高亮脚本，其余交互要自己评估是否值得。
 
@@ -47,22 +47,27 @@ themes/                  # 主题 token：theme-emerald.css（默认）、theme-
 data.json                # 模型产出的数据（scaffold 不带，由第 3 步写入）
 sample-report.json       # 报告示例（可删）
 sample-comparison.json   # 对比调研示例（可删）
+sample-research.json     # 调研报告示例（可删）
+sample-study-notes.json  # 学习笔记示例（可删）
 sample.svg               # 图片组件的示例素材，可删
 dist/page.html           # 渲染产物
 dist/page.json           # 同一次渲染导出的数据快照
 ```
 
-scaffold 自带两个可直接渲染的示例，先用它们确认管线通不通：
+scaffold 自带四个可直接渲染的示例，先用它们确认管线通不通：
 
 ```bash
-node <本技能目录>/tools/render.mjs <workspace> --data <workspace>/sample-report.json --out <workspace>/dist/report.html
-node <本技能目录>/tools/render.mjs <workspace> --data <workspace>/sample-comparison.json --out <workspace>/dist/compare.html
+for name in sample-report sample-comparison sample-research sample-study-notes; do
+  node <本技能目录>/tools/render.mjs <workspace> --data <workspace>/$name.json --out <workspace>/dist/$name.html
+done
 ```
 
 - `sample-report.json`：交付报告（图表、表格、时间线、步骤）
 - `sample-comparison.json`：方案对比调研（结论、stats、compare、概念对照表）
+- `sample-research.json`：调研报告（结论、关键发现、方法、边界、成本口径）
+- `sample-study-notes.json`：学习笔记（概念、对比、公式、图示、worked example、自测、速查）
 
-完成判据：两条命令退出码都是 0，`dist/` 下出现 4 个文件（2 个 HTML + 2 个 JSON）。
+完成判据：命令退出码都是 0，`dist/` 下出现 8 个文件（4 个 HTML + 4 个 JSON）。
 
 ### 1. 按需裁剪 schema
 
@@ -86,7 +91,7 @@ node <本技能目录>/tools/render.mjs <workspace> --data <workspace>/sample-co
 
 ### 3. 产出数据（含 SEO 字段）
 
-模型输出必须满足 `page.schema.json`，结构按「常见页面骨架」选。schema 只保证结构，不保证文案可读：动笔前读 `references/anti-ai-writing.md`，硬配额、字段写法、自检清单只维护那一份。
+模型输出必须满足 `page.schema.json`。动笔前先读 `references/content-design.md`：判体裁、定主排序、写标题；再读 `references/anti-ai-writing.md` 管句级文案。schema 只保证结构，不保证可读。两份 reference 的分工：内容设计 vs 句子。
 
 关键字段按这张表写：
 
@@ -127,6 +132,7 @@ JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`）
 
 ### 5. 完成校验
 
+- 内容：按 `references/content-design.md` 的「交付前自检」过：体裁唯一、主排序唯一、标题串联、首屏结论、每节自包含
 - 文案：按 `references/anti-ai-writing.md` 的「交付前自检」逐条过，硬配额零命中；标题逐个对照模板词清单
 - 交付 HTML + 同名 JSON 两份
 - 浏览器打开产物：亮色、暗色（`prefers-color-scheme`）、手机宽度、打印预览各看一眼；手机上图表可横向滚动，打印时标题不应孤零零留在页尾
@@ -224,17 +230,21 @@ JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`）
 
 ## 常见页面骨架
 
-调研类页面占多数，按「结论在前、数据在中、行动在后」组织，别把结论埋到最后一节。
+先判体裁，再选骨架。一份页面只服务一种主要用途；体裁决定顺序与标题句式。完整规则、7 类骨架、块顺序与自检见 `references/content-design.md`。
 
-**方案 / 工具对比**：`text`（lead，一句说明调研范围）→ `callout`（结论先行）→ `stats`（关键数字）→ `compare`（2–3 个方案的优缺点；超过 3 个方案直接用 `table`）→ `table`（逐维度对比）→ `steps`（验证或落地路径）
+| 体裁 | 骨架 | 主排序 | 标题 |
+| --- | --- | --- | --- |
+| 调研报告 | 结论与建议 → 证据 → 方法 → 边界 | 重要性 | 判断句 |
+| 方案对比 | 结论 → 标准 → 对比 → 条件化建议 | 重要性 | 判断句 |
+| 学习笔记 | 目标/前置 → 模型 → 分概念 → 练习/自测 | 认知依赖 | 概念名/问题 |
+| 操作指南 | 目标 → 前置 → 步骤 → 验证 → 排错 | 执行顺序 | 动词短语 |
+| 参考/数据页 | 一句说明 → 事实表 → 口径 | 对象结构 | 名词短语 |
 
-**概念对比学习**：`table`（熟悉的概念 → 新概念 → 差异）→ 每个概念一节 `heading` + `text` → `compare`（何时用哪个，没有优缺点时只用 `summary` 与 `bestFor`）→ `steps`（练习顺序）
-
-两种骨架都来自实际页面；结构可增删，但先给结论这条不要改。章节多（≥4 个 h2）时在数据顶层加 `toc`，桌面会自动出现左栏目录。
+决策备忘、复盘/周报的骨架见 reference。章节多（≥4 个 h2）时在数据顶层加 `toc`，桌面会自动出现左栏目录。
 
 ## 文案（去 AI 味）
 
-页面是给人读的报告，不是宣传稿。AI 味来自空泛评价、模板结构、匀速节奏；换同义词没用，删字、补事实、换主语才有用。判断看密度，不看单次命中。标题、列表、表格、被动语态属于报告体裁，不要为了「像人」写成散文。
+结构、顺序、标题层级先按 `references/content-design.md`；这里只管句子。页面是给人读的报告，不是宣传稿。AI 味来自空泛评价、模板结构、匀速节奏；换同义词没用，删字、补事实、换主语才有用。判断看密度，不看单次命中。标题、列表、表格、被动语态属于报告体裁，不要为了「像人」写成散文。
 
 硬配额表、正向规则、各字段写法、Before/After 示例都在 `references/anti-ai-writing.md`，配额只维护那一份。动笔前读一遍，写完 `data.json` 按文末「交付前自检」过一遍再渲染。最常触发的三条：
 

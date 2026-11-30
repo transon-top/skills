@@ -1,0 +1,136 @@
+{
+  "lang": "zh-CN",
+  "title": "日志选型：Loki 够用，Elasticsearch 过重",
+  "subtitle": "20 人团队、200 GB/天、保留 30 天：POC 数据、月成本与失效条件",
+  "description": "面向 20 人研发团队的日志平台调研：Loki、Elasticsearch、ClickHouse 的 POC 数据、月度成本、查询能力与运维负担，给出选型建议和失效条件。",
+  "meta": [
+    {"label": "日期", "value": "2026-11-28"},
+    {"label": "团队", "value": "平台组"},
+    {"label": "类型", "value": "技术调研"},
+    {"label": "密级", "value": "内部"}
+  ],
+  "toc": {"title": "目录"},
+  "blocks": [
+    {
+      "type": "text",
+      "lead": true,
+      "text": "调研目标：在日写入 200 GB、保留 30 天、团队只有一人维护的条件下，从 Loki、Elasticsearch、ClickHouse 中选一个。以下数据来自 12 天 POC（概念验证），不是厂商基准测试。"
+    },
+    {
+      "type": "callout",
+      "tone": "success",
+      "title": "结论",
+      "text": "选 Loki：查询与告警够用，月度成本约为 Elasticsearch 的三分之一，一人可维护。日写入稳定超过 50 GB、或需要跨字段全文检索与复杂聚合时，再评估 Elasticsearch。"
+    },
+    {
+      "type": "stats",
+      "items": [
+        {"label": "候选方案", "value": "3 个"},
+        {"label": "POC 耗时", "value": "12 天", "note": "含压测与故障演练"},
+        {"label": "Loki 月成本", "value": "1800 元", "note": "200 GB/天，保留 30 天"},
+        {"label": "查询 P95", "value": "1.9 s", "note": "近 7 天日志"}
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Loki 主用，ES 只留审计"
+    },
+    {
+      "type": "text",
+      "text": "先把 Loki 作为唯一日志入口，热数据保留 30 天；超过 30 天的冷数据转对象存储归档。Elasticsearch 只保留给需要全文检索的审计场景；ClickHouse 暂不引入，避免多维护一套 OLAP（分析型数据库）。"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {"title": "第 1 周：接入", "text": "用 Promtail 采集 3 个线上服务，保留 7 天，验证查询与告警。"},
+        {"title": "第 2 周：迁移看板", "text": "把现有 ELK（Elasticsearch 日志栈）查询看板迁到 Loki，保留 30 天，核对告警命中率。"},
+        {"title": "第 3 周：下线旧集群", "text": "旧 ES 集群只读 14 天，确认无查询后下线。"}
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "POC 结果"
+    },
+    {
+      "type": "chart",
+      "kind": "bar",
+      "title": "月度成本",
+      "note": "单位：元/月；按 200 GB/天、保留 30 天估算",
+      "data": [
+        {"label": "Loki", "value": 1800},
+        {"label": "ClickHouse", "value": 3400},
+        {"label": "Elasticsearch", "value": 6200}
+      ]
+    },
+    {
+      "type": "table",
+      "head": ["维度", "Loki", "Elasticsearch", "ClickHouse"],
+      "rows": [
+        ["查询 P95", "1.9 s", "0.8 s", "1.1 s"],
+        ["全文检索", "标签 + 有限 grep", "强", "强"],
+        ["运维人力", "0.2 人", "1 人", "0.5 人"],
+        ["月成本", "1800 元", "6200 元", "3400 元"],
+        ["扩展方式", "加对象存储", "加节点", "加分片"]
+      ],
+      "caption": "数据来自 12 天 POC；成本按云厂商按量价格估算，不含人力"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "测试方法"
+    },
+    {
+      "type": "text",
+      "text": "POC 用 3 台 8 核 32 GB 节点，回放 7 天真实日志，共 1.4 TB；查询样本取 20 条常用看板语句，各跑 10 次取 P95（95% 请求不超过的延迟）。成本按同区域按量价格估算，不包含运维人力。"
+    },
+    {
+      "type": "table",
+      "head": ["项", "设置"],
+      "rows": [
+        ["数据量", "1.4 TB / 7 天"],
+        ["写入峰值", "3.2 万条/秒"],
+        ["查询样本", "20 条看板语句"],
+        ["对比方式", "同规格 3 节点"]
+      ],
+      "caption": "POC 环境与生产不完全一致，结论按量级使用"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "风险与边界"
+    },
+    {
+      "type": "callout",
+      "tone": "warn",
+      "title": "失效条件",
+      "text": "日写入超过 50 GB、保留超过 90 天、或需要跨字段全文检索与复杂聚合时，Loki 的查询与成本优势会消失，重新评估 Elasticsearch。"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Loki 的标签基数（不同标签组合的数量）一旦失控，查询会退化；上线前限制标签数量。",
+        "对象存储的取回费用在冷数据查询多时会上升，月度成本需按月复核。",
+        "团队只有一人维护，任何方案都要保留回滚到旧 ELK 的只读入口。"
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "附录：成本口径"
+    },
+    {
+      "type": "table",
+      "head": ["项", "口径"],
+      "rows": [
+        ["写入量", "200 GB/天，压缩后"],
+        ["保留", "30 天热数据"],
+        ["对象存储", "标准存储，不含取回"],
+        ["人力", "未计入，按 0.2 人折算"]
+      ],
+      "caption": "价格为 2026-11 同区域按量价格，签约折扣未计入"
+    }
+  ],
+  "footer": "调研截止 2026-11-28；POC 数据仅代表当前量级，量级变化后复评。"
+}
