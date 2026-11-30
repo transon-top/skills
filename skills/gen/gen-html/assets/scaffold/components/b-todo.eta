@@ -1,0 +1,14 @@
+<%
+const items = it.block.items;
+const done = items.filter((item) => item.done).length;
+%>
+<figure class="todo">
+<div class="todo-head">
+<% if (it.block.title) { %><p class="todo-title"><%= it.block.title %></p>
+<% } %><span class="todo-count" aria-hidden="true">✓ <%= done %> / <%= items.length %></span>
+</div>
+<ul class="todo-list">
+<% for (const item of items) { %><li<% if (item.done) { %> class="is-done"<% } %>><span class="todo-mark" aria-hidden="true"></span><span class="todo-text"><% if (item.done) { %><span class="sr-only">已完成：</span><% } %><%= item.text %></span></li>
+<% } %></ul>
+<% if (it.block.caption) { %><figcaption><%= it.block.caption %></figcaption>
+<% } %></figure>

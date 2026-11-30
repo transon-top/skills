@@ -66,7 +66,7 @@ node <本技能目录>/tools/render.mjs <workspace> --data <workspace>/sample-co
 
 ### 1. 按需裁剪 schema
 
-默认保留全部 17 个组件，这步可跳过。要收窄时：从 `$defs.Block.oneOf` 删掉不用的分支、对应的 `b-<type>.eta`，以及只被这些分支引用的 `$defs`（如 `Href`、`ImageSrc`）。schema 越窄，模型越不容易乱造字段；`additionalProperties` 保持 `false`。
+默认保留全部 18 个组件，这步可跳过。要收窄时：从 `$defs.Block.oneOf` 删掉不用的分支、对应的 `b-<type>.eta`，以及只被这些分支引用的 `$defs`（如 `Href`、`ImageSrc`）。schema 越窄，模型越不容易乱造字段；`additionalProperties` 保持 `false`。
 
 剪完，保留下来的示例仍要退出码 0：示例里被剪掉组件的字段一并删，用不上的示例文件直接删，删掉的不再验。
 
@@ -153,6 +153,7 @@ JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`）
 | `stats` | `items`：`label`、`value`、`note` | 1–4 个关键数字；`value` 是字符串，可写「4.2 万」「≤ 120 ms」 |
 | `timeline` | `items`：`time`、`title`、`text` | 时间倒序或正序由数据决定 |
 | `steps` | `items`：`title`、`text` | 自动编号 |
+| `todo` | `items`：`text`、`done`；`title`、`caption` | 待办清单；`done` 打勾划线，标题行显示完成数 |
 | `flow` | `title`、`rows`：每行 1–4 个 `{title, points}`，`caption` | 阶段流程卡：行内并排、行间下箭头，见「流程卡片」 |
 | `divider` | 无 | |
 | `toc` | 页面级 `page.toc`：`title`、`depth` 2/3 | 自动目录，不是块；行为见下节 |
