@@ -47,6 +47,8 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 
 模板只做固定结构与插值，模型数据只以文本进入；需要新的图表类型才动 `tools/charts.mjs`，需要新的物理宏才动 `tools/math.mjs`（所有项目共用，改动要谨慎）。
 
+块的对外规则（字段、行为、验收）按块分家：`references/blocks.md`（formula / diagram / flow / toc）、`references/plotting.md`、`references/asymptote.md`。改这些块的字段或验收时，同步对应文件。
+
 函数图走 `tools/plot.mjs`：gnuplot 在构建期出 SVG，表达式白名单是安全边界；图例由 `tools/math.mjs` 用 MathJax 排在 SVG 外，与 `formula` 共用字形缓存。扩展曲线样式、坐标类型或函数白名单时，先读 `references/plotting.md`，并补一个拒绝用例。gallery 的 plot 示例会顺带回归这条管线，构建机需要安装 gnuplot。
 
 矢量图走 `tools/asy.mjs`：Asymptote 在构建期出 SVG，标签由 LaTeX 排版、dvisvgm 转格式。Asymptote 是完整语言，安全边界是 `-safe`、`-noglobalread`、临时目录、精简环境与 SVG 标签白名单，不是表达式白名单；扩展参数、后处理或白名单前先读 `references/asymptote.md`，并补一个拒绝用例。gallery 的 asy 示例会顺带回归这条管线，构建机需要 asy、latex、dvisvgm。
@@ -68,6 +70,8 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 
 这些决定页面的形态，要改先和用户确认，再动：
 
+- 模型只写 JSON：Eta 模板会编译成 JS，让模型写模板等于让它在构建机上执行任意代码；让模型写 HTML 则结构和样式都不可控，输出既不稳定也没法批量复用。组件白名单、字段校验与主题 token 是这条边界的实现
+- 公式用 MathJax 在构建期转成 SVG 路径，不引 KaTeX：KaTeX 的 HTML 输出要内联约 400 KB woff2 字体才能离线显示，破体积预算
 - 文本字段只承载纯文本，需要强调就拆块，公式走 `formula` 块：解析和净化是新的攻击面
 - 目录由 `toc` 承担；标签页、阅读进度条属于新组件，先确认需求
 - 主题在构建期由 `--theme` 定死，产物里只有一份样式
