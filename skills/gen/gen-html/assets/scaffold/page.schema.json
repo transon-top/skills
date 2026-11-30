@@ -11,7 +11,20 @@
     "title": {"type": "string", "minLength": 1, "maxLength": 60},
     "subtitle": {"type": "string", "maxLength": 200},
     "description": {"type": "string", "minLength": 40, "maxLength": 160},
-    "meta": {"type": "array", "items": {"$ref": "#/$defs/ShortText"}, "maxItems": 6},
+    "meta": {
+      "type": "array",
+      "description": "Header metadata, rendered as label/value pairs under the subtitle. Keep to facts a reader scans for: date, owner, status, version.",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "value"],
+        "properties": {
+          "label": {"type": "string", "minLength": 1, "maxLength": 16},
+          "value": {"type": "string", "minLength": 1, "maxLength": 120}
+        }
+      }
+    },
     "footer": {"type": "string", "maxLength": 300},
     "toc": {
       "type": "object",

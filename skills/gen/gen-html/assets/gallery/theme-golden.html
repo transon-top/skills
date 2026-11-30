@@ -167,11 +167,37 @@ h1 {
   font-size: 1.1rem;
   color: var(--muted);
 }
+/* Page metadata: field name as a mono micro-label, value below it. Each pair
+   is one flex item, so a wrapped row never splits a label from its value. */
 .meta {
-  margin: 16px 0 0;
-  font-size: 0.82rem;
-  letter-spacing: 0.04em;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 40px;
+  margin: 20px 0 0;
+  padding: 0;
+}
+.meta > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.meta dt {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.4;
   color: var(--muted);
+}
+.meta dd {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
 /* Table of contents: collapsed list on narrow screens (a hairline row, not a
@@ -1125,7 +1151,20 @@ hr {
 <header class="page-head">
 <h1>组件列表</h1>
 <p class="subtitle">gen-html 当前样式下的全部组件</p>
-<p class="meta">来源：assets/scaffold · 样式：themes/ + theme.css · 组件：18 个</p>
+<dl class="meta">
+<div>
+<dt>来源</dt>
+<dd>assets/scaffold</dd>
+</div>
+<div>
+<dt>样式</dt>
+<dd>themes/ + theme.css</dd>
+</div>
+<div>
+<dt>组件</dt>
+<dd>18 个</dd>
+</div>
+</dl>
 </header>
 <details class="toc-mobile">
 <summary>目录</summary>

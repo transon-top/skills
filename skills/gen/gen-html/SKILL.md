@@ -94,6 +94,7 @@ node <本技能目录>/tools/render.mjs <workspace> --data <workspace>/sample-co
 | --- | --- |
 | `title` | 必填，schema ≤60 字符；同时输出为 `<title>` 和正文 h1 |
 | `description` | 必填，schema 40–160 字符；同时输出为 meta description 与 og:description |
+| `meta` | 可选，≤6 组 `{label, value}`；`label` 写字段名（日期、团队、密级），`value` 写具体值，标题下按「标签 / 值」两行排列 |
 | `lang` | 中文页可省略（默认 `zh-CN`）；其它语言必须写，如 `en`、`zh-TW` |
 | `image.alt` | 必填，一句话描述图里是什么（schema 已要求） |
 

@@ -3,7 +3,11 @@
   "title": "消息队列选型笔记：Kafka / RabbitMQ / NATS",
   "subtitle": "一次面向小团队的调研：结论、对比维度与学习路径",
   "description": "面向小团队的 Kafka、RabbitMQ、NATS 选型调研：先给结论，再按吞吐、运维成本、生态和上手难度逐项对比，最后附验证步骤与学习路径。",
-  "meta": ["2026-11-29", "技术调研", "内部"],
+  "meta": [
+    {"label": "日期", "value": "2026-11-29"},
+    {"label": "类型", "value": "技术调研"},
+    {"label": "密级", "value": "内部"}
+  ],
   "blocks": [
     {
       "type": "text",

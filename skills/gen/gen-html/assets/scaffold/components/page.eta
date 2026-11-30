@@ -18,7 +18,12 @@
 <header class="page-head">
 <h1><%= it.page.title %></h1>
 <% if (it.page.subtitle) { %><p class="subtitle"><%= it.page.subtitle %></p>
-<% } %><% if (it.page.meta && it.page.meta.length) { %><p class="meta"><%= it.page.meta.join(' · ') %></p>
+<% } %><% if (it.page.meta && it.page.meta.length) { %><dl class="meta">
+<% for (const item of it.page.meta) { %><div>
+<dt><%= item.label %></dt>
+<dd><%= item.value %></dd>
+</div>
+<% } %></dl>
 <% } %></header>
 <% if (it.toc.length) { %><details class="toc-mobile">
 <summary><%= it.page.toc.title || '目录' %></summary>
