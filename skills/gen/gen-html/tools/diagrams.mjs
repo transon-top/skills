@@ -8,6 +8,9 @@ export function renderDiagram(source, index) {
   const {svg, width, height} = render(source, {
     links: false,
     images: false,
+    // Matches the root font size in theme.css so diagram text sits on the
+    // page's type scale; pele's own default is 16.
+    fontSize: 14,
     maxWidth: 760,
     idPrefix: `dg${index}`,
   });

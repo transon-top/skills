@@ -41,12 +41,14 @@
 
 * { box-sizing: border-box; }
 
+/* Root size is the rem base for every size below; body inherits it. */
+html { font-size: 14px; }
+
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
-  font-size: 16px;
   line-height: 1.75;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
