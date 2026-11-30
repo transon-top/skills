@@ -672,6 +672,8 @@ mjx-assistive-mml {
   gap: 14px;
 }
 .compare-option {
+  display: flex;
+  flex-direction: column;
   margin: 0;
   padding: 22px 24px;
   background: var(--surface);
@@ -713,7 +715,9 @@ mjx-assistive-mml {
   color: var(--danger);
 }
 .compare-best {
-  margin: 0;
+  margin: auto 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
   font-size: 0.86rem;
   color: var(--muted);
 }
