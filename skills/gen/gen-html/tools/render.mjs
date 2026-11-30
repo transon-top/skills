@@ -309,7 +309,7 @@ async function main() {
   const eta = new Eta({views: componentsDir, autoEscape: true, cache: false});
   const html = eta.render('page', {page, css, chart: renderChart, highlight: highlightCode, toc, mathDefs});
 
-  const external = html.match(/<(?:script|link|img)\b[^>]*(?:src|href)="(?:https?:)?\/\/[^"]*"/gi);
+  const external = html.match(/<(?:script|link|img)\b[^>]*(?:src|href)="(?:https?:)?\/\/[^"]*"|url\(\s*["']?(?:https?:)?\/\//gi);
   if (external) {
     console.warn(`警告: 产物含 ${external.length} 处外部资源引用，单文件承诺被破坏:\n${external.slice(0, 5).join('\n')}`);
   }

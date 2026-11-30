@@ -998,7 +998,7 @@ hr {
   h2 { margin-top: 44px; }
   .card { padding: 22px 20px; }
   .flow { padding: 18px 14px 20px; }
-  .flow-row { grid-template-columns: minmax(0, 1fr); }
+  .flow-row { grid-template-columns: minmax(0, 1fr); text-align: center; }
   .flow-node { padding: 14px 16px; }
   .chart-figure { padding: 14px 14px 8px; }
   .diagram-scroll { padding: 14px; }
@@ -1059,6 +1059,7 @@ hr {
   .flow-node { background: none; border: 1px solid var(--line); }
   .todo-list .is-done .todo-mark { background: none; }
   .todo-list li { break-inside: avoid; }
+  .timeline li { break-inside: avoid; }
   .card,
   .code,
   .callout,
