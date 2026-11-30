@@ -267,7 +267,7 @@
     },
     {
       "type": "text",
-      "text": "plot 块把 y=f(x) 交给 gnuplot 在构建期采样成内联 SVG：坐标轴、网格、图例与曲线颜色都换成主题 token，亮暗与打印自动跟随。chart 画离散数据的柱、线、饼，plot 画连续函数曲线。构建机需要 gnuplot；未安装时渲染会报错并给出安装命令。"
+      "text": "plot 块把 y=f(x) 交给 gnuplot 在构建期采样成内联 SVG：坐标轴、网格与曲线颜色都换成主题 token，亮暗与打印自动跟随。卡片顶栏左标题右图例，底栏左描述；两栏固定 #fafafa/#0b0e14，彩线不会被主题底色干扰。tex 公式用 MathJax 排版，不遮挡坐标系。chart 画离散数据的柱、线、饼，plot 画连续函数曲线。构建机需要 gnuplot；未安装时渲染会报错并给出安装命令。"
     },
     {
       "type": "heading",
@@ -286,7 +286,7 @@
       "ylabel": "y",
       "axes": "border",
       "series": [
-        {"expr": "exp(-0.3*x)*sin(2*x)", "label": "exp(-0.3t)·sin(2t)"},
+        {"expr": "exp(-0.3*x)*sin(2*x)", "tex": "e^{-0.3t}\\sin(2t)"},
         {"expr": "exp(-0.3*x)", "label": "包络线"}
       ]
     },
@@ -297,7 +297,7 @@
     },
     {
       "type": "plot",
-      "title": "二次函数：y = x² - 4x + 3",
+      "title": "二次函数图像",
       "caption": "开口向上，顶点 (2, -1)，零点 x=1、3；中学函数图像用例",
       "xmin": -1,
       "xmax": 5,
@@ -306,7 +306,7 @@
       "xlabel": "x",
       "ylabel": "y",
       "series": [
-        {"expr": "x**2 - 4*x + 3", "label": "y = x² - 4x + 3"}
+        {"expr": "x**2 - 4*x + 3", "tex": "y = x^2 - 4x + 3"}
       ]
     },
     {
@@ -325,9 +325,9 @@
       "xlabel": "x",
       "ylabel": "y",
       "series": [
-        {"expr": "sin(x)", "label": "sin x"},
-        {"expr": "x - x**3/6", "label": "x - x³/6"},
-        {"expr": "x - x**3/6 + x**5/120", "label": "x - x³/6 + x⁵/120"}
+        {"expr": "sin(x)", "tex": "\\sin x"},
+        {"expr": "x - x**3/6", "tex": "x - \\frac{x^3}{6}"},
+        {"expr": "x - x**3/6 + x**5/120", "tex": "x - \\frac{x^3}{6} + \\frac{x^5}{120}"}
       ]
     },
     {
@@ -375,7 +375,7 @@
         {"label": "组件", "value": "19 个"},
         {"label": "外部请求", "value": "0"},
         {"label": "运行时 JS", "value": "0 KB", "note": "本模板默认无脚本"},
-        {"label": "本页大小", "value": "约 176 KB", "note": "含内联图片、公式与图"}
+        {"label": "本页大小", "value": "约 193 KB", "note": "含内联图片、公式与图"}
       ]
     },
     {

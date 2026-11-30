@@ -36,8 +36,8 @@ export async function createMathRenderer() {
   const fontCache = MathJax.startup.document.outputJax.fontCache;
 
   return {
-    render(tex) {
-      const svg = adaptor.serializeXML(MathJax.tex2svg(tex, {display: true}));
+    render(tex, {display = true} = {}) {
+      const svg = adaptor.serializeXML(MathJax.tex2svg(tex, {display}));
       // MathJax typesets errors inline unless asked; fail the build instead so
       // a bad command cannot ship as red text in the page.
       const error = /data-mjx-error="([^"]*)"/.exec(svg);

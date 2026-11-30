@@ -47,7 +47,7 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 
 模板只做固定结构与插值，模型数据只以文本进入；需要新的图表类型才动 `tools/charts.mjs`，需要新的物理宏才动 `tools/math.mjs`（所有项目共用，改动要谨慎）。
 
-函数图走 `tools/plot.mjs`：gnuplot 在构建期出 SVG，表达式白名单是安全边界。扩展曲线样式、坐标类型或函数白名单时，先读 `references/plotting.md`，并补一个拒绝用例。gallery 的 plot 示例会顺带回归这条管线，构建机需要安装 gnuplot。
+函数图走 `tools/plot.mjs`：gnuplot 在构建期出 SVG，表达式白名单是安全边界；图例由 `tools/math.mjs` 用 MathJax 排在 SVG 外，与 `formula` 共用字形缓存。扩展曲线样式、坐标类型或函数白名单时，先读 `references/plotting.md`，并补一个拒绝用例。gallery 的 plot 示例会顺带回归这条管线，构建机需要安装 gnuplot。
 
 ## 安全边界
 

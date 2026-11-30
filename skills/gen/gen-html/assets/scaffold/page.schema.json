@@ -214,7 +214,7 @@
         "axes": {
           "enum": ["origin", "border"],
           "default": "origin",
-          "description": "origin: 坐标轴在原点正交（默认；0 不在范围内时自动用 border）；border: 坐标轴画在左边和下边"
+          "description": "仅二维 y=f(x)：origin 坐标轴在原点正交（默认；0 不在范围内时自动用 border），border 画在左边和下边；3D 等场景不适用"
         },
         "samples": {"type": "integer", "minimum": 50, "maximum": 2000, "default": 200},
         "series": {
@@ -227,7 +227,8 @@
             "required": ["expr"],
             "properties": {
               "expr": {"type": "string", "minLength": 1, "maxLength": 200},
-              "label": {"type": "string", "minLength": 1, "maxLength": 40}
+              "label": {"type": "string", "minLength": 1, "maxLength": 40, "description": "纯文本图例；tex 存在时忽略"},
+              "tex": {"type": "string", "minLength": 1, "maxLength": 300, "description": "MathJax 图例公式，优先于 label"}
             }
           }
         }

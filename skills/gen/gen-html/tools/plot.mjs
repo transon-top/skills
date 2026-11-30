@@ -32,10 +32,9 @@ const TOKENS = {
   2: 'var(--chart-2)',
   3: 'var(--chart-3)',
   4: 'var(--chart-4)',
-  10: 'var(--muted)', // border and zero axes
+  10: 'var(--muted)', // border, zero axes and ticks
   11: 'var(--line)', // grid
   12: 'var(--muted)', // tick labels
-  13: 'var(--text)', // legend text
   14: 'var(--text)', // axis labels
 };
 
@@ -113,10 +112,7 @@ export async function renderPlot(block) {
 
   const series = (block.series ?? []).map((item, i) => {
     checkExpression(item.expr, `${where}/series/${i}/expr`);
-    return {
-      expr: item.expr,
-      label: item.label === undefined ? '' : quoteText(item.label, `${where}/series/${i}/label`),
-    };
+    return item.expr;
   });
   if (!series.length) throw new Error(`${where}: series 不能为空`);
 
@@ -170,15 +166,11 @@ export async function renderPlot(block) {
   }
   if (block.xlabel) lines.push(`set xlabel ${quoteText(block.xlabel, `${where}/xlabel`)} textcolor rgb '#CC000E'`);
   if (block.ylabel) lines.push(`set ylabel ${quoteText(block.ylabel, `${where}/ylabel`)} textcolor rgb '#CC000E'`);
-  if (series.some((item) => item.label)) lines.push(`set key top right textcolor rgb '#CC000D'`);
-  else lines.push('unset key');
+  // The key lives in HTML below the figure, where MathJax can typeset it and
+  // it cannot cover the curves.
+  lines.push('unset key');
   lines.push(`set samples ${samples}`);
-  lines.push(
-    'plot ' +
-      series
-        .map((item, i) => `${item.expr} lc rgb '#CC000${i + 1}' lw 2${item.label ? ` title ${item.label}` : ' notitle'}`)
-        .join(', '),
-  );
+  lines.push('plot ' + series.map((expr, i) => `${expr} lc rgb '#CC000${i + 1}' lw 2`).join(', '));
 
   const dir = await mkdtemp(path.join(os.tmpdir(), 'gen-html-plot-'));
   const scriptPath = path.join(dir, 'plot.gp');

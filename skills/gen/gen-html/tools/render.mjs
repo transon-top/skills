@@ -42,6 +42,12 @@ const highlightCode = (code, language) => {
 const hasBlockType = (blocks, type) =>
   (blocks ?? []).some((block) => block?.type === type || hasBlockType(block?.blocks, type));
 
+// Plot legends can typeset series labels with the same MathJax renderer.
+const hasPlotTex = (blocks) =>
+  (blocks ?? []).some(
+    (block) => (block?.type === 'plot' && block.series?.some((series) => series.tex)) || hasPlotTex(block?.blocks),
+  );
+
 async function renderPlots(page) {
   const {ensureGnuplot, renderPlot} = await import('./plot.mjs');
   await ensureGnuplot();
@@ -72,6 +78,32 @@ async function renderDiagrams(page) {
         } catch (error) {
           throw new Error(`图错误（${at}/${i}/source）: ${error.message}`);
         }
+      }
+      if (Array.isArray(block.blocks)) walk(block.blocks, `${at}/${i}/blocks`);
+    });
+  };
+  walk(page.blocks, '/blocks');
+}
+
+function renderPlotLegends(page, math) {
+  const walk = (blocks, at) => {
+    (blocks ?? []).forEach((block, i) => {
+      if (block.type === 'plot') {
+        block.legend = [];
+        (block.series ?? []).forEach((series, j) => {
+          if (series.tex) {
+            if (!math) throw new Error(`函数图公式错误（${at}/${i}/series/${j}/tex）: 未初始化公式渲染器`);
+            try {
+              block.legend.push({color: j + 1, svg: math.render(series.tex, {display: false})});
+            } catch (error) {
+              throw new Error(
+                `函数图公式错误（${at}/${i}/series/${j}/tex）: ${error.message}\n  原文: ${series.tex}`,
+              );
+            }
+          } else if (series.label) {
+            block.legend.push({color: j + 1, text: series.label});
+          }
+        });
       }
       if (Array.isArray(block.blocks)) walk(block.blocks, `${at}/${i}/blocks`);
     });
@@ -314,15 +346,21 @@ async function main() {
 
   await inlineImages(page, root);
 
-  if (hasBlockType(page.blocks, 'plot')) await renderPlots(page);
+  const hasPlot = hasBlockType(page.blocks, 'plot');
+  const hasFormula = hasBlockType(page.blocks, 'formula');
+
+  if (hasPlot) await renderPlots(page);
   if (hasBlockType(page.blocks, 'diagram')) await renderDiagrams(page);
 
   let mathDefs = '';
-  if (hasBlockType(page.blocks, 'formula')) {
+  if (hasFormula || hasPlotTex(page.blocks)) {
     const {createMathRenderer} = await import('./math.mjs');
     const math = await createMathRenderer();
-    renderFormulas(page, math);
+    if (hasPlot) renderPlotLegends(page, math);
+    if (hasFormula) renderFormulas(page, math);
     mathDefs = math.defs();
+  } else if (hasPlot) {
+    renderPlotLegends(page, null);
   }
 
   const eta = new Eta({views: componentsDir, autoEscape: true, cache: false});

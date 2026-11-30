@@ -139,7 +139,7 @@ JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`）
 - 浏览器打开产物：亮色、暗色（`prefers-color-scheme`）、手机宽度、打印预览各看一眼；手机上图表可横向滚动，打印时标题不应孤零零留在页尾
 - 换过主题时：链接、目录高亮、图表在亮暗两种模式下都仍然可读（主题 token 已按对比度配好，新主题要自己验）
 - 有 `toc` / `formula` / `plot` / `diagram` 时：按对应小节的响应式、打印与外链要求验收
-- 有 `plot` 时：构建机已装 gnuplot；曲线在定义域内形状正确，渐近线没有被错误连线，图例与 `caption` 对得上；坐标轴位置符合 `axes`（默认原点正交，0 不在范围内时自动改用边框）
+- 有 `plot` 时：构建机已装 gnuplot；曲线在定义域内形状正确，渐近线没有被错误连线；图例在卡片顶栏右侧、公式渲染正确且不压曲线，描述在底栏左侧；坐标轴位置符合 `axes`（默认原点正交，0 不在范围内时自动改用边框）
 - 源码里搜不到 `<script src`、`<link rel="stylesheet"`、`url(http`
 - 体积在 200 KB 以内（内联图片另算）；超出说明该裁组件或压图片
 
@@ -156,7 +156,7 @@ JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`）
 | `callout` | `tone`、`title`、`text` | `tone`：info / warn / danger / success |
 | `image` | `src`、`alt`、`caption` | 本地路径或 http(s)，本地会被内联 |
 | `chart` | `kind`、`data`、`title`、`note` | `kind`：bar / line / pie；单系列，1–12 项，值 ≥ 0 |
-| `plot` | `series`（`expr`、`label`）、`xmin`、`xmax`、`ymin`/`ymax`、`xlabel`/`ylabel`、`axes`、`samples` | gnuplot 构建期画 y=f(x) 函数曲线，见「函数图（plot）」 |
+| `plot` | `series`（`expr`、`label`、`tex`）、`xmin`、`xmax`、`ymin`/`ymax`、`xlabel`/`ylabel`、`axes`、`samples` | gnuplot 构建期画 y=f(x) 函数曲线，见「函数图（plot）」 |
 | `formula` | `tex`、`caption` | TeX 构建期排成内联 SVG，见「公式」 |
 | `diagram` | `source`（Mermaid 文本）、`caption` | 构建期用 pele 渲染成内联 SVG，见「图（Mermaid）」 |
 | `compare` | `options`：`name`、`summary`、`pros`、`cons`、`bestFor`；`verdict` | 2–3 个方案并排，结论自动落在下方；超过 3 个方案改用 `table` |
@@ -200,22 +200,23 @@ JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`）
 
 ## 函数图（plot）
 
-`plot` 块把 `y=f(x)` 交给 gnuplot 在构建期采样成内联 SVG：产物不含 gnuplot、脚本或字体，曲线、坐标轴、网格、图例的颜色换成主题 token，亮暗与打印自动跟随。只在页面含 `plot` 时调用 gnuplot，其它页面不需要安装。
+`plot` 块把 `y=f(x)` 交给 gnuplot 在构建期采样成内联 SVG：产物不含 gnuplot、脚本或字体，曲线、坐标轴、网格的颜色换成主题 token，亮暗与打印自动跟随。卡片顶栏左侧放标题、右侧放图例，底栏左侧放描述；图例公式用 `tex` 交给页面已有的 MathJax。只在页面含 `plot` 时调用 gnuplot，其它页面不需要安装。
 
 ```json
 {"type": "plot", "title": "阻尼振荡", "xmin": 0, "xmax": 10,
  "ymin": -1, "ymax": 1, "xlabel": "t", "ylabel": "y",
- "series": [{"expr": "exp(-0.3*x)*sin(2*x)", "label": "exp(-0.3t)·sin(2t)"},
+ "series": [{"expr": "exp(-0.3*x)*sin(2*x)", "tex": "e^{-0.3t}\\sin(2t)"},
             {"expr": "exp(-0.3*x)", "label": "包络线"}]}
 ```
 
 - 构建机没有 gnuplot 时渲染直接失败，报错带安装命令；安装：macOS `brew install gnuplot`，Debian/Ubuntu `sudo apt install gnuplot`，Fedora `sudo dnf install gnuplot`
 - `xmin`/`xmax` 必填且 `xmin < xmax`；`ymin`/`ymax` 可省略，也可只给一边（另一边自动）
-- 坐标轴默认在原点正交、不画外框，正方向轴端带实心箭头，刻度线较短；0 不在给定范围内时自动改用左边与下边的边框式布局。要强制任一种写 `"axes": "origin"` / `"axes": "border"`。上面示例的 x 从 0 开始，所以自动用边框布局
+- 坐标轴默认在原点正交、不画外框，正方向轴端带实心箭头，刻度线较短；0 不在给定范围内时自动改用左边与下边的边框式布局。要强制任一种写 `"axes": "origin"` / `"axes": "border"`。上面示例的 x 从 0 开始，所以自动用边框布局。原点正交只用于二维 `y=f(x)`，3D 等场景不套用
+- 图例在卡片顶栏右侧、描述在底栏左侧，都不遮挡坐标系；顶栏与底栏固定 `#fafafa`/`#0b0e14`，不跟主题底色，避免彩线颜色误判；`label` 是纯文本，`tex` 交给 MathJax 排版并优先于 `label`，只有出现 `tex` 才加载 MathJax
 - `series` 1–4 条；表达式只有变量 `x`，可用白名单函数（`sin`、`cos`、`exp`、`log`、`sqrt`、`abs`、`atan2` 等，完整表见 `references/plotting.md`）；引号、字符串、`system`、`rand` 一律拒绝
 - 采样默认 200 点，`samples` 可调 50–2000；渐近线（如 `tan`）会跨采样点连线，增大采样仍不保证分开，必要时拆区间
 - 只画笛卡尔坐标的连续函数：离散数据用 `chart`，公式排版用 `formula`；对数轴、参数方程、3D 未开放，需要时先扩展 `tools/plot.mjs`
-- `label` 与轴标签是纯文本，不排 TeX；正式公式放相邻的 `formula` 块
+- 轴标签是纯文本；图例公式用 `tex`，正式推导仍放相邻的 `formula` 块
 - 报错按 `/blocks/<i>` 定位；安装、表达式规则、错误对照与安全边界见 `references/plotting.md`
 - 中学二次函数、大学泰勒展开的完整用例见 `references/plotting.md` 的「教学案例」和 gallery
 
