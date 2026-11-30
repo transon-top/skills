@@ -227,7 +227,7 @@
         "options": {
           "type": "array",
           "minItems": 2,
-          "maxItems": 4,
+          "maxItems": 3,
           "items": {
             "type": "object",
             "additionalProperties": false,

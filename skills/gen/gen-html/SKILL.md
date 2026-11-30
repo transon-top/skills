@@ -150,7 +150,7 @@ JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`）
 | `chart` | `kind`、`data`、`title`、`note` | `kind`：bar / line / pie；单系列，1–12 项，值 ≥ 0 |
 | `formula` | `tex`、`caption` | TeX 构建期排成内联 SVG，见「公式」 |
 | `diagram` | `source`（Mermaid 文本）、`caption` | 构建期用 pele 渲染成内联 SVG，见「图（Mermaid）」 |
-| `compare` | `options`：`name`、`summary`、`pros`、`cons`、`bestFor`；`verdict` | 2–4 个方案并排，结论自动落在下方 |
+| `compare` | `options`：`name`、`summary`、`pros`、`cons`、`bestFor`；`verdict` | 2–3 个方案并排，结论自动落在下方；超过 3 个方案改用 `table` |
 | `stats` | `items`：`label`、`value`、`note` | 1–4 个关键数字；`value` 是字符串，可写「4.2 万」「≤ 120 ms」 |
 | `timeline` | `items`：`time`、`title`、`text` | 时间倒序或正序由数据决定 |
 | `steps` | `items`：`title`、`text` | 自动编号 |
@@ -226,7 +226,7 @@ JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`）
 
 调研类页面占多数，按「结论在前、数据在中、行动在后」组织，别把结论埋到最后一节。
 
-**方案 / 工具对比**：`text`（lead，一句说明调研范围）→ `callout`（结论先行）→ `stats`（关键数字）→ `compare`（2–4 个方案的优缺点）→ `table`（逐维度对比）→ `steps`（验证或落地路径）
+**方案 / 工具对比**：`text`（lead，一句说明调研范围）→ `callout`（结论先行）→ `stats`（关键数字）→ `compare`（2–3 个方案的优缺点；超过 3 个方案直接用 `table`）→ `table`（逐维度对比）→ `steps`（验证或落地路径）
 
 **概念对比学习**：`table`（熟悉的概念 → 新概念 → 差异）→ 每个概念一节 `heading` + `text` → `compare`（何时用哪个，没有优缺点时只用 `summary` 与 `bestFor`）→ `steps`（练习顺序）
 

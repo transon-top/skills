@@ -22,7 +22,7 @@
         ["排版", "heading / text / list", "标题、段落、列表"],
         ["结构", "card / divider", "分组、分隔"],
         ["数据", "table / stats / chart", "表格、关键数字、柱线饼图"],
-        ["对比", "compare", "2–4 个方案的优缺点与结论"],
+        ["对比", "compare", "2–3 个方案的优缺点与结论；超过 3 个用 table"],
         ["说明", "callout / code / image", "提示框、代码块、内联图片"],
         ["公式", "formula", "数学、化学、物理公式，构建期为 SVG"],
         ["图", "diagram", "Mermaid 流程图、时序图等，构建期为 SVG"],
