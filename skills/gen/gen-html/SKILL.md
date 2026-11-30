@@ -24,7 +24,7 @@ description: 生成单文件静态 HTML 报告页：模型只写 JSON，技能�
 
 ### 1. 写 data.json
 
-模型输出必须满足 `assets/scaffold/page.schema.json`（或用 `--schema` 传入的那份）。动笔前读两份 reference：`references/content-design.md` 判体裁（调研、对比、学习、操作、参考、决策、复盘）、定主排序、写标题；`references/anti-ai-writing.md` 管句级文案。schema 只保证结构，不保证可读。页面用到 `formula`、`diagram`、`flow`、`toc`、`plot`、`asy` 时，先读组件目录对应行指向的 reference，再写那个块。
+模型输出必须满足 `assets/scaffold/page.schema.json`（或用 `--schema` 传入的那份）。动笔前读两份 reference：`references/content-design.md` 判体裁（调研、对比、学习、操作、参考、决策、复盘）、定主排序、写标题；`references/anti-ai-writing.md` 管句级文案。schema 只保证结构，不保证可读。页面用到 `formula`、`diagram`、`flow`、`toc`、`plot`、`asy` 时，先读「组件目录」选块表指向的 reference，再写那个块。
 
 数据文件放哪都行；`image.src` 的相对路径按 data.json 所在目录解析。
 
@@ -97,7 +97,20 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 
 ## 组件目录
 
-高级块（`formula`、`diagram`、`flow`、`toc`、`plot`、`asy`）的完整字段规则与验收收在 references，选中哪个块就读对应文件；其余组件以表为准。
+高级块（`formula`、`diagram`、`flow`、`toc`、`plot`、`asy`）的完整字段规则与验收收在 references：先按场景选块，再读「细节」列的文件。
+
+| 场景 | 块 | 细节 |
+| --- | --- | --- |
+| 连续曲线 y=f(x)、坐标系、多条曲线对比（表达式 + 定义域） | `plot` | `references/plotting.md` |
+| 柱状图、折线图、饼图、散点/实验数据（有限个 `(label, value)`） | `chart` | — |
+| 受力分析、光路、电磁场线、几何构造（位置由几何或物理关系算出，要箭头和数学标注） | `asy` | `references/asymptote.md` |
+| 流程图、时序图、关系图（ER）、时间线、思维导图（节点 + 箭头） | `diagram` | `references/blocks.md` |
+| 照片、截图、外部生成的位图 | `image` | — |
+| 阶段卡行内并排、行间下箭头 | `flow` | `references/blocks.md` |
+| TeX 公式，不画图 | `formula` | `references/blocks.md` |
+| ≥4 个 h2，要自动目录 | `toc` | `references/blocks.md` |
+
+组件字段：
 
 | type | 关键字段 | 说明 |
 | --- | --- | --- |
@@ -110,18 +123,18 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 | `callout` | `tone`、`title`、`text` | `tone`：info / warn / danger / success |
 | `image` | `src`、`alt`、`caption` | 本地路径或 http(s)，本地会被内联 |
 | `chart` | `kind`、`data`、`title`、`note` | `kind`：bar / line / pie；单系列，1–12 项，值 ≥ 0 |
-| `plot` | `series`（`expr`、`label`、`tex`）、`xmin`、`xmax`、`ymin`/`ymax`、`xlabel`/`ylabel`、`axes`、`samples` | gnuplot 构建期画 y=f(x) 函数曲线，见 `references/plotting.md` |
-| `asy` | `source`、`title`、`caption` | Asymptote 构建期画自由矢量图（受力/光路/场线），见 `references/asymptote.md` |
-| `formula` | `tex`、`caption` | TeX 构建期排成内联 SVG，见 `references/blocks.md` |
-| `diagram` | `source`（Mermaid 文本）、`caption` | 构建期用 pele 渲染成内联 SVG，见 `references/blocks.md` |
+| `plot` | `series`（`expr`、`label`、`tex`）、`xmin`、`xmax`、`ymin`/`ymax`、`xlabel`/`ylabel`、`axes`、`samples` | gnuplot 构建期采样成内联 SVG |
+| `asy` | `source`、`title`、`caption` | Asymptote 构建期渲染成内联 SVG |
+| `formula` | `tex`、`caption` | TeX 构建期排成内联 SVG |
+| `diagram` | `source`（Mermaid 文本）、`caption` | 构建期用 pele 渲染成内联 SVG |
 | `compare` | `options`：`name`、`summary`、`pros`、`cons`、`bestFor`；`verdict` | 2–3 个方案并排，结论自动落在下方；超过 3 个方案改用 `table` |
 | `stats` | `items`：`label`、`value`、`note` | 1–4 个关键数字；`value` 是字符串，可写「4.2 万」「≤ 120 ms」 |
 | `timeline` | `items`：`time`、`title`、`text` | 时间倒序或正序由数据决定 |
 | `steps` | `items`：`title`、`text` | 自动编号 |
 | `todo` | `items`：`text`、`done`；`title`、`caption` | 待办清单；`done` 打勾划线，标题行显示完成数 |
-| `flow` | `title`、`rows`：每行 1–4 个 `{title, points}`，`caption` | 阶段流程卡：行内并排、行间下箭头，见 `references/blocks.md` |
+| `flow` | `title`、`rows`：每行 1–4 个 `{title, points}`，`caption` | 阶段流程卡 |
 | `divider` | 无 | |
-| `toc` | 页面级 `page.toc`：`title`、`depth` 2/3 | 自动目录，不是块；≥4 个 h2 时加，见 `references/blocks.md` |
+| `toc` | 页面级 `page.toc`：`title`、`depth` 2/3 | 页面级，不是块 |
 
 ## 维护技能本身
 
