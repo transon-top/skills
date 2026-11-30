@@ -577,15 +577,19 @@ td code {
 
 /* Function plots: gnuplot draws the SVG at build time with sentinel colors
    that tools/plot.mjs swaps for theme tokens, so light, dark and print all
-   follow the page. Fonts are stripped from the SVG and inherit the page. */
-.plot {
+   follow the page. Fonts are stripped from the SVG and inherit the page.
+   Asymptote figures (.asy) reuse the same card chrome with their own SVG
+   sizing. */
+.plot,
+.asy {
   margin: 28px 0;
   overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
-.plot-head {
+.plot-head,
+.asy-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -597,12 +601,14 @@ td code {
   border-bottom: 1px solid var(--line);
   font-size: 0.78rem;
 }
-.plot-title {
+.plot-title,
+.asy-title {
   min-width: 0;
   font-weight: 600;
   color: var(--text);
 }
-.plot-scroll {
+.plot-scroll,
+.asy-scroll {
   padding: 14px 16px 10px;
   overflow-x: auto;
 }
@@ -610,6 +616,16 @@ td code {
   display: block;
   width: 100%;
   height: auto;
+  font-family: var(--font);
+}
+/* Asymptote draws at its own page size; keep that width and center it, and
+   let the scroll box handle figures wider than the column. */
+.asy-scroll > svg {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
   font-family: var(--font);
 }
 /* Legend lives in the card header, right aligned, like a code block's
@@ -655,7 +671,8 @@ td code {
   display: inline-block;
   vertical-align: middle;
 }
-.plot-foot {
+.plot-foot,
+.asy-foot {
   margin: 0;
   padding: 10px 20px;
   background: #fafafa;
@@ -666,7 +683,9 @@ td code {
 }
 @media screen and (prefers-color-scheme: dark) {
   .plot-head,
-  .plot-foot { background: #0b0e14; }
+  .plot-foot,
+  .asy-head,
+  .asy-foot { background: #0b0e14; }
 }
 
 /* Diagrams: pele renders Mermaid to inline SVG at build time and reads its
@@ -1095,9 +1114,15 @@ hr {
   .flow-row { grid-template-columns: minmax(0, 1fr); text-align: center; }
   .flow-node { padding: 14px 16px; }
   .chart-figure { padding: 14px 14px 8px; }
-  .plot-scroll { padding: 14px 14px 10px; }
+  .plot-scroll,
+  .asy-scroll { padding: 14px 14px 10px; }
   .plot-head,
-  .plot-foot { padding-left: 14px; padding-right: 14px; }
+  .plot-foot,
+  .asy-head,
+  .asy-foot { padding-left: 14px; padding-right: 14px; }
+  /* Asymptote figures keep their native size on phones: shrinking a 10cm
+     ray diagram to 340px makes its labels unreadable, so the box scrolls. */
+  .asy-scroll > svg { max-width: none; }
   .diagram-scroll { padding: 14px; }
   th,
   td { padding: 10px 14px; }
@@ -1151,6 +1176,8 @@ hr {
   .diagram svg { max-width: 100%; height: auto; }
   .plot-scroll { overflow: visible; }
   .plot-scroll > svg { min-width: 0 !important; max-width: 100%; height: auto; }
+  .asy-scroll { overflow: visible; }
+  .asy-scroll > svg { max-width: 100%; height: auto; }
   .plot-legend { break-inside: avoid; }
   .plot-legend mjx-container[jax="SVG"] > svg { max-width: 100%; height: auto; }
   .table-wrap { overflow: visible; }

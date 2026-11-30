@@ -69,6 +69,7 @@
         {"$ref": "#/$defs/ImageBlock"},
         {"$ref": "#/$defs/ChartBlock"},
         {"$ref": "#/$defs/PlotBlock"},
+        {"$ref": "#/$defs/AsyBlock"},
         {"$ref": "#/$defs/FormulaBlock"},
         {"$ref": "#/$defs/DiagramBlock"},
         {"$ref": "#/$defs/CompareBlock"},
@@ -231,6 +232,22 @@
               "tex": {"type": "string", "minLength": 1, "maxLength": 300, "description": "MathJax 图例公式，优先于 label"}
             }
           }
+        }
+      }
+    },
+    "AsyBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "source"],
+      "properties": {
+        "type": {"const": "asy"},
+        "title": {"$ref": "#/$defs/Label"},
+        "caption": {"$ref": "#/$defs/ShortText"},
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 6000,
+          "description": "Asymptote 源码，构建期渲染成内联 SVG。只画图：不要读写文件、取环境变量或执行系统命令；标签里的 TeX 只用数学与文本命令"
         }
       }
     },

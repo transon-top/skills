@@ -66,6 +66,26 @@ async function renderPlots(page) {
   await walk(page.blocks, '/blocks');
 }
 
+async function renderAsyFigures(page) {
+  const {ensureAsymptote, renderAsy} = await import('./asy.mjs');
+  await ensureAsymptote();
+  let index = 0;
+  const walk = async (blocks, at) => {
+    for (const [i, block] of (blocks ?? []).entries()) {
+      if (block.type === 'asy') {
+        try {
+          Object.assign(block, await renderAsy(block, index));
+          index += 1;
+        } catch (error) {
+          throw new Error(`矢量图错误（${at}/${i}/source）: ${error.message}`);
+        }
+      }
+      if (Array.isArray(block.blocks)) await walk(block.blocks, `${at}/${i}/blocks`);
+    }
+  };
+  await walk(page.blocks, '/blocks');
+}
+
 async function renderDiagrams(page) {
   const {renderDiagram} = await import('./diagrams.mjs');
   let index = 0;
@@ -351,6 +371,7 @@ async function main() {
 
   if (hasPlot) await renderPlots(page);
   if (hasBlockType(page.blocks, 'diagram')) await renderDiagrams(page);
+  if (hasBlockType(page.blocks, 'asy')) await renderAsyFigures(page);
 
   let mathDefs = '';
   if (hasFormula || hasPlotTex(page.blocks)) {

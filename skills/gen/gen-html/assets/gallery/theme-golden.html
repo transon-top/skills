@@ -652,15 +652,19 @@ td code {
 
 /* Function plots: gnuplot draws the SVG at build time with sentinel colors
    that tools/plot.mjs swaps for theme tokens, so light, dark and print all
-   follow the page. Fonts are stripped from the SVG and inherit the page. */
-.plot {
+   follow the page. Fonts are stripped from the SVG and inherit the page.
+   Asymptote figures (.asy) reuse the same card chrome with their own SVG
+   sizing. */
+.plot,
+.asy {
   margin: 28px 0;
   overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
-.plot-head {
+.plot-head,
+.asy-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -672,12 +676,14 @@ td code {
   border-bottom: 1px solid var(--line);
   font-size: 0.78rem;
 }
-.plot-title {
+.plot-title,
+.asy-title {
   min-width: 0;
   font-weight: 600;
   color: var(--text);
 }
-.plot-scroll {
+.plot-scroll,
+.asy-scroll {
   padding: 14px 16px 10px;
   overflow-x: auto;
 }
@@ -685,6 +691,16 @@ td code {
   display: block;
   width: 100%;
   height: auto;
+  font-family: var(--font);
+}
+/* Asymptote draws at its own page size; keep that width and center it, and
+   let the scroll box handle figures wider than the column. */
+.asy-scroll > svg {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
   font-family: var(--font);
 }
 /* Legend lives in the card header, right aligned, like a code block's
@@ -730,7 +746,8 @@ td code {
   display: inline-block;
   vertical-align: middle;
 }
-.plot-foot {
+.plot-foot,
+.asy-foot {
   margin: 0;
   padding: 10px 20px;
   background: #fafafa;
@@ -741,7 +758,9 @@ td code {
 }
 @media screen and (prefers-color-scheme: dark) {
   .plot-head,
-  .plot-foot { background: #0b0e14; }
+  .plot-foot,
+  .asy-head,
+  .asy-foot { background: #0b0e14; }
 }
 
 /* Diagrams: pele renders Mermaid to inline SVG at build time and reads its
@@ -1170,9 +1189,15 @@ hr {
   .flow-row { grid-template-columns: minmax(0, 1fr); text-align: center; }
   .flow-node { padding: 14px 16px; }
   .chart-figure { padding: 14px 14px 8px; }
-  .plot-scroll { padding: 14px 14px 10px; }
+  .plot-scroll,
+  .asy-scroll { padding: 14px 14px 10px; }
   .plot-head,
-  .plot-foot { padding-left: 14px; padding-right: 14px; }
+  .plot-foot,
+  .asy-head,
+  .asy-foot { padding-left: 14px; padding-right: 14px; }
+  /* Asymptote figures keep their native size on phones: shrinking a 10cm
+     ray diagram to 340px makes its labels unreadable, so the box scrolls. */
+  .asy-scroll > svg { max-width: none; }
   .diagram-scroll { padding: 14px; }
   th,
   td { padding: 10px 14px; }
@@ -1226,6 +1251,8 @@ hr {
   .diagram svg { max-width: 100%; height: auto; }
   .plot-scroll { overflow: visible; }
   .plot-scroll > svg { min-width: 0 !important; max-width: 100%; height: auto; }
+  .asy-scroll { overflow: visible; }
+  .asy-scroll > svg { max-width: 100%; height: auto; }
   .plot-legend { break-inside: avoid; }
   .plot-legend mjx-container[jax="SVG"] > svg { max-width: 100%; height: auto; }
   .table-wrap { overflow: visible; }
@@ -1295,20 +1322,26 @@ hr {
 <li class="toc-level-3"><a href="#section-19">plot · 阻尼振荡</a></li>
 <li class="toc-level-3"><a href="#section-20">plot · 二次函数（中学）</a></li>
 <li class="toc-level-3"><a href="#section-21">plot · 泰勒展开（大学）</a></li>
-<li class="toc-level-2"><a href="#section-22">图（Mermaid）</a></li>
-<li class="toc-level-3"><a href="#section-23">diagram · flowchart</a></li>
-<li class="toc-level-3"><a href="#section-24">diagram · sequence</a></li>
-<li class="toc-level-2"><a href="#section-25">数据与图表</a></li>
-<li class="toc-level-3"><a href="#section-26">stats</a></li>
-<li class="toc-level-3"><a href="#section-27">chart · bar</a></li>
-<li class="toc-level-3"><a href="#section-28">chart · line</a></li>
-<li class="toc-level-3"><a href="#section-29">chart · pie</a></li>
-<li class="toc-level-2"><a href="#section-30">对比与流程</a></li>
-<li class="toc-level-3"><a href="#section-31">compare</a></li>
-<li class="toc-level-3"><a href="#section-32">timeline</a></li>
-<li class="toc-level-3"><a href="#section-33">steps</a></li>
-<li class="toc-level-3"><a href="#section-34">todo</a></li>
-<li class="toc-level-3"><a href="#section-35">flow</a></li>
+<li class="toc-level-2"><a href="#section-22">矢量图（Asymptote）</a></li>
+<li class="toc-level-3"><a href="#section-23">asy · 斜面受力</a></li>
+<li class="toc-level-3"><a href="#section-24">asy · 凸透镜成像</a></li>
+<li class="toc-level-3"><a href="#section-25">asy · 平行板电场</a></li>
+<li class="toc-level-3"><a href="#section-26">asy · 直导线磁场</a></li>
+<li class="toc-level-3"><a href="#section-27">asy · 高考真题：平行板电场偏转（2019 全国Ⅱ卷 24）</a></li>
+<li class="toc-level-2"><a href="#section-28">图（Mermaid）</a></li>
+<li class="toc-level-3"><a href="#section-29">diagram · flowchart</a></li>
+<li class="toc-level-3"><a href="#section-30">diagram · sequence</a></li>
+<li class="toc-level-2"><a href="#section-31">数据与图表</a></li>
+<li class="toc-level-3"><a href="#section-32">stats</a></li>
+<li class="toc-level-3"><a href="#section-33">chart · bar</a></li>
+<li class="toc-level-3"><a href="#section-34">chart · line</a></li>
+<li class="toc-level-3"><a href="#section-35">chart · pie</a></li>
+<li class="toc-level-2"><a href="#section-36">对比与流程</a></li>
+<li class="toc-level-3"><a href="#section-37">compare</a></li>
+<li class="toc-level-3"><a href="#section-38">timeline</a></li>
+<li class="toc-level-3"><a href="#section-39">steps</a></li>
+<li class="toc-level-3"><a href="#section-40">todo</a></li>
+<li class="toc-level-3"><a href="#section-41">flow</a></li>
 </ol>
 </nav>
 </details>
@@ -2434,22 +2467,460 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 </div>
 <figcaption class="plot-foot">三次、五次多项式在 x=0 附近逼近 sin x；|x| 越大误差越明显，大学微积分用例</figcaption>
 </figure>
-<h2 id="section-22">图（Mermaid）</h2>
+<h2 id="section-22">矢量图（Asymptote）</h2>
+<p>asy 块的 source 是 Asymptote 源码，构建期由 asy 调 LaTeX 排标签、dvisvgm 转成内联 SVG：线条、箭头与标注位置都由代码算出，默认黑色换成正文色，亮暗与打印自动跟随。适合受力分析、光路、电场磁场线；函数曲线用 plot，流程结构用 diagram。构建机需要 asy、latex、dvisvgm。</p>
+<h3 id="section-23">asy · 斜面受力</h3>
+<figure class="asy">
+<div class="asy-head">
+<span class="asy-title">斜面受力</span>
+</div>
+<div class="asy-scroll">
+<svg class="asy-svg" role="img" aria-label="斜面受力" fill="var(--text)" version='1.1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='226.771653pt' height='163.258803pt' viewBox='56.659449 204.10831 226.771653 163.258803'>
+<defs>
+<path id='asy1-g0-18' d='M5.296139-6.01345C5.296139-7.232877 4.913574-8.416438 3.93325-8.416438C2.259527-8.416438 .478207-4.913574 .478207-2.283437C.478207-1.733499 .597758 .119552 1.853051 .119552C3.478954 .119552 5.296139-3.299626 5.296139-6.01345ZM1.673724-4.327771C1.853051-5.033126 2.10411-6.03736 2.582316-6.886177C2.976837-7.603487 3.395268-8.177335 3.921295-8.177335C4.315816-8.177335 4.578829-7.84259 4.578829-6.694894C4.578829-6.264508 4.542964-5.66675 4.196264-4.327771H1.673724ZM4.112578-3.969116C3.813699-2.797509 3.56264-2.044334 3.132254-1.291158C2.785554-.681445 2.367123-.119552 1.865006-.119552C1.494396-.119552 1.195517-.406476 1.195517-1.590037C1.195517-2.367123 1.3868-3.180075 1.578082-3.969116H4.112578Z'/>
+<path id='asy1-g0-78' d='M8.846824-6.910087C8.978331-7.424159 9.169614-7.782814 10.078207-7.81868C10.114072-7.81868 10.257534-7.830635 10.257534-8.033873C10.257534-8.16538 10.149938-8.16538 10.102117-8.16538C9.863014-8.16538 9.2533-8.141469 9.014197-8.141469H8.440349C8.272976-8.141469 8.057783-8.16538 7.890411-8.16538C7.81868-8.16538 7.675218-8.16538 7.675218-7.938232C7.675218-7.81868 7.770859-7.81868 7.854545-7.81868C8.571856-7.79477 8.619676-7.519801 8.619676-7.304608C8.619676-7.197011 8.607721-7.161146 8.571856-6.993773L7.220922-1.601993L4.662516-7.962142C4.578829-8.153425 4.566874-8.16538 4.303861-8.16538H2.84533C2.606227-8.16538 2.49863-8.16538 2.49863-7.938232C2.49863-7.81868 2.582316-7.81868 2.809465-7.81868C2.86924-7.81868 3.574595-7.81868 3.574595-7.711083C3.574595-7.687173 3.550685-7.591532 3.53873-7.555666L1.948692-1.219427C1.80523-.633624 1.518306-.382565 .729265-.3467C.669489-.3467 .549938-.334745 .549938-.119552C.549938 0 .669489 0 .705355 0C.944458 0 1.554172-.02391 1.793275-.02391H2.367123C2.534496-.02391 2.737733 0 2.905106 0C2.988792 0 3.120299 0 3.120299-.227148C3.120299-.334745 3.000747-.3467 2.952927-.3467C2.558406-.358655 2.175841-.430386 2.175841-.860772C2.175841-.956413 2.199751-1.06401 2.223661-1.159651L3.837609-7.555666C3.90934-7.436115 3.90934-7.412204 3.957161-7.304608L6.802491-.215193C6.862267-.071731 6.886177 0 6.993773 0C7.113325 0 7.12528-.035866 7.173101-.239103L8.846824-6.910087Z'/>
+<path id='asy1-g0-102' d='M5.332005-4.805978C5.571108-4.805978 5.66675-4.805978 5.66675-5.033126C5.66675-5.152677 5.571108-5.152677 5.355915-5.152677H4.387547C4.614695-6.38406 4.782067-7.232877 4.877709-7.615442C4.94944-7.902366 5.200498-8.177335 5.511333-8.177335C5.762391-8.177335 6.01345-8.069738 6.133001-7.962142C5.66675-7.914321 5.523288-7.567621 5.523288-7.364384C5.523288-7.12528 5.702615-6.981818 5.929763-6.981818C6.168867-6.981818 6.527522-7.185056 6.527522-7.639352C6.527522-8.141469 6.025405-8.416438 5.499377-8.416438C4.985305-8.416438 4.483188-8.033873 4.244085-7.567621C4.028892-7.149191 3.90934-6.718804 3.634371-5.152677H2.833375C2.606227-5.152677 2.486675-5.152677 2.486675-4.937484C2.486675-4.805978 2.558406-4.805978 2.797509-4.805978H3.56264C3.347447-3.694147 2.857285-.992279 2.582316 .286924C2.379078 1.327024 2.199751 2.199751 1.601993 2.199751C1.566127 2.199751 1.219427 2.199751 1.004234 1.972603C1.613948 1.924782 1.613948 1.398755 1.613948 1.3868C1.613948 1.147696 1.43462 1.004234 1.207472 1.004234C.968369 1.004234 .609714 1.207472 .609714 1.661768C.609714 2.175841 1.135741 2.438854 1.601993 2.438854C2.82142 2.438854 3.323537 .251059 3.455044-.3467C3.670237-1.267248 4.25604-4.447323 4.315816-4.805978H5.332005Z'/>
+<path id='asy1-g0-103' d='M4.040847-1.518306C3.993026-1.327024 3.969116-1.279203 3.813699-1.099875C3.323537-.466252 2.82142-.239103 2.450809-.239103C2.056289-.239103 1.685679-.549938 1.685679-1.374844C1.685679-2.008468 2.044334-3.347447 2.307347-3.88543C2.654047-4.554919 3.19203-5.033126 3.694147-5.033126C4.483188-5.033126 4.638605-4.052802 4.638605-3.981071L4.60274-3.813699L4.040847-1.518306ZM4.782067-4.483188C4.62665-4.829888 4.291905-5.272229 3.694147-5.272229C2.391034-5.272229 .908593-3.634371 .908593-1.853051C.908593-.609714 1.661768 0 2.426899 0C3.060523 0 3.622416-.502117 3.837609-.74122L3.574595 .334745C3.407223 .992279 3.335492 1.291158 2.905106 1.709589C2.414944 2.199751 1.960648 2.199751 1.697634 2.199751C1.338979 2.199751 1.0401 2.175841 .74122 2.080199C1.123786 1.972603 1.219427 1.637858 1.219427 1.506351C1.219427 1.315068 1.075965 1.123786 .812951 1.123786C.526027 1.123786 .215193 1.362889 .215193 1.75741C.215193 2.247572 .705355 2.438854 1.721544 2.438854C3.263761 2.438854 4.064757 1.446575 4.220174 .800996L5.547198-4.554919C5.583064-4.698381 5.583064-4.722291 5.583064-4.746202C5.583064-4.913574 5.451557-5.045081 5.272229-5.045081C4.985305-5.045081 4.817933-4.805978 4.782067-4.483188Z'/>
+<path id='asy1-g0-109' d='M2.462765-3.502864C2.486675-3.574595 2.785554-4.172354 3.227895-4.554919C3.53873-4.841843 3.945205-5.033126 4.411457-5.033126C4.889664-5.033126 5.057036-4.674471 5.057036-4.196264C5.057036-4.124533 5.057036-3.88543 4.913574-3.323537L4.614695-2.092154C4.519054-1.733499 4.291905-.848817 4.267995-.71731C4.220174-.537983 4.148443-.227148 4.148443-.179328C4.148443-.011955 4.27995 .119552 4.459278 .119552C4.817933 .119552 4.877709-.155417 4.985305-.585803L5.702615-3.443088C5.726526-3.53873 6.348194-5.033126 7.663263-5.033126C8.141469-5.033126 8.308842-4.674471 8.308842-4.196264C8.308842-3.526775 7.84259-2.223661 7.579577-1.506351C7.47198-1.219427 7.412204-1.06401 7.412204-.848817C7.412204-.310834 7.782814 .119552 8.356663 .119552C9.468493 .119552 9.886924-1.637858 9.886924-1.709589C9.886924-1.769365 9.839103-1.817186 9.767372-1.817186C9.659776-1.817186 9.647821-1.78132 9.588045-1.578082C9.313076-.621669 8.870735-.119552 8.392528-.119552C8.272976-.119552 8.081694-.131507 8.081694-.514072C8.081694-.824907 8.225156-1.207472 8.272976-1.338979C8.488169-1.912827 9.026152-3.323537 9.026152-4.016936C9.026152-4.734247 8.607721-5.272229 7.699128-5.272229C6.898132-5.272229 6.252553-4.817933 5.774346-4.112578C5.738481-4.758157 5.34396-5.272229 4.447323-5.272229C3.383313-5.272229 2.82142-4.519054 2.606227-4.220174C2.570361-4.901619 2.080199-5.272229 1.554172-5.272229C1.207472-5.272229 .932503-5.104857 .705355-4.65056C.490162-4.220174 .32279-3.490909 .32279-3.443088S.37061-3.335492 .454296-3.335492C.549938-3.335492 .561893-3.347447 .633624-3.622416C.812951-4.327771 1.0401-5.033126 1.518306-5.033126C1.793275-5.033126 1.888917-4.841843 1.888917-4.483188C1.888917-4.220174 1.769365-3.753923 1.685679-3.383313L1.350934-2.092154C1.303113-1.865006 1.171606-1.327024 1.111831-1.111831C1.028144-.800996 .896638-.239103 .896638-.179328C.896638-.011955 1.028144 .119552 1.207472 .119552C1.350934 .119552 1.518306 .047821 1.613948-.131507C1.637858-.191283 1.745455-.609714 1.80523-.848817L2.068244-1.924782L2.462765-3.502864Z'/>
+</defs>
+<g id='asy1-page1'>
+<g transform='translate(56.6594 204.108)scale(.996264)'>
+<path d='M.250937 150.813L227.371 19.6856L40.7043 150.813H.250937Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(56.6594 204.108)scale(.996264)'>
+<path d='M110.229 84.2896L137.483 68.5543L126.993 50.3846L99.7383 66.12L110.229 84.2896Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.803'/>
+</g>
+<g transform='translate(56.6594 204.108)scale(.996264)'>
+<path d='M118.611 143.731V67.3371' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(56.6594 204.108)scale(.996264)'>
+<path d='M118.611 151.259L120.628 143.731H116.593L118.611 151.259Z' fill='var(--text)'/>
+</g>
+<g transform='translate(56.6594 204.108)scale(.996264)'>
+<path d='M118.611 151.259L120.628 143.731H116.593L118.611 151.259Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<use x='166.69402' y='363.486961' xlink:href='#asy1-g0-109'/>
+<use x='176.933287' y='363.486961' xlink:href='#asy1-g0-103'/>
+<g transform='translate(56.6594 204.108)scale(.996264)'>
+<path d='M90.904 19.3478L118.611 67.3371' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(56.6594 204.108)scale(.996264)'>
+<path d='M87.1399 12.8283L89.1571 20.3564L92.6509 18.3393L87.1399 12.8283Z' fill='var(--text)'/>
+</g>
+<g transform='translate(56.6594 204.108)scale(.996264)'>
+<path d='M87.1399 12.8283L89.1571 20.3564L92.6509 18.3393L87.1399 12.8283Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<use x='133.3011' y='213.713178' xlink:href='#asy1-g0-78'/>
+<g transform='translate(56.6594 204.108)scale(.996264)'>
+<path d='M166.6 39.6305L118.611 67.3371' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(56.6594 204.108)scale(.996264)'>
+<path d='M173.119 35.8664L165.591 37.8836L167.609 41.3774L173.119 35.8664Z' fill='var(--text)'/>
+</g>
+<g transform='translate(56.6594 204.108)scale(.996264)'>
+<path d='M173.119 35.8664L165.591 37.8836L167.609 41.3774L173.119 35.8664Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<use x='232.251448' y='237.903045' xlink:href='#asy1-g0-102'/>
+<use x='99.450288' y='346.277251' xlink:href='#asy1-g0-18'/>
+</g>
+</svg></div>
+<figcaption class="asy-foot">倾角 θ=30°；重力 mg 竖直向下，支持力 N 垂直斜面，摩擦力 f 沿斜面向上</figcaption>
+</figure>
+<h3 id="section-24">asy · 凸透镜成像</h3>
+<figure class="asy">
+<div class="asy-head">
+<span class="asy-title">凸透镜成像</span>
+</div>
+<div class="asy-scroll">
+<svg class="asy-svg" role="img" aria-label="凸透镜成像" fill="var(--text)" version='1.1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='283.464567pt' height='125.841055pt' viewBox='190.953436 116.778795 283.464567 125.841055'>
+<defs>
+<path id='asy2-g0-48' d='M2.11208-3.777833C2.15193-3.881445 2.183811-3.937235 2.183811-4.016936C2.183811-4.27995 1.944707-4.455293 1.721544-4.455293C1.40274-4.455293 1.315068-4.176339 1.283188-4.064757L.270984-.629639C.239103-.533998 .239103-.510087 .239103-.502117C.239103-.430386 .286924-.414446 .366625-.390535C.510087-.326775 .526027-.326775 .541968-.326775C.565878-.326775 .613699-.326775 .669489-.462267L2.11208-3.777833Z'/>
+<path id='asy2-g1-70' d='M3.550685-3.897385H4.698381C5.606974-3.897385 5.678705-3.694147 5.678705-3.347447C5.678705-3.19203 5.654795-3.024658 5.595019-2.761644C5.571108-2.713823 5.559153-2.654047 5.559153-2.630137C5.559153-2.546451 5.606974-2.49863 5.69066-2.49863C5.786301-2.49863 5.798257-2.546451 5.846077-2.737733L6.539477-5.523288C6.539477-5.571108 6.503611-5.642839 6.419925-5.642839C6.312329-5.642839 6.300374-5.595019 6.252553-5.391781C6.001494-4.495143 5.762391-4.244085 4.722291-4.244085H3.634371L4.411457-7.340473C4.519054-7.758904 4.542964-7.79477 5.033126-7.79477H6.635118C8.129514-7.79477 8.344707-7.352428 8.344707-6.503611C8.344707-6.43188 8.344707-6.168867 8.308842-5.858032C8.296887-5.810212 8.272976-5.654795 8.272976-5.606974C8.272976-5.511333 8.332752-5.475467 8.404483-5.475467C8.488169-5.475467 8.53599-5.523288 8.5599-5.738481L8.810959-7.830635C8.810959-7.866501 8.834869-7.986052 8.834869-8.009963C8.834869-8.141469 8.727273-8.141469 8.51208-8.141469H2.84533C2.618182-8.141469 2.49863-8.141469 2.49863-7.926276C2.49863-7.79477 2.582316-7.79477 2.785554-7.79477C3.526775-7.79477 3.526775-7.711083 3.526775-7.579577C3.526775-7.519801 3.514819-7.47198 3.478954-7.340473L1.865006-.884682C1.75741-.466252 1.733499-.3467 .896638-.3467C.669489-.3467 .549938-.3467 .549938-.131507C.549938 0 .657534 0 .729265 0C.956413 0 1.195517-.02391 1.422665-.02391H2.976837C3.239851-.02391 3.526775 0 3.789788 0C3.897385 0 4.040847 0 4.040847-.215193C4.040847-.3467 3.969116-.3467 3.706102-.3467C2.761644-.3467 2.737733-.430386 2.737733-.609714C2.737733-.669489 2.761644-.765131 2.785554-.848817L3.550685-3.897385Z'/>
+<path id='asy2-g1-104' d='M3.359402-7.998007C3.371357-8.045828 3.395268-8.117559 3.395268-8.177335C3.395268-8.296887 3.275716-8.296887 3.251806-8.296887C3.239851-8.296887 2.654047-8.249066 2.594271-8.237111C2.391034-8.225156 2.211706-8.201245 1.996513-8.18929C1.697634-8.16538 1.613948-8.153425 1.613948-7.938232C1.613948-7.81868 1.709589-7.81868 1.876961-7.81868C2.462765-7.81868 2.47472-7.711083 2.47472-7.591532C2.47472-7.519801 2.450809-7.424159 2.438854-7.388294L.705355-.466252C.657534-.286924 .657534-.263014 .657534-.191283C.657534 .071731 .860772 .119552 .980324 .119552C1.183562 .119552 1.338979-.035866 1.398755-.167372L1.936737-2.331258C1.996513-2.594271 2.068244-2.84533 2.12802-3.108344C2.259527-3.610461 2.259527-3.622416 2.486675-3.969116S3.251806-5.033126 4.172354-5.033126C4.65056-5.033126 4.817933-4.674471 4.817933-4.196264C4.817933-3.526775 4.351681-2.223661 4.088667-1.506351C3.981071-1.219427 3.921295-1.06401 3.921295-.848817C3.921295-.310834 4.291905 .119552 4.865753 .119552C5.977584 .119552 6.396015-1.637858 6.396015-1.709589C6.396015-1.769365 6.348194-1.817186 6.276463-1.817186C6.168867-1.817186 6.156912-1.78132 6.097136-1.578082C5.822167-.621669 5.379826-.119552 4.901619-.119552C4.782067-.119552 4.590785-.131507 4.590785-.514072C4.590785-.824907 4.734247-1.207472 4.782067-1.338979C4.99726-1.912827 5.535243-3.323537 5.535243-4.016936C5.535243-4.734247 5.116812-5.272229 4.208219-5.272229C3.526775-5.272229 2.929016-4.94944 2.438854-4.327771L3.359402-7.998007Z'/>
+</defs>
+<g id='asy2-page1'>
+<g transform='translate(190.953 116.779)scale(.996264)'>
+<path d='M.250937 63.1565H269.846' fill='none' stroke='#808080' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(190.953 116.779)scale(.996264)'>
+<path d='M137.744 63.1565C137.744 28.4147 136.537 .250938 135.049 .250937C133.56 .250937 132.353 28.4147 132.353 63.1565S133.56 126.062 135.049 126.062C136.537 126.062 137.744 97.8983 137.744 63.1565Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(190.953 116.779)scale(.996264)'>
+<circle cx='90.116' cy='63.1565' fill='var(--text)' r='1.50562'/>
+</g>
+<g transform='translate(190.953 116.779)scale(.996264)'>
+<circle cx='179.981' cy='63.1565' fill='var(--text)' r='1.50562'/>
+</g>
+<use x='276.134767' y='195.882582' xlink:href='#asy2-g1-70'/>
+<use x='364.266569' y='196.47951' xlink:href='#asy2-g1-70'/>
+<use x='373.470184' y='192.141074' xlink:href='#asy2-g0-48'/>
+<g transform='translate(190.953 116.779)scale(.996264)'>
+<path d='M67.6497 49.6767V63.1565' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='1.2045'/>
+</g>
+<g transform='translate(190.953 116.779)scale(.996264)'>
+<path d='M67.6497 36.197L64.0378 49.6767H71.2616L67.6497 36.197Z' fill='var(--text)'/>
+</g>
+<g transform='translate(190.953 116.779)scale(.996264)'>
+<path d='M67.6497 36.197L64.0378 49.6767H71.2616L67.6497 36.197Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='1.2045'/>
+</g>
+<use x='248.01825' y='156.931602' xlink:href='#asy2-g1-104'/>
+<g transform='translate(190.953 116.779)scale(.996264)'>
+<path d='M263.391 113.202L135.049 36.197H67.6497' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(190.953 116.779)scale(.996264)'>
+<path d='M269.846 117.076L264.429 111.473L262.353 114.932L269.846 117.076Z' fill='var(--text)'/>
+</g>
+<g transform='translate(190.953 116.779)scale(.996264)'>
+<path d='M269.846 117.076L264.429 111.473L262.353 114.932L269.846 117.076Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(190.953 116.779)scale(.996264)'>
+<path d='M262.856 114.28L135.049 63.1565L67.6497 36.197' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(190.953 116.779)scale(.996264)'>
+<path d='M269.846 117.076L263.606 112.407L262.107 116.153L269.846 117.076Z' fill='var(--text)'/>
+</g>
+<g transform='translate(190.953 116.779)scale(.996264)'>
+<path d='M269.846 117.076L263.606 112.407L262.107 116.153L269.846 117.076Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(190.953 116.779)scale(.996264)'>
+<path d='M262.318 117.076H135.049L67.6497 36.197' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(190.953 116.779)scale(.996264)'>
+<path d='M269.846 117.076L262.318 115.058V119.093L269.846 117.076Z' fill='var(--text)'/>
+</g>
+<g transform='translate(190.953 116.779)scale(.996264)'>
+<path d='M269.846 117.076L262.318 115.058V119.093L269.846 117.076Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(190.953 116.779)scale(.996264)'>
+<path d='M269.846 63.1565V117.076' fill='none' stroke='var(--text)' stroke-dasharray='4.14762,4.14762' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<use x='463.392679' y='237.740051' xlink:href='#asy2-g1-104'/>
+<use x='470.131234' y='233.401615' xlink:href='#asy2-g0-48'/>
+</g>
+</svg></div>
+<figcaption class="asy-foot">物距 u=1.5f，像距 v=3f；三条特殊光线交于倒立、放大 2 倍的像点</figcaption>
+</figure>
+<h3 id="section-25">asy · 平行板电场</h3>
+<figure class="asy">
+<div class="asy-head">
+<span class="asy-title">平行板电场</span>
+</div>
+<div class="asy-scroll">
+<svg class="asy-svg" role="img" aria-label="平行板电场" fill="var(--text)" version='1.1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='226.771654pt' height='238.971074pt' viewBox='62.457294 184.939819 226.771654 238.971074'>
+<defs>
+<path id='asy3-g0-0' d='M7.878456-2.749689C8.081694-2.749689 8.296887-2.749689 8.296887-2.988792S8.081694-3.227895 7.878456-3.227895H1.41071C1.207472-3.227895 .992279-3.227895 .992279-2.988792S1.207472-2.749689 1.41071-2.749689H7.878456Z'/>
+<path id='asy3-g1-43' d='M4.770112-2.761644H8.069738C8.237111-2.761644 8.452304-2.761644 8.452304-2.976837C8.452304-3.203985 8.249066-3.203985 8.069738-3.203985H4.770112V-6.503611C4.770112-6.670984 4.770112-6.886177 4.554919-6.886177C4.327771-6.886177 4.327771-6.682939 4.327771-6.503611V-3.203985H1.028144C.860772-3.203985 .645579-3.203985 .645579-2.988792C.645579-2.761644 .848817-2.761644 1.028144-2.761644H4.327771V.537983C4.327771 .705355 4.327771 .920548 4.542964 .920548C4.770112 .920548 4.770112 .71731 4.770112 .537983V-2.761644Z'/>
+</defs>
+<g id='asy3-page1'>
+<g transform='translate(62.4573 184.94)scale(.996264)'>
+<path d='M6.07052 239.265V23.8812' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='1.2045'/>
+</g>
+<g transform='translate(62.4573 184.94)scale(.996264)'>
+<path d='M221.454 239.265V23.8812' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='1.2045'/>
+</g>
+<use x='63.956635' y='193.432222' xlink:href='#asy3-g1-43'/>
+<use x='278.438765' y='193.349175' xlink:href='#asy3-g0-0'/>
+<g transform='translate(62.4573 184.94)scale(.996264)'>
+<path d='M6.07052 212.342H221.454' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(62.4573 184.94)scale(.996264)'>
+<path d='M117.526 212.342L109.998 210.325V214.359L117.526 212.342Z' fill='var(--text)'/>
+</g>
+<g transform='translate(62.4573 184.94)scale(.996264)'>
+<path d='M117.526 212.342L109.998 210.325V214.359L117.526 212.342Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(62.4573 184.94)scale(.996264)'>
+<path d='M6.07052 185.419H221.454' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(62.4573 184.94)scale(.996264)'>
+<path d='M117.526 185.419L109.998 183.402V187.436L117.526 185.419Z' fill='var(--text)'/>
+</g>
+<g transform='translate(62.4573 184.94)scale(.996264)'>
+<path d='M117.526 185.419L109.998 183.402V187.436L117.526 185.419Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(62.4573 184.94)scale(.996264)'>
+<path d='M6.07052 158.496H221.454' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(62.4573 184.94)scale(.996264)'>
+<path d='M117.526 158.496L109.998 156.479V160.513L117.526 158.496Z' fill='var(--text)'/>
+</g>
+<g transform='translate(62.4573 184.94)scale(.996264)'>
+<path d='M117.526 158.496L109.998 156.479V160.513L117.526 158.496Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(62.4573 184.94)scale(.996264)'>
+<path d='M6.07052 131.573H221.454' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(62.4573 184.94)scale(.996264)'>
+<path d='M117.526 131.573L109.998 129.556V133.59L117.526 131.573Z' fill='var(--text)'/>
+</g>
+<g transform='translate(62.4573 184.94)scale(.996264)'>
+<path d='M117.526 131.573L109.998 129.556V133.59L117.526 131.573Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(62.4573 184.94)scale(.996264)'>
+<path d='M6.07052 104.65H221.454' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(62.4573 184.94)scale(.996264)'>
+<path d='M117.526 104.65L109.998 102.633V106.667L117.526 104.65Z' fill='var(--text)'/>
+</g>
+<g transform='translate(62.4573 184.94)scale(.996264)'>
+<path d='M117.526 104.65L109.998 102.633V106.667L117.526 104.65Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(62.4573 184.94)scale(.996264)'>
+<path d='M6.07052 77.7272H221.454' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(62.4573 184.94)scale(.996264)'>
+<path d='M117.526 77.7272L109.998 75.71V79.7443L117.526 77.7272Z' fill='var(--text)'/>
+</g>
+<g transform='translate(62.4573 184.94)scale(.996264)'>
+<path d='M117.526 77.7272L109.998 75.71V79.7443L117.526 77.7272Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(62.4573 184.94)scale(.996264)'>
+<path d='M6.07052 50.8042H221.454' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(62.4573 184.94)scale(.996264)'>
+<path d='M117.526 50.8042L109.998 48.7871V52.8214L117.526 50.8042Z' fill='var(--text)'/>
+</g>
+<g transform='translate(62.4573 184.94)scale(.996264)'>
+<path d='M117.526 50.8042L109.998 48.7871V52.8214L117.526 50.8042Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+</g>
+</svg></div>
+<figcaption class="asy-foot">左极板带正电、右极板带负电；极板间是匀强电场，电场线从正极板指向负极板</figcaption>
+</figure>
+<h3 id="section-26">asy · 直导线磁场</h3>
+<figure class="asy">
+<div class="asy-head">
+<span class="asy-title">直导线磁场</span>
+</div>
+<div class="asy-scroll">
+<svg class="asy-svg" role="img" aria-label="直导线磁场" fill="var(--text)" version='1.1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='170.07874pt' height='170.07874pt' viewBox='141.448819 138.897638 170.07874 170.07874'>
+<defs>
+<path id='asy4-g0-73' d='M4.399502-7.280697C4.507098-7.699128 4.531009-7.81868 5.403736-7.81868C5.66675-7.81868 5.762391-7.81868 5.762391-8.045828C5.762391-8.16538 5.630884-8.16538 5.595019-8.16538C5.379826-8.16538 5.116812-8.141469 4.901619-8.141469H3.431133C3.19203-8.141469 2.917061-8.16538 2.677958-8.16538C2.582316-8.16538 2.450809-8.16538 2.450809-7.938232C2.450809-7.81868 2.546451-7.81868 2.785554-7.81868C3.526775-7.81868 3.526775-7.723039 3.526775-7.591532C3.526775-7.507846 3.502864-7.436115 3.478954-7.328518L1.865006-.884682C1.75741-.466252 1.733499-.3467 .860772-.3467C.597758-.3467 .490162-.3467 .490162-.119552C.490162 0 .609714 0 .669489 0C.884682 0 1.147696-.02391 1.362889-.02391H2.833375C3.072478-.02391 3.335492 0 3.574595 0C3.670237 0 3.813699 0 3.813699-.215193C3.813699-.3467 3.741968-.3467 3.478954-.3467C2.737733-.3467 2.737733-.442341 2.737733-.585803C2.737733-.609714 2.737733-.669489 2.785554-.860772L4.399502-7.280697Z'/>
+</defs>
+<g id='asy4-page1'>
+<g transform='translate(141.449 138.898)scale(.996264)'>
+<circle cx='85.3583' cy='85.3583' fill='var(--text)' r='1.50562'/>
+</g>
+<use x='213.848444' y='238.587155' xlink:href='#asy4-g0-73'/>
+<g transform='translate(141.449 138.898)scale(.996264)'>
+<path d='M113.727 85.3583C113.727 69.6904 101.026 56.9892 85.3583 56.9892C69.6904 56.9892 56.9892 69.6904 56.9892 85.3583C56.9892 101.026 69.6904 113.727 85.3583 113.727C101.026 113.727 113.727 101.026 113.727 85.3583Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(141.449 138.898)scale(.996264)'>
+<path d='M94.1272 58.3704C96.2639 59.7319 98.185 61.3617 99.856 63.201L101.966 59.983C99.4676 59.086 96.8307 58.5343 94.1272 58.3704Z' fill='var(--text)'/>
+</g>
+<g transform='translate(141.449 138.898)scale(.996264)'>
+<path d='M94.1272 58.3704C96.2639 59.7319 98.185 61.3617 99.856 63.201L101.966 59.983C99.4676 59.086 96.8307 58.5343 94.1272 58.3704Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(141.449 138.898)scale(.996264)'>
+<path d='M142.096 85.3583C142.096 54.0226 116.694 28.62 85.3583 28.62S28.62 54.0226 28.62 85.3583S54.0226 142.096 85.3583 142.096S142.096 116.694 142.096 85.3583Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(141.449 138.898)scale(.996264)'>
+<path d='M102.896 31.3824C105.056 32.7709 107.104 34.2966 109.032 35.9444L110.742 32.3824C108.169 31.8691 105.548 31.5325 102.896 31.3824Z' fill='var(--text)'/>
+</g>
+<g transform='translate(141.449 138.898)scale(.996264)'>
+<path d='M102.896 31.3824C105.056 32.7709 107.104 34.2966 109.032 35.9444L110.742 32.3824C108.169 31.8691 105.548 31.5325 102.896 31.3824Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(141.449 138.898)scale(.996264)'>
+<path d='M170.466 85.3583C170.466 38.3548 132.362 .250938 85.3583 .250937C38.3548 .250937 .250937 38.3548 .250937 85.3583C.250937 132.362 38.3548 170.466 85.3583 170.466C132.362 170.466 170.466 132.362 170.466 85.3583Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(141.449 138.898)scale(.996264)'>
+<path d='M111.665 4.39454C113.831 5.79183 115.923 7.28131 117.936 8.85607L119.497 5.19388C116.912 4.80764 114.299 4.53976 111.665 4.39454Z' fill='var(--text)'/>
+</g>
+<g transform='translate(141.449 138.898)scale(.996264)'>
+<path d='M111.665 4.39454C113.831 5.79183 115.923 7.28131 117.936 8.85607L119.497 5.19388C116.912 4.80764 114.299 4.53976 111.665 4.39454Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+</g>
+</svg></div>
+<figcaption class="asy-foot">电流垂直纸面向外；磁感线是以导线为圆心的同心圆，方向由右手螺旋定则决定</figcaption>
+</figure>
+<h3 id="section-27">asy · 高考真题：平行板电场偏转（2019 全国Ⅱ卷 24）</h3>
+<figure class="asy">
+<div class="asy-head">
+<span class="asy-title">高考真题：平行板电场偏转</span>
+</div>
+<div class="asy-scroll">
+<svg class="asy-svg" role="img" aria-label="高考真题：平行板电场偏转" fill="var(--text)" version='1.1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='311.811023pt' height='166.351418pt' viewBox='100.972067 136.452828 311.811023 166.351418'>
+<defs>
+<path id='asy5-g0-71' d='M8.918555-8.308842C8.918555-8.416438 8.834869-8.416438 8.810959-8.416438S8.739228-8.416438 8.643587-8.296887L7.81868-7.304608C7.758904-7.400249 7.519801-7.81868 7.053549-8.093649C6.539477-8.416438 6.025405-8.416438 5.846077-8.416438C3.287671-8.416438 .597758-5.810212 .597758-2.988792C.597758-1.016189 1.960648 .251059 3.753923 .251059C4.614695 .251059 5.702615-.035866 6.300374-.789041C6.43188-.334745 6.694894-.011955 6.77858-.011955C6.838356-.011955 6.850311-.047821 6.862267-.047821C6.874222-.071731 6.969863-.490162 7.029639-.705355L7.220922-1.470486C7.316563-1.865006 7.364384-2.032379 7.44807-2.391034C7.567621-2.84533 7.591532-2.881196 8.249066-2.893151C8.296887-2.893151 8.440349-2.893151 8.440349-3.120299C8.440349-3.239851 8.320797-3.239851 8.284932-3.239851C8.081694-3.239851 7.854545-3.21594 7.639352-3.21594H6.993773C6.491656-3.21594 5.965629-3.239851 5.475467-3.239851C5.36787-3.239851 5.224408-3.239851 5.224408-3.024658C5.224408-2.905106 5.32005-2.905106 5.32005-2.893151H5.618929C6.563387-2.893151 6.563387-2.797509 6.563387-2.618182C6.563387-2.606227 6.336239-1.398755 6.109091-1.0401C5.654795-.37061 4.710336-.095641 4.004981-.095641C3.084433-.095641 1.590037-.573848 1.590037-2.642092C1.590037-3.443088 1.876961-5.272229 3.036613-6.623163C3.789788-7.483935 4.901619-8.069738 5.953674-8.069738C7.364384-8.069738 7.866501-6.862267 7.866501-5.762391C7.866501-5.571108 7.81868-5.308095 7.81868-5.140722C7.81868-5.033126 7.938232-5.033126 7.974097-5.033126C8.105604-5.033126 8.117559-5.045081 8.16538-5.260274L8.918555-8.308842Z'/>
+<path id='asy5-g0-80' d='M3.53873-3.801743H5.547198C7.197011-3.801743 8.846824-5.021171 8.846824-6.38406C8.846824-7.316563 8.057783-8.16538 6.551432-8.16538H2.857285C2.630137-8.16538 2.52254-8.16538 2.52254-7.938232C2.52254-7.81868 2.630137-7.81868 2.809465-7.81868C3.53873-7.81868 3.53873-7.723039 3.53873-7.591532C3.53873-7.567621 3.53873-7.49589 3.490909-7.316563L1.876961-.884682C1.769365-.466252 1.745455-.3467 .908593-.3467C.681445-.3467 .561893-.3467 .561893-.131507C.561893 0 .669489 0 .74122 0C.968369 0 1.207472-.02391 1.43462-.02391H2.833375C3.060523-.02391 3.311582 0 3.53873 0C3.634371 0 3.765878 0 3.765878-.227148C3.765878-.3467 3.658281-.3467 3.478954-.3467C2.761644-.3467 2.749689-.430386 2.749689-.549938C2.749689-.609714 2.761644-.6934 2.773599-.753176L3.53873-3.801743ZM4.399502-7.352428C4.507098-7.79477 4.554919-7.81868 5.021171-7.81868H6.204732C7.10137-7.81868 7.84259-7.531756 7.84259-6.635118C7.84259-6.324284 7.687173-5.308095 7.137235-4.758157C6.933998-4.542964 6.360149-4.088667 5.272229-4.088667H3.58655L4.399502-7.352428Z'/>
+<path id='asy5-g0-81' d='M5.092902-.071731C7.149191-.896638 8.679452-3.072478 8.679452-5.236364C8.679452-7.208966 7.388294-8.416438 5.71457-8.416438C3.156164-8.416438 .573848-5.66675 .573848-2.905106C.573848-1.028144 1.817186 .251059 3.550685 .251059C3.957161 .251059 4.351681 .191283 4.734247 .071731C4.662516 .789041 4.662516 .848817 4.662516 1.075965C4.662516 1.422665 4.662516 2.319303 5.618929 2.319303C7.041594 2.319303 7.567621 .083686 7.567621 .011955S7.519801-.107597 7.460025-.107597C7.388294-.107597 7.364384-.047821 7.328518 .083686C7.065504 .836862 6.443836 1.267248 5.917808 1.267248C5.308095 1.267248 5.152677 .848817 5.092902-.071731ZM2.940971-.131507C1.996513-.454296 1.542217-1.446575 1.542217-2.546451C1.542217-3.383313 1.853051-4.97335 2.642092-6.180822C3.526775-7.543711 4.710336-8.153425 5.642839-8.153425C6.886177-8.153425 7.723039-7.149191 7.723039-5.595019C7.723039-4.710336 7.304608-1.745455 5.057036-.430386C4.99726-1.0401 4.829888-1.75741 4.040847-1.75741C3.395268-1.75741 2.84533-1.111831 2.84533-.526027C2.84533-.394521 2.893151-.215193 2.940971-.131507ZM4.758157-.274969C4.327771-.083686 3.957161-.011955 3.622416-.011955C3.502864-.011955 3.084433-.011955 3.084433-.537983C3.084433-.968369 3.502864-1.518306 4.040847-1.518306C4.638605-1.518306 4.770112-1.111831 4.770112-.514072C4.770112-.442341 4.770112-.3467 4.758157-.274969Z'/>
+<path id='asy5-g0-100' d='M6.01345-7.998007C6.025405-8.045828 6.049315-8.117559 6.049315-8.177335C6.049315-8.296887 5.929763-8.296887 5.905853-8.296887C5.893898-8.296887 5.308095-8.249066 5.248319-8.237111C5.045081-8.225156 4.865753-8.201245 4.65056-8.18929C4.351681-8.16538 4.267995-8.153425 4.267995-7.938232C4.267995-7.81868 4.363636-7.81868 4.531009-7.81868C5.116812-7.81868 5.128767-7.711083 5.128767-7.591532C5.128767-7.519801 5.104857-7.424159 5.092902-7.388294L4.363636-4.483188C4.23213-4.794022 3.90934-5.272229 3.287671-5.272229C1.936737-5.272229 .478207-3.526775 .478207-1.75741C.478207-.573848 1.171606 .119552 1.984558 .119552C2.642092 .119552 3.203985-.394521 3.53873-.789041C3.658281-.083686 4.220174 .119552 4.578829 .119552S5.224408-.095641 5.439601-.526027C5.630884-.932503 5.798257-1.661768 5.798257-1.709589C5.798257-1.769365 5.750436-1.817186 5.678705-1.817186C5.571108-1.817186 5.559153-1.75741 5.511333-1.578082C5.332005-.872727 5.104857-.119552 4.614695-.119552C4.267995-.119552 4.244085-.430386 4.244085-.669489C4.244085-.71731 4.244085-.968369 4.327771-1.303113L6.01345-7.998007ZM3.598506-1.422665C3.53873-1.219427 3.53873-1.195517 3.371357-.968369C3.108344-.633624 2.582316-.119552 2.020423-.119552C1.530262-.119552 1.255293-.561893 1.255293-1.267248C1.255293-1.924782 1.625903-3.263761 1.853051-3.765878C2.259527-4.60274 2.82142-5.033126 3.287671-5.033126C4.076712-5.033126 4.23213-4.052802 4.23213-3.957161C4.23213-3.945205 4.196264-3.789788 4.184309-3.765878L3.598506-1.422665Z'/>
+<path id='asy5-g0-104' d='M3.359402-7.998007C3.371357-8.045828 3.395268-8.117559 3.395268-8.177335C3.395268-8.296887 3.275716-8.296887 3.251806-8.296887C3.239851-8.296887 2.654047-8.249066 2.594271-8.237111C2.391034-8.225156 2.211706-8.201245 1.996513-8.18929C1.697634-8.16538 1.613948-8.153425 1.613948-7.938232C1.613948-7.81868 1.709589-7.81868 1.876961-7.81868C2.462765-7.81868 2.47472-7.711083 2.47472-7.591532C2.47472-7.519801 2.450809-7.424159 2.438854-7.388294L.705355-.466252C.657534-.286924 .657534-.263014 .657534-.191283C.657534 .071731 .860772 .119552 .980324 .119552C1.183562 .119552 1.338979-.035866 1.398755-.167372L1.936737-2.331258C1.996513-2.594271 2.068244-2.84533 2.12802-3.108344C2.259527-3.610461 2.259527-3.622416 2.486675-3.969116S3.251806-5.033126 4.172354-5.033126C4.65056-5.033126 4.817933-4.674471 4.817933-4.196264C4.817933-3.526775 4.351681-2.223661 4.088667-1.506351C3.981071-1.219427 3.921295-1.06401 3.921295-.848817C3.921295-.310834 4.291905 .119552 4.865753 .119552C5.977584 .119552 6.396015-1.637858 6.396015-1.709589C6.396015-1.769365 6.348194-1.817186 6.276463-1.817186C6.168867-1.817186 6.156912-1.78132 6.097136-1.578082C5.822167-.621669 5.379826-.119552 4.901619-.119552C4.782067-.119552 4.590785-.131507 4.590785-.514072C4.590785-.824907 4.734247-1.207472 4.782067-1.338979C4.99726-1.912827 5.535243-3.323537 5.535243-4.016936C5.535243-4.734247 5.116812-5.272229 4.208219-5.272229C3.526775-5.272229 2.929016-4.94944 2.438854-4.327771L3.359402-7.998007Z'/>
+<path id='asy5-g0-118' d='M5.463512-4.471233C5.463512-5.224408 5.080946-5.272229 4.985305-5.272229C4.698381-5.272229 4.435367-4.985305 4.435367-4.746202C4.435367-4.60274 4.519054-4.519054 4.566874-4.471233C4.686426-4.363636 4.99726-4.040847 4.99726-3.419178C4.99726-2.917061 4.27995-.119552 2.84533-.119552C2.116065-.119552 1.972603-.729265 1.972603-1.171606C1.972603-1.769365 2.247572-2.606227 2.570361-3.466999C2.761644-3.957161 2.809465-4.076712 2.809465-4.315816C2.809465-4.817933 2.450809-5.272229 1.865006-5.272229C.765131-5.272229 .32279-3.53873 .32279-3.443088C.32279-3.395268 .37061-3.335492 .454296-3.335492C.561893-3.335492 .573848-3.383313 .621669-3.550685C.908593-4.578829 1.374844-5.033126 1.829141-5.033126C1.936737-5.033126 2.139975-5.033126 2.139975-4.638605C2.139975-4.327771 2.008468-3.981071 1.829141-3.526775C1.255293-1.996513 1.255293-1.625903 1.255293-1.338979C1.255293-1.075965 1.291158-.585803 1.661768-.251059C2.092154 .119552 2.689913 .119552 2.797509 .119552C4.782067 .119552 5.463512-3.789788 5.463512-4.471233Z'/>
+<path id='asy5-g1-48' d='M3.897385-2.542466C3.897385-3.395268 3.809714-3.913325 3.5467-4.423412C3.196015-5.124782 2.550436-5.300125 2.11208-5.300125C1.107846-5.300125 .74122-4.550934 .629639-4.327771C.342715-3.745953 .326775-2.956912 .326775-2.542466C.326775-2.016438 .350685-1.211457 .73325-.573848C1.099875 .01594 1.689664 .167372 2.11208 .167372C2.494645 .167372 3.180075 .047821 3.57858-.74122C3.873474-1.315068 3.897385-2.024408 3.897385-2.542466ZM2.11208-.055791C1.841096-.055791 1.291158-.183313 1.123786-1.020174C1.036115-1.474471 1.036115-2.223661 1.036115-2.638107C1.036115-3.188045 1.036115-3.745953 1.123786-4.184309C1.291158-4.99726 1.912827-5.076961 2.11208-5.076961C2.383064-5.076961 2.933001-4.941469 3.092403-4.216189C3.188045-3.777833 3.188045-3.180075 3.188045-2.638107C3.188045-2.16787 3.188045-1.45056 3.092403-1.004234C2.925031-.167372 2.375093-.055791 2.11208-.055791Z'/>
+</defs>
+<g id='asy5-page1'>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M75.651 65.7133V11.3989' fill='none' stroke='#8c8c8c' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M75.651 73.2414L77.6681 65.7133H73.6338L75.651 73.2414Z' fill='#8c8c8c'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M75.651 73.2414L77.6681 65.7133H73.6338L75.651 73.2414Z' fill='none' stroke='#8c8c8c' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M75.651 100.095V154.41' fill='none' stroke='#8c8c8c' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M75.651 92.5672L73.6338 100.095H77.6681L75.651 92.5672Z' fill='#8c8c8c'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M75.651 92.5672L73.6338 100.095H77.6681L75.651 92.5672Z' fill='none' stroke='#8c8c8c' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M129.763 65.7133V11.3989' fill='none' stroke='#8c8c8c' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M129.763 73.2414L131.78 65.7133H127.746L129.763 73.2414Z' fill='#8c8c8c'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M129.763 73.2414L131.78 65.7133H127.746L129.763 73.2414Z' fill='none' stroke='#8c8c8c' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M129.763 100.095V154.41' fill='none' stroke='#8c8c8c' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M129.763 92.5672L127.746 100.095H131.78L129.763 92.5672Z' fill='#8c8c8c'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M129.763 92.5672L127.746 100.095H131.78L129.763 92.5672Z' fill='none' stroke='#8c8c8c' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M183.875 65.7133V11.3989' fill='none' stroke='#8c8c8c' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M183.875 73.2414L185.893 65.7133H181.858L183.875 73.2414Z' fill='#8c8c8c'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M183.875 73.2414L185.893 65.7133H181.858L183.875 73.2414Z' fill='none' stroke='#8c8c8c' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M183.875 100.095V154.41' fill='none' stroke='#8c8c8c' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M183.875 92.5672L181.858 100.095H185.893L183.875 92.5672Z' fill='#8c8c8c'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M183.875 92.5672L181.858 100.095H185.893L183.875 92.5672Z' fill='none' stroke='#8c8c8c' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M237.988 65.7133V11.3989' fill='none' stroke='#8c8c8c' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M237.988 73.2414L240.005 65.7133H235.97L237.988 73.2414Z' fill='#8c8c8c'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M237.988 73.2414L240.005 65.7133H235.97L237.988 73.2414Z' fill='none' stroke='#8c8c8c' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M237.988 100.095V154.41' fill='none' stroke='#8c8c8c' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M237.988 92.5672L235.97 100.095H240.005L237.988 92.5672Z' fill='#8c8c8c'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M237.988 92.5672L235.97 100.095H240.005L237.988 92.5672Z' fill='none' stroke='#8c8c8c' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M44.7297 5.60113H276.639' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='1.2045'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M44.7297 160.207H276.639' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='1.2045'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M44.7297 82.9043H276.639' fill='none' stroke='var(--text)' stroke-dasharray='4.06859,4.06859' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<use x='125.068514' y='146.057691' xlink:href='#asy5-g0-80'/>
+<use x='125.00599' y='223.072049' xlink:href='#asy5-g0-71'/>
+<use x='124.968365' y='298.92417' xlink:href='#asy5-g0-81'/>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M17.6736 59.5111V75.3762' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M17.6736 51.983L15.6565 59.5111H19.6908L17.6736 51.983Z' fill='var(--text)'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M17.6736 51.983L15.6565 59.5111H19.6908L17.6736 51.983Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M17.6736 82.9043L19.6908 75.3762H15.6565L17.6736 82.9043Z' fill='var(--text)'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M17.6736 82.9043L19.6908 75.3762H15.6565L17.6736 82.9043Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<use x='102.471399' y='207.735594' xlink:href='#asy5-g0-104'/>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M295.965 13.1293V152.679' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M295.965 5.60113L293.948 13.1292L297.982 13.1293L295.965 5.60113Z' fill='var(--text)'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M295.965 5.60113L293.948 13.1292L297.982 13.1293L295.965 5.60113Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M295.965 160.207L297.982 152.679H293.948L295.965 160.207Z' fill='var(--text)'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M295.965 160.207L297.982 152.679H293.948L295.965 160.207Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<use x='405.208708' y='223.138466' xlink:href='#asy5-g0-100'/>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M52.6622 51.983H25.4039' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M60.1904 51.983L52.6622 49.9659V54.0002L60.1904 51.983Z' fill='var(--text)'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M60.1904 51.983L52.6622 49.9659V54.0002L60.1904 51.983Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='0.501875'/>
+</g>
+<use x='138.417352' y='175.8596' xlink:href='#asy5-g0-118'/>
+<use x='144.076622' y='177.652863' xlink:href='#asy5-g1-48'/>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<circle cx='44.7297' cy='51.983' fill='var(--text)' r='1.50562'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M44.7297 51.983C45.3739 51.983 46.0181 51.9859 46.6623 51.9916S47.9507 52.0059 48.5949 52.0174C49.2391 52.0288 49.8833 52.0432 50.5275 52.0603C51.1717 52.0775 51.8159 52.0976 52.46 52.1205C53.1043 52.1434 53.7485 52.1691 54.3926 52.1978C55.037 52.2264 55.6812 52.2579 56.3252 52.2922C56.9696 52.3266 57.6138 52.3638 58.2578 52.4039C58.9022 52.444 59.5464 52.4869 60.1904 52.5327C60.8348 52.5786 61.479 52.6272 62.1229 52.6788C62.7674 52.7303 63.4116 52.7847 64.0555 52.8419C64.7 52.8992 65.3442 52.9594 65.9881 53.0223C66.6326 53.0853 67.2768 53.1512 67.9207 53.2199C68.5652 53.2886 69.2094 53.3602 69.8533 53.4346C70.4978 53.5091 71.142 53.5864 71.7858 53.6665C72.4304 53.7467 73.0746 53.8298 73.7184 53.9156C74.363 54.0015 75.0072 54.0903 75.651 54.1819C76.2956 54.2735 76.9398 54.368 77.5836 54.4653C78.2282 54.5627 78.8724 54.6629 79.5162 54.7659C80.1608 54.8691 80.805 54.975 81.4487 55.0837C82.0934 55.1926 82.7376 55.3043 83.3813 55.4187C84.026 55.5333 84.6702 55.6507 85.3139 55.7709C85.9586 55.8912 86.6028 56.0143 87.2465 56.1402C87.8912 56.2663 88.5354 56.3951 89.179 56.5267C89.8238 56.6586 90.468 56.7931 91.1116 56.9304C91.7564 57.068 92.4006 57.2083 93.0442 57.3513C93.689 57.4946 94.3332 57.6406 94.9768 57.7894C95.6216 57.9384 96.2658 58.0901 96.9094 58.2446C97.5542 58.3993 98.1984 58.5568 98.8419 58.717C99.4868 58.8775 100.131 59.0407 100.775 59.2066C101.419 59.3728 102.064 59.5417 102.707 59.7133C103.352 59.8853 103.996 60.06 104.64 60.2373C105.285 60.415 105.929 60.5954 106.572 60.7784C107.217 60.9619 107.861 61.148 108.505 61.3367C109.15 61.5259 109.794 61.7177 110.437 61.9122C111.082 62.1071 111.727 62.3047 112.37 62.5048C113.015 62.7055 113.659 62.9088 114.303 63.1147C114.948 63.3211 115.592 63.5301 116.235 63.7417C116.88 63.9538 117.524 64.1686 118.168 64.3859C118.813 64.6038 119.457 64.8242 120.1 65.0473C120.745 65.2709 121.39 65.4971 122.033 65.7258C122.678 65.9552 123.322 66.1871 123.965 66.4215C124.611 66.6566 125.255 66.8943 125.898 67.1344C126.543 67.3753 127.187 67.6187 127.831 67.8645C128.476 68.1111 129.12 68.3602 129.763 68.6118C130.408 68.8641 131.053 69.119 131.696 69.3762C132.341 69.6343 132.985 69.8949 133.628 70.1579C134.274 70.4217 134.918 70.6879 135.561 70.9567C136.206 71.2262 136.85 71.4982 137.494 71.7726C138.139 72.0479 138.783 72.3257 139.426 72.6058C140.071 72.8868 140.716 73.1703 141.359 73.4561C142.004 73.7429 142.648 74.0321 143.291 74.3236C143.937 74.6162 144.581 74.9111 145.224 75.2083C145.869 75.5066 146.513 75.8072 147.156 76.1102C147.802 76.4142 148.446 76.7206 149.089 77.0292C149.734 77.339 150.379 77.6511 151.022 77.9655C151.667 78.281 152.311 78.5988 152.954 78.9189C153.6 79.2401 154.244 79.5637 154.887 79.8895C155.532 80.2164 156.176 80.5457 156.819 80.8772C157.465 81.21 158.109 81.5449 158.752 81.8822C159.397 82.2206 160.041 82.5613 160.684 82.9043' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='1.10413'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M112.546 62.5596C112.494 62.5267 112.442 62.4938 112.39 62.4609C111.822 62.0997 111.251 61.7409 110.679 61.3843C110.109 61.0287 109.537 60.6753 108.964 60.3243C108.392 59.9742 107.819 59.6264 107.244 59.2809C106.671 58.9363 106.096 58.594 105.52 58.2541C104.945 57.915 104.369 57.5782 103.791 57.2438C103.215 56.9102 102.637 56.579 102.058 56.2502C101.48 55.9221 100.901 55.5964 100.32 55.2731C99.7407 54.9505 99.1599 54.6303 98.5778 54.3126C98.26 54.1391 97.9417 53.9664 97.6231 53.7944L95.5471 62.4992C95.8064 62.491 96.0658 62.4831 96.3251 62.4757C96.988 62.4568 97.651 62.4407 98.314 62.4273C98.9784 62.4139 99.6429 62.4033 100.307 62.3955C100.973 62.3876 101.639 62.3825 102.305 62.3802C102.973 62.3779 103.64 62.3783 104.308 62.3815C104.977 62.3847 105.646 62.3907 106.314 62.3994C106.985 62.4081 107.655 62.4196 108.326 62.4339C108.998 62.4482 109.67 62.4652 110.342 62.4849C111.015 62.5048 111.688 62.5273 112.362 62.5526C112.423 62.5549 112.484 62.5572 112.546 62.5596Z' fill='var(--text)'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M112.546 62.5596C112.494 62.5267 112.442 62.4938 112.39 62.4609C111.822 62.0997 111.251 61.7409 110.679 61.3843C110.109 61.0287 109.537 60.6753 108.964 60.3243C108.392 59.9742 107.819 59.6264 107.244 59.2809C106.671 58.9363 106.096 58.594 105.52 58.2541C104.945 57.915 104.369 57.5782 103.791 57.2438C103.215 56.9102 102.637 56.579 102.058 56.2502C101.48 55.9221 100.901 55.5964 100.32 55.2731C99.7407 54.9505 99.1599 54.6303 98.5778 54.3126C98.26 54.1391 97.9417 53.9664 97.6231 53.7944L95.5471 62.4992C95.8064 62.491 96.0658 62.4831 96.3251 62.4757C96.988 62.4568 97.651 62.4407 98.314 62.4273C98.9784 62.4139 99.6429 62.4033 100.307 62.3955C100.973 62.3876 101.639 62.3825 102.305 62.3802C102.973 62.3779 103.64 62.3783 104.308 62.3815C104.977 62.3847 105.646 62.3907 106.314 62.3994C106.985 62.4081 107.655 62.4196 108.326 62.4339C108.998 62.4482 109.67 62.4652 110.342 62.4849C111.015 62.5048 111.688 62.5273 112.362 62.5526C112.423 62.5549 112.484 62.5572 112.546 62.5596Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='1.10413'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M160.684 82.9043C161.327 83.2472 161.972 83.5879 162.617 83.9264C163.26 84.2636 163.904 84.5986 164.55 84.9314C165.193 85.2629 165.837 85.5921 166.482 85.9191C167.125 86.2449 167.769 86.5685 168.415 86.8897C169.058 87.2098 169.702 87.5276 170.347 87.8431C170.99 88.1575 171.635 88.4696 172.28 88.7793C172.923 89.088 173.567 89.3944 174.213 89.6984C174.856 90.0013 175.5 90.302 176.145 90.6002C176.788 90.8975 177.432 91.1924 178.078 91.4849C178.721 91.7765 179.365 92.0657 180.01 92.3525C180.653 92.6383 181.298 92.9217 181.943 93.2028C182.586 93.4829 183.23 93.7606 183.875 94.0359C184.519 94.3104 185.163 94.5824 185.808 94.8519C186.451 95.1206 187.095 95.3869 187.741 95.6507C188.384 95.9137 189.028 96.1743 189.673 96.4323C190.316 96.6896 190.961 96.9445 191.606 97.1968C192.249 97.4484 192.893 97.6975 193.538 97.9441C194.182 98.1899 194.826 98.4333 195.471 98.6741C196.114 98.9143 196.758 99.1519 197.403 99.387C198.047 99.6215 198.691 99.8534 199.336 100.083C199.979 100.311 200.624 100.538 201.269 100.761C201.912 100.984 202.556 101.205 203.201 101.423C203.845 101.64 204.489 101.855 205.134 102.067C205.777 102.278 206.421 102.487 207.066 102.694C207.71 102.9 208.354 103.103 208.999 103.304C209.642 103.504 210.287 103.701 210.932 103.896C211.575 104.091 212.219 104.283 212.864 104.472C213.508 104.661 214.152 104.847 214.797 105.03C215.44 105.213 216.084 105.394 216.729 105.571C217.373 105.749 218.017 105.923 218.662 106.095C219.305 106.267 219.95 106.436 220.594 106.602S221.882 106.931 222.527 107.092C223.171 107.252 223.815 107.409 224.46 107.564C225.103 107.718 225.747 107.87 226.392 108.019C227.036 108.168 227.68 108.314 228.325 108.457C228.968 108.6 229.613 108.741 230.257 108.878S231.545 109.15 232.19 109.282C232.834 109.413 233.478 109.542 234.122 109.668S235.41 109.917 236.055 110.038C236.699 110.158 237.343 110.275 237.988 110.39C238.631 110.504 239.276 110.616 239.92 110.725S241.208 110.939 241.853 111.043C242.497 111.146 243.141 111.246 243.785 111.343C244.429 111.441 245.073 111.535 245.718 111.627C246.362 111.718 247.006 111.807 247.651 111.893C248.294 111.979 248.939 112.062 249.583 112.142S250.871 112.299 251.516 112.374C252.16 112.448 252.804 112.52 253.448 112.589C254.092 112.657 254.736 112.723 255.381 112.786C256.025 112.849 256.669 112.909 257.313 112.967C257.957 113.024 258.602 113.078 259.246 113.13C259.89 113.181 260.534 113.23 261.179 113.276C261.823 113.322 262.467 113.365 263.111 113.405S264.399 113.482 265.044 113.516C265.688 113.551 266.332 113.582 266.976 113.611C267.62 113.639 268.265 113.665 268.909 113.688S270.197 113.731 270.841 113.748C271.486 113.765 272.13 113.78 272.774 113.791C273.418 113.803 274.062 113.811 274.707 113.817C275.351 113.823 275.995 113.826 276.639 113.826' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='1.10413'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M224.788 107.643C224.689 107.589 224.59 107.536 224.491 107.482C223.907 107.167 223.325 106.85 222.744 106.53C222.162 106.209 221.581 105.886 221.002 105.56C220.421 105.234 219.842 104.906 219.264 104.575C218.685 104.243 218.107 103.909 217.531 103.572C216.953 103.235 216.377 102.895 215.802 102.553C215.226 102.21 214.651 101.865 214.077 101.518C213.503 101.169 212.929 100.818 212.357 100.465C211.784 100.111 211.212 99.7551 210.642 99.3965C210.47 99.2885 210.298 99.1802 210.126 99.0718L207.509 107.462C207.811 107.476 208.113 107.489 208.414 107.502C209.087 107.53 209.761 107.556 210.434 107.578C211.106 107.601 211.778 107.621 212.45 107.639C213.12 107.656 213.79 107.67 214.461 107.682C215.13 107.694 215.799 107.703 216.468 107.709C217.135 107.715 217.802 107.719 218.47 107.72C219.136 107.72 219.802 107.718 220.468 107.713C221.132 107.708 221.797 107.701 222.461 107.69C223.124 107.68 223.787 107.667 224.45 107.651C224.563 107.648 224.676 107.646 224.788 107.643Z' fill='var(--text)'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<path d='M224.788 107.643C224.689 107.589 224.59 107.536 224.491 107.482C223.907 107.167 223.325 106.85 222.744 106.53C222.162 106.209 221.581 105.886 221.002 105.56C220.421 105.234 219.842 104.906 219.264 104.575C218.685 104.243 218.107 103.909 217.531 103.572C216.953 103.235 216.377 102.895 215.802 102.553C215.226 102.21 214.651 101.865 214.077 101.518C213.503 101.169 212.929 100.818 212.357 100.465C211.784 100.111 211.212 99.7551 210.642 99.3965C210.47 99.2885 210.298 99.1802 210.126 99.0718L207.509 107.462C207.811 107.476 208.113 107.489 208.414 107.502C209.087 107.53 209.761 107.556 210.434 107.578C211.106 107.601 211.778 107.621 212.45 107.639C213.12 107.656 213.79 107.67 214.461 107.682C215.13 107.694 215.799 107.703 216.468 107.709C217.135 107.715 217.802 107.719 218.47 107.72C219.136 107.72 219.802 107.718 220.468 107.713C221.132 107.708 221.797 107.701 222.461 107.69C223.124 107.68 223.787 107.667 224.45 107.651C224.563 107.648 224.676 107.646 224.788 107.643Z' fill='none' stroke='var(--text)' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10.0375' stroke-width='1.10413'/>
+</g>
+<g transform='translate(100.972 136.453)scale(.996264)'>
+<circle cx='276.639' cy='113.826' fill='var(--text)' r='1.50562'/>
+</g>
+</g>
+</svg></div>
+<figcaption class="asy-foot">2019 年全国Ⅱ卷理综第 24 题重绘：P、Q 电势均为 φ，G 接地，P、G 间 E 向下、G、Q 间 E 向上；粒子从 G 左端上方 h 处以 v₀ 水平射入。曲线为第 (2) 问最短板长 L=2l 的轨迹，出射点距 G 也为 h。</figcaption>
+</figure>
+<h2 id="section-28">图（Mermaid）</h2>
 <p>diagram 块的 source 是 Mermaid 文本，构建期用 pele 渲染成内联 SVG。颜色取自主题 token，亮暗模式与打印自动跟随；不支持运行时缩放、点击链接与外部图片。</p>
-<h3 id="section-23">diagram · flowchart</h3>
+<h3 id="section-29">diagram · flowchart</h3>
 <figure class="diagram">
 <div class="diagram-scroll">
 <svg xmlns="http://www.w3.org/2000/svg" class="pele pele-flowchart" viewBox="0 0 323 424" width="323" height="424" style="max-width:100%;height:auto;--_bg:var(--pele-bg,#fff);--_fg:var(--pele-fg,#1f1f1f);--_m:var(--pele-muted,#6e6e6e);--_l:var(--pele-line,#1f1f1f);--_s:var(--pele-surface,#f3f3f3);--_a:var(--pele-surface-alt,#e6e6e6);--_b:var(--pele-border,#8a8a8a);--_c:var(--pele-accent,#5b7bd5);color:var(--_fg);--_r:var(--pele-radius,4px);--_fm:var(--pele-font-mono,monospace);font:14px sans-serif;letter-spacing:normal;word-spacing:normal;text-transform:none;direction:ltr;font-family:var(--pele-font,sans-serif)" fill="var(--_fg)" role="graphics-document document" aria-roledescription="flowchart"><g class="pele-edges" fill="none" stroke="var(--_l)" stroke-linecap="round"><g class="pele-edge" data-id="L_A_B_0"><path d="M154.23,53L154.23,66C154.23,77 94,77 94,88L94,94"/><path class="pele-marker" d="M94,101L90.64,93L97.36,93Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge" data-id="L_B_C_0"><path d="M68,175.78L68,262.53"/><path class="pele-marker" d="M68,269.53L64.64,261.53L71.36,261.53Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge" data-id="L_B_D_0"><path d="M97.69,189.72C97.69,201.12 222.45,201.12 222.45,212.53L222.45,255.03"/><path class="pele-marker" d="M222.45,262.03L219.09,254.03L225.81,254.03Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge" data-id="L_C_E_0"><path d="M68,314.53L68,363.03"/><path class="pele-marker" d="M68,370.03L64.64,362.03L71.36,362.03Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge" data-id="L_D_A_0"><path d="M248.45,262.03L248.45,101C248.45,83.5 170.23,83.5 170.23,66L170.23,60"/><path class="pele-marker" d="M170.23,53L173.59,61L166.87,61Z" fill="var(--_l)" stroke="none"/></g></g><g class="pele-edge-labels" font-size="12"><g class="pele-edge-label" data-id="L_B_C_0"><rect x="52" y="214.53" width="32" height="18" rx="3" fill="var(--_bg)"/><text x="68" y="227.73" text-anchor="middle">通过</text></g><g class="pele-edge-label" data-id="L_B_D_0"><rect x="206.45" y="214.53" width="32" height="18" rx="3" fill="var(--_bg)"/><text x="222.45" y="227.73" text-anchor="middle">失败</text></g></g><g class="pele-nodes"><g class="pele-node pele-shape-rect" data-id="A" transform="translate(162.23,30.5)"><rect x="-46" y="-22.5" width="92" height="45" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="0" y="4.9" text-anchor="middle">用户请求</text></g><g class="pele-node pele-shape-diam" data-id="B" transform="translate(94,146.51)"><polygon points="0,-45.51 72.82,0 0,45.51 -72.82,0" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="4.9" text-anchor="middle">Schema 校验</text></g><g class="pele-node pele-shape-rect" data-id="C" transform="translate(68,292.03)"><rect x="-58.45" y="-22.5" width="116.91" height="45" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="0" y="4.9" text-anchor="middle">Eta 模板渲染</text></g><g class="pele-node pele-shape-rect" data-id="D" transform="translate(240.45,292.03)"><rect x="-74" y="-30" width="148" height="60" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" text-anchor="middle" xml:space="preserve"><tspan x="0" y="-4.1">报错回给模型，附</tspan><tspan x="0" y="13.9">/blocks/3/type</tspan></text></g><g class="pele-node pele-shape-rect" data-id="E" transform="translate(68,392.53)"><rect x="-60" y="-22.5" width="120" height="45" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="0" y="4.9" text-anchor="middle">单文件 HTML</text></g></g></svg></div>
 <figcaption>flowchart：节点写完整短语；中文标签超出宽度时自动换行</figcaption>
 </figure>
-<h3 id="section-24">diagram · sequence</h3>
+<h3 id="section-30">diagram · sequence</h3>
 <figure class="diagram">
 <div class="diagram-scroll">
 <svg xmlns="http://www.w3.org/2000/svg" class="pele pele-sequence" viewBox="0 0 277 260" width="277" height="260" style="max-width:100%;height:auto;--_bg:var(--pele-bg,#fff);--_fg:var(--pele-fg,#1f1f1f);--_m:var(--pele-muted,#6e6e6e);--_l:var(--pele-line,#1f1f1f);--_s:var(--pele-surface,#f3f3f3);--_a:var(--pele-surface-alt,#e6e6e6);--_b:var(--pele-border,#8a8a8a);--_c:var(--pele-accent,#5b7bd5);color:var(--_fg);--_r:var(--pele-radius,4px);--_fm:var(--pele-font-mono,monospace);font:14px sans-serif;letter-spacing:normal;word-spacing:normal;text-transform:none;direction:ltr;font-family:var(--pele-font,sans-serif)" fill="var(--_fg)" role="graphics-document document" aria-roledescription="sequence"><g transform="translate(40,8)"><g class="pele-lifelines" fill="none" stroke="var(--_b)"><path class="pele-lifeline" data-id="M" d="M0,41V203"/><path class="pele-lifeline" data-id="R" d="M179.37,41V203"/></g><g class="pele-edges" fill="none" stroke="var(--_l)" stroke-linecap="round"><g class="pele-edge pele-message" data-id="i0"><path d="M0,81H172.37"/><path class="pele-marker" d="M179.37,81L171.37,84.36L171.37,77.64Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-message" data-id="i1"><path d="M179.37,115H7" stroke-dasharray="4 4"/><path class="pele-marker" d="M0,115L8,111.64L8,118.36Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-message" data-id="i2"><path d="M0,149H172.37"/><path class="pele-marker" d="M179.37,149L171.37,152.36L171.37,145.64Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-message" data-id="i3"><path d="M179.37,183H7" stroke-dasharray="4 4"/><path class="pele-marker" d="M0,183L8,179.64L8,186.36Z" fill="var(--_l)" stroke="none"/></g></g><g class="pele-edge-labels" font-size="12"><g class="pele-edge-label" data-id="i0"><text x="89.68" y="72.2" text-anchor="middle">page.json</text></g><g class="pele-edge-label" data-id="i1"><text x="89.68" y="106.2" text-anchor="middle">校验错误（/blocks/3/type）</text></g><g class="pele-edge-label" data-id="i2"><text x="89.68" y="140.2" text-anchor="middle">修正后的 page.json</text></g><g class="pele-edge-label" data-id="i3"><text x="89.68" y="174.2" text-anchor="middle">dist/page.html</text></g></g><g class="pele-nodes"><g class="pele-node pele-actor pele-actor-participant pele-actor-footer" data-id="M"><rect x="-32" y="203" width="64" height="41" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="0" y="228.4" text-anchor="middle">模型</text></g><g class="pele-node pele-actor pele-actor-participant pele-actor-footer" data-id="R"><rect x="130.31" y="203" width="98.12" height="41" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="179.37" y="228.4" text-anchor="middle">render.mjs</text></g><g class="pele-node pele-actor pele-actor-participant" data-id="M"><rect x="-32" y="0" width="64" height="41" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="0" y="25.4" text-anchor="middle">模型</text></g><g class="pele-node pele-actor pele-actor-participant" data-id="R"><rect x="130.31" y="0" width="98.12" height="41" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="179.37" y="25.4" text-anchor="middle">render.mjs</text></g></g></g></svg></div>
 <figcaption>sequence：参与者名字建议同时给英文标识与中文别名</figcaption>
 </figure>
-<h2 id="section-25">数据与图表</h2>
-<h3 id="section-26">stats</h3>
+<h2 id="section-31">数据与图表</h2>
+<h3 id="section-32">stats</h3>
 <dl class="stats">
 <div class="stat">
 <dt>组件</dt>
@@ -2468,21 +2939,21 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 <dd>约 193 KB<span class="stat-note">含内联图片、公式与图</span></dd>
 </div>
 </dl>
-<h3 id="section-27">chart · bar</h3>
+<h3 id="section-33">chart · bar</h3>
 <figure class="chart-figure">
 <svg class="chart" viewBox="0 0 760 300" role="img" aria-label="柱状图" xmlns="http://www.w3.org/2000/svg"><title>柱状图</title><line x1="52" y1="252.0" x2="748" y2="252.0" class="grid"/><text x="44" y="256.0" text-anchor="end" class="axis">0</text><line x1="52" y1="194.0" x2="748" y2="194.0" class="grid"/><text x="44" y="198.0" text-anchor="end" class="axis">10</text><line x1="52" y1="136.0" x2="748" y2="136.0" class="grid"/><text x="44" y="140.0" text-anchor="end" class="axis">20</text><line x1="52" y1="78.0" x2="748" y2="78.0" class="grid"/><text x="44" y="82.0" text-anchor="end" class="axis">30</text><line x1="52" y1="20.0" x2="748" y2="20.0" class="grid"/><text x="44" y="24.0" text-anchor="end" class="axis">40</text><line x1="52" y1="252" x2="748" y2="252" class="axis-line"/><rect x="107.0" y="182.4" width="64.0" height="69.6" rx="3" fill="var(--chart-1)"/><text x="139.0" y="176.4" text-anchor="middle" class="val">12</text><text x="139.0" y="272" text-anchor="middle" class="axis" font-size="12">一月</text><rect x="281.0" y="147.6" width="64.0" height="104.4" rx="3" fill="var(--chart-1)"/><text x="313.0" y="141.6" text-anchor="middle" class="val">18</text><text x="313.0" y="272" text-anchor="middle" class="axis" font-size="12">二月</text><rect x="455.0" y="199.8" width="64.0" height="52.2" rx="3" fill="var(--chart-1)"/><text x="487.0" y="193.8" text-anchor="middle" class="val">9</text><text x="487.0" y="272" text-anchor="middle" class="axis" font-size="12">三月</text><rect x="629.0" y="112.8" width="64.0" height="139.2" rx="3" fill="var(--chart-1)"/><text x="661.0" y="106.8" text-anchor="middle" class="val">24</text><text x="661.0" y="272" text-anchor="middle" class="axis" font-size="12">四月</text></svg><figcaption>柱状图 · 单系列，1–12 项，值 ≥ 0</figcaption>
 </figure>
-<h3 id="section-28">chart · line</h3>
+<h3 id="section-34">chart · line</h3>
 <figure class="chart-figure">
 <svg class="chart" viewBox="0 0 760 300" role="img" aria-label="折线图" xmlns="http://www.w3.org/2000/svg"><title>折线图</title><line x1="52" y1="252.0" x2="744" y2="252.0" class="grid"/><text x="44" y="256.0" text-anchor="end" class="axis">0</text><line x1="52" y1="194.0" x2="744" y2="194.0" class="grid"/><text x="44" y="198.0" text-anchor="end" class="axis">100</text><line x1="52" y1="136.0" x2="744" y2="136.0" class="grid"/><text x="44" y="140.0" text-anchor="end" class="axis">200</text><line x1="52" y1="78.0" x2="744" y2="78.0" class="grid"/><text x="44" y="82.0" text-anchor="end" class="axis">300</text><line x1="52" y1="20.0" x2="744" y2="20.0" class="grid"/><text x="44" y="24.0" text-anchor="end" class="axis">400</text><line x1="52" y1="252" x2="744" y2="252" class="axis-line"/><polyline points="52.0,182.4 225.0,147.6 398.0,165.0 571.0,130.2 744.0,101.2" class="line"/><circle cx="52.0" cy="182.4" r="4" class="dot"/><text x="52.0" y="172.4" text-anchor="middle" class="val">120</text><text x="52.0" y="272" text-anchor="middle" class="axis" font-size="12">周一</text><circle cx="225.0" cy="147.6" r="4" class="dot"/><text x="225.0" y="137.6" text-anchor="middle" class="val">180</text><text x="225.0" y="272" text-anchor="middle" class="axis" font-size="12">周二</text><circle cx="398.0" cy="165.0" r="4" class="dot"/><text x="398.0" y="155.0" text-anchor="middle" class="val">150</text><text x="398.0" y="272" text-anchor="middle" class="axis" font-size="12">周三</text><circle cx="571.0" cy="130.2" r="4" class="dot"/><text x="571.0" y="120.2" text-anchor="middle" class="val">210</text><text x="571.0" y="272" text-anchor="middle" class="axis" font-size="12">周四</text><circle cx="744.0" cy="101.2" r="4" class="dot"/><text x="744.0" y="91.2" text-anchor="middle" class="val">260</text><text x="744.0" y="272" text-anchor="middle" class="axis" font-size="12">周五</text></svg><figcaption>折线图 · 适合看趋势，不适合精确读数</figcaption>
 </figure>
-<h3 id="section-29">chart · pie</h3>
+<h3 id="section-35">chart · pie</h3>
 <figure class="chart-figure">
 <svg class="chart" viewBox="0 0 760 300" role="img" aria-label="饼图" xmlns="http://www.w3.org/2000/svg"><title>饼图</title><path d="M190,150 L190.0,54.0 A96,96 0 0 1 246.4,227.7 Z" fill="var(--chart-1)"/><text x="246.6" y="131.6" text-anchor="middle" class="slice">40%</text><rect x="410" y="54" width="10" height="10" rx="2" fill="var(--chart-1)"/><text x="430" y="64" class="axis">模板 · 40</text><path d="M190,150 L246.4,227.7 A96,96 0 0 1 98.7,179.7 Z" fill="var(--chart-2)"/><text x="171.6" y="206.6" text-anchor="middle" class="slice">30%</text><rect x="410" y="80" width="10" height="10" rx="2" fill="var(--chart-2)"/><text x="430" y="90" class="axis">数据 · 30</text><path d="M190,150 L98.7,179.7 A96,96 0 0 1 133.6,72.3 Z" fill="var(--chart-3)"/><text x="133.4" y="131.6" text-anchor="middle" class="slice">20%</text><rect x="410" y="106" width="10" height="10" rx="2" fill="var(--chart-3)"/><text x="430" y="116" class="axis">样式 · 20</text><path d="M190,150 L133.6,72.3 A96,96 0 0 1 190.0,54.0 Z" fill="var(--chart-4)"/><text x="171.6" y="93.4" text-anchor="middle" class="slice">10%</text><rect x="410" y="132" width="10" height="10" rx="2" fill="var(--chart-4)"/><text x="430" y="142" class="axis">校验 · 10</text></svg><figcaption>饼图 · 类别不超过 8 个</figcaption>
 </figure>
 <hr>
-<h2 id="section-30">对比与流程</h2>
-<h3 id="section-31">compare</h3>
+<h2 id="section-36">对比与流程</h2>
+<h3 id="section-37">compare</h3>
 <section class="compare">
 <h3 class="compare-title">构建期模板 vs 运行时渲染</h3>
 <div class="compare-grid">
@@ -2520,7 +2991,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
   </div>
 </aside>
 </section>
-<h3 id="section-32">timeline</h3>
+<h3 id="section-38">timeline</h3>
 <ol class="timeline">
 <li>
 <p class="timeline-time">10:00</p>
@@ -2538,7 +3009,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 <p>只发出一个 HTML 文件。</p>
 </li>
 </ol>
-<h3 id="section-33">steps</h3>
+<h3 id="section-39">steps</h3>
 <ol class="steps">
 <li>
 <p class="step-title">复制 scaffold</p>
@@ -2553,7 +3024,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 <p>模型出数据，render.mjs 出页面。</p>
 </li>
 </ol>
-<h3 id="section-34">todo</h3>
+<h3 id="section-40">todo</h3>
 <p>todo 是静态待办清单：done 为 true 的条目打勾并划线，标题行右侧显示完成数。没有脚本与交互，适合在报告里列交付项或检查项。</p>
 <figure class="todo">
 <div class="todo-head">
@@ -2569,7 +3040,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 </ul>
 <figcaption>todo：done 的条目打勾划线，标题行显示已完成数量</figcaption>
 </figure>
-<h3 id="section-35">flow</h3>
+<h3 id="section-41">flow</h3>
 <p>flow 把每个阶段画成一张带底色的卡：同一行并排 1–4 张，行间用下箭头连接，单卡行自动居中。卡片底色按顺序从图表色板循环取色。</p>
 <figure class="flow">
 <p class="flow-title">JSON 到页面的构建流水线</p>
@@ -2655,20 +3126,26 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 <li class="toc-level-3"><a href="#section-19">plot · 阻尼振荡</a></li>
 <li class="toc-level-3"><a href="#section-20">plot · 二次函数（中学）</a></li>
 <li class="toc-level-3"><a href="#section-21">plot · 泰勒展开（大学）</a></li>
-<li class="toc-level-2"><a href="#section-22">图（Mermaid）</a></li>
-<li class="toc-level-3"><a href="#section-23">diagram · flowchart</a></li>
-<li class="toc-level-3"><a href="#section-24">diagram · sequence</a></li>
-<li class="toc-level-2"><a href="#section-25">数据与图表</a></li>
-<li class="toc-level-3"><a href="#section-26">stats</a></li>
-<li class="toc-level-3"><a href="#section-27">chart · bar</a></li>
-<li class="toc-level-3"><a href="#section-28">chart · line</a></li>
-<li class="toc-level-3"><a href="#section-29">chart · pie</a></li>
-<li class="toc-level-2"><a href="#section-30">对比与流程</a></li>
-<li class="toc-level-3"><a href="#section-31">compare</a></li>
-<li class="toc-level-3"><a href="#section-32">timeline</a></li>
-<li class="toc-level-3"><a href="#section-33">steps</a></li>
-<li class="toc-level-3"><a href="#section-34">todo</a></li>
-<li class="toc-level-3"><a href="#section-35">flow</a></li>
+<li class="toc-level-2"><a href="#section-22">矢量图（Asymptote）</a></li>
+<li class="toc-level-3"><a href="#section-23">asy · 斜面受力</a></li>
+<li class="toc-level-3"><a href="#section-24">asy · 凸透镜成像</a></li>
+<li class="toc-level-3"><a href="#section-25">asy · 平行板电场</a></li>
+<li class="toc-level-3"><a href="#section-26">asy · 直导线磁场</a></li>
+<li class="toc-level-3"><a href="#section-27">asy · 高考真题：平行板电场偏转（2019 全国Ⅱ卷 24）</a></li>
+<li class="toc-level-2"><a href="#section-28">图（Mermaid）</a></li>
+<li class="toc-level-3"><a href="#section-29">diagram · flowchart</a></li>
+<li class="toc-level-3"><a href="#section-30">diagram · sequence</a></li>
+<li class="toc-level-2"><a href="#section-31">数据与图表</a></li>
+<li class="toc-level-3"><a href="#section-32">stats</a></li>
+<li class="toc-level-3"><a href="#section-33">chart · bar</a></li>
+<li class="toc-level-3"><a href="#section-34">chart · line</a></li>
+<li class="toc-level-3"><a href="#section-35">chart · pie</a></li>
+<li class="toc-level-2"><a href="#section-36">对比与流程</a></li>
+<li class="toc-level-3"><a href="#section-37">compare</a></li>
+<li class="toc-level-3"><a href="#section-38">timeline</a></li>
+<li class="toc-level-3"><a href="#section-39">steps</a></li>
+<li class="toc-level-3"><a href="#section-40">todo</a></li>
+<li class="toc-level-3"><a href="#section-41">flow</a></li>
 </ol>
 </nav>
 </div>

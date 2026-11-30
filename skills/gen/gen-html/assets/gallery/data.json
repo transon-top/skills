@@ -333,6 +333,70 @@
     {
       "type": "heading",
       "level": 2,
+      "text": "矢量图（Asymptote）"
+    },
+    {
+      "type": "text",
+      "text": "asy 块的 source 是 Asymptote 源码，构建期由 asy 调 LaTeX 排标签、dvisvgm 转成内联 SVG：线条、箭头与标注位置都由代码算出，默认黑色换成正文色，亮暗与打印自动跟随。适合受力分析、光路、电场磁场线；函数曲线用 plot，流程结构用 diagram。构建机需要 asy、latex、dvisvgm。"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "asy · 斜面受力"
+    },
+    {
+      "type": "asy",
+      "title": "斜面受力",
+      "caption": "倾角 θ=30°；重力 mg 竖直向下，支持力 N 垂直斜面，摩擦力 f 沿斜面向上",
+      "source": "size(8cm, 0);\nreal a = 30;\npair O = (0,0);\npair T = 5*dir(a);\npair B = (5*cos(a), 0);\ndraw(O--T--B--cycle);\npair M = 0.55*T;\npair C = M + 0.25*dir(a+90);\ndraw(shift(C)*rotate(a)*box((-0.3,-0.2),(0.3,0.2)), linewidth(0.8));\npair g = C + 1.6*dir(-90);\npair n = C + 1.2*dir(a+90);\npair f = C + 1.2*dir(a);\ndraw(C--g, Arrow);\nlabel(\"$mg$\", g, dir(-90));\ndraw(C--n, Arrow);\nlabel(\"$N$\", n, dir(a+90));\ndraw(C--f, Arrow);\nlabel(\"$f$\", f, dir(a));\nlabel(\"$\\theta$\", 0.9*dir(a/2));"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "asy · 凸透镜成像"
+    },
+    {
+      "type": "asy",
+      "title": "凸透镜成像",
+      "caption": "物距 u=1.5f，像距 v=3f；三条特殊光线交于倒立、放大 2 倍的像点",
+      "source": "size(10cm, 0);\n// 薄透镜：1/f = 1/u + 1/v，像高 = -h*v/u\nreal f = 2, u = 3, h = 1.2;\nreal v = 1/(1/f - 1/u);\npair O = (0,0), I = (v, -h*v/u);\nassert(abs(f*(I.y-h) + h*I.x) < 1e-6, \"parallel ray misses F'\");\ndraw((-6,0)--(6,0), gray);\n// 半孔径 2.8 必须盖过最大入射高度 2.4\ndraw(scale(0.12, 2.8)*unitcircle);\ndot((-f,0));\ndot((f,0));\nlabel(\"$F$\", (-f,-0.2), S);\nlabel(\"$F'$\", (f,-0.2), S);\ndraw((-u,0)--(-u,h), linewidth(1.2), Arrow);\nlabel(\"$h$\", (-u,h), W);\ndraw((-u,h)--(0,h)--I, Arrow);\ndraw((-u,h)--O--I, Arrow);\ndraw((-u,h)--(0,-h*v/u)--I, Arrow);\ndraw((v,0)--I, dashed);\nlabel(\"$h'$\", I, E);"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "asy · 平行板电场"
+    },
+    {
+      "type": "asy",
+      "title": "平行板电场",
+      "caption": "左极板带正电、右极板带负电；极板间是匀强电场，电场线从正极板指向负极板",
+      "source": "size(8cm, 0);\ndraw((0,-2)--(0,2), linewidth(1.2));\ndraw((4,-2)--(4,2), linewidth(1.2));\nlabel(\"$+$\", (0,2.2), N);\nlabel(\"$-$\", (4,2.2), N);\nfor(real y = -1.5; y <= 1.5; y += 0.5)\n  draw((0,y)--(4,y), MidArrow);"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "asy · 直导线磁场"
+    },
+    {
+      "type": "asy",
+      "title": "直导线磁场",
+      "caption": "电流垂直纸面向外；磁感线是以导线为圆心的同心圆，方向由右手螺旋定则决定",
+      "source": "size(6cm, 0);\ndot((0,0));\nlabel(\"$I$\", 0.2*dir(-135), dir(-135));\nfor(int i = 1; i <= 3; ++i)\n  draw(scale(i)*unitcircle, Arrow(Relative(0.2)));"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "asy · 高考真题：平行板电场偏转（2019 全国Ⅱ卷 24）"
+    },
+    {
+      "type": "asy",
+      "title": "高考真题：平行板电场偏转",
+      "caption": "2019 年全国Ⅱ卷理综第 24 题重绘：P、Q 电势均为 φ，G 接地，P、G 间 E 向下、G、Q 间 E 向上；粒子从 G 左端上方 h 处以 v₀ 水平射入。曲线为第 (2) 问最短板长 L=2l 的轨迹，出射点距 G 也为 h。",
+      "source": "size(11cm, 0);\nreal h = 0.8, d = 4, l = 3;\nreal L = 2*l;\nassert(abs(-2*h*(L-l)/l + h*((L-l)/l)^2 + h) < 1e-9, \"exit is not h below G\");\n// 上半区 E 向下，下半区 E 向上；粒子带正电\nfor(real x = 0.8; x < L; x += 1.4) {\n  draw((x, d/2-0.15)--(x, 0.25), gray(0.55), Arrow);\n  draw((x, -d/2+0.15)--(x, -0.25), gray(0.55), Arrow);\n}\ndraw((0, d/2)--(L, d/2), linewidth(1.2));\ndraw((0, -d/2)--(L, -d/2), linewidth(1.2));\ndraw((0, 0)--(L, 0), dashed);\nlabel(\"$P$\", (-0.2, d/2), W);\nlabel(\"$G$\", (-0.2, 0), W);\nlabel(\"$Q$\", (-0.2, -d/2), W);\ndraw((-0.7, 0)--(-0.7, h), Arrows);\nlabel(\"$h$\", (-0.85, h/2), W);\ndraw((L+0.5, -d/2)--(L+0.5, d/2), Arrows);\nlabel(\"$d$\", (L+0.65, 0), E);\ndraw((-0.5, h)--(0.4, h), Arrow);\nlabel(\"$v_0$\", (-0.05, h+0.18), N);\ndot((0, h));\n// 最短板长 L=2l：两段抛物线在 G 处相接，出口处竖直速度为零\nguide top = (0, h);\nfor(int i = 1; i <= 60; ++i) {\n  real x = l*i/60;\n  top = top..(x, h - h*(x/l)^2);\n}\ndraw(top, linewidth(1.1), MidArrow);\nguide bottom = (l, 0);\nfor(int i = 1; i <= 60; ++i) {\n  real x = l + l*i/60;\n  bottom = bottom..(x, -2*h*(x-l)/l + h*((x-l)/l)^2);\n}\ndraw(bottom, linewidth(1.1), MidArrow);\ndot((L, -h));"
+    },
+    {
+      "type": "heading",
+      "level": 2,
       "text": "图（Mermaid）"
     },
     {

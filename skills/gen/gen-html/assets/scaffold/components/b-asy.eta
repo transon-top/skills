@@ -1,0 +1,9 @@
+<figure class="asy">
+<% if (it.block.title) { %><div class="asy-head">
+<span class="asy-title"><%= it.block.title %></span>
+</div>
+<% } %><div class="asy-scroll">
+<%~ it.block.svg %>
+</div>
+<% if (it.block.caption) { %><figcaption class="asy-foot"><%= it.block.caption %></figcaption>
+<% } %></figure>

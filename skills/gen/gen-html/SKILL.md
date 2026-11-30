@@ -1,7 +1,7 @@
 ---
 name: gen-html
 argument-hint: '[数据文件 / 页面需求] [--out <file>] [--theme <theme>]'
-description: 生成单文件静态 HTML 报告页：agent 只写 JSON，技能用固定 Eta 模板和 schema 白名单渲染成自包含页面（CSS 内联、构建期 SVG，零外链、零运行时依赖）。用于静态报告、说明页、数据页、学习笔记、调研/对比报告（工具选型、方案优缺点、知识对比），需要 TeX 公式（数学/化学/物理）、Mermaid 图（流程图/时序图/ER/时间线/思维导图）、函数曲线图（y=f(x)，gnuplot 构建期采样），或要让模型输出稳定变成可发布页面、避免模型直接写 HTML 导致结构飘/样式乱/体积大，或页面文案空泛读起来像 AI 写的场合。
+description: 生成单文件静态 HTML 报告页：agent 只写 JSON，技能用固定 Eta 模板和 schema 白名单渲染成自包含页面（CSS 内联、构建期 SVG，零外链、零运行时依赖）。用于静态报告、说明页、数据页、学习笔记、调研/对比报告（工具选型、方案优缺点、知识对比），需要 TeX 公式（数学/化学/物理）、Mermaid 图（流程图/时序图/ER/时间线/思维导图）、函数曲线图（y=f(x)，gnuplot 构建期采样）、物理矢量图（受力分析/光路/电场磁场，Asymptote 构建期渲染），或要让模型输出稳定变成可发布页面、避免模型直接写 HTML 导致结构飘/样式乱/体积大，或页面文案空泛读起来像 AI 写的场合。
 ---
 
 # Gen HTML
@@ -36,6 +36,7 @@ description: 生成单文件静态 HTML 报告页：agent 只写 JSON，技能�
 cp -r <本技能目录>/assets/scaffold/. <workspace>/
 cd <本技能目录>/tools && npm install   # 仅首次，依赖 eta / ajv / ajv-formats / highlight.js / mathjax（含 mhchem）/ pele
 gnuplot --version                      # 只在页面含 plot 时需要；没装会在渲染时报错并给出安装命令
+asy --version && latex --version && dvisvgm --version   # 只在页面含 asy 时需要；缺任一个渲染时报错并给安装命令
 ```
 
 workspace 结构固定为：
@@ -72,7 +73,7 @@ done
 
 ### 1. 按需裁剪 schema
 
-默认保留全部 19 个组件，这步可跳过。要收窄时：从 `$defs.Block.oneOf` 删掉不用的分支、对应的 `b-<type>.eta`，以及只被这些分支引用的 `$defs`（如 `Href`、`ImageSrc`）。schema 越窄，模型越不容易乱造字段；`additionalProperties` 保持 `false`。
+默认保留全部 20 个组件，这步可跳过。要收窄时：从 `$defs.Block.oneOf` 删掉不用的分支、对应的 `b-<type>.eta`，以及只被这些分支引用的 `$defs`（如 `Href`、`ImageSrc`）。schema 越窄，模型越不容易乱造字段；`additionalProperties` 保持 `false`。
 
 剪完，保留下来的示例仍要退出码 0：示例里被剪掉组件的字段一并删，用不上的示例文件直接删，删掉的不再验。
 
@@ -138,8 +139,9 @@ JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`）
 - 交付 HTML + 同名 JSON 两份
 - 浏览器打开产物：亮色、暗色（`prefers-color-scheme`）、手机宽度、打印预览各看一眼；手机上图表可横向滚动，打印时标题不应孤零零留在页尾
 - 换过主题时：链接、目录高亮、图表在亮暗两种模式下都仍然可读（主题 token 已按对比度配好，新主题要自己验）
-- 有 `toc` / `formula` / `plot` / `diagram` 时：按对应小节的响应式、打印与外链要求验收
+- 有 `toc` / `formula` / `plot` / `asy` / `diagram` 时：按对应小节的响应式、打印与外链要求验收
 - 有 `plot` 时：构建机已装 gnuplot；曲线在定义域内形状正确，渐近线没有被错误连线；图例在卡片顶栏右侧、公式渲染正确且不压曲线，描述在底栏左侧；坐标轴位置符合 `axes`（默认原点正交，0 不在范围内时自动改用边框）
+- 有 `asy` 时：构建机已装 asy、latex、dvisvgm；箭头方向与受力/光线方向一致，光线在透镜/界面内转折；标签没有压线或出界；亮暗两种模式下线条与文字都清楚；手机上图为原尺寸横向滚动、打印缩到页宽
 - 源码里搜不到 `<script src`、`<link rel="stylesheet"`、`url(http`
 - 体积在 200 KB 以内（内联图片另算）；超出说明该裁组件或压图片
 
@@ -157,6 +159,7 @@ JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`）
 | `image` | `src`、`alt`、`caption` | 本地路径或 http(s)，本地会被内联 |
 | `chart` | `kind`、`data`、`title`、`note` | `kind`：bar / line / pie；单系列，1–12 项，值 ≥ 0 |
 | `plot` | `series`（`expr`、`label`、`tex`）、`xmin`、`xmax`、`ymin`/`ymax`、`xlabel`/`ylabel`、`axes`、`samples` | gnuplot 构建期画 y=f(x) 函数曲线，见「函数图（plot）」 |
+| `asy` | `source`、`title`、`caption` | Asymptote 构建期画自由矢量图（受力/光路/场线），见「矢量图（Asymptote）」 |
 | `formula` | `tex`、`caption` | TeX 构建期排成内联 SVG，见「公式」 |
 | `diagram` | `source`（Mermaid 文本）、`caption` | 构建期用 pele 渲染成内联 SVG，见「图（Mermaid）」 |
 | `compare` | `options`：`name`、`summary`、`pros`、`cons`、`bestFor`；`verdict` | 2–3 个方案并排，结论自动落在下方；超过 3 个方案改用 `table` |
@@ -219,6 +222,26 @@ JSON 侧写：文件名跟随 `--out`（`dist/page.html` → `dist/page.json`）
 - 轴标签是纯文本；图例公式用 `tex`，正式推导仍放相邻的 `formula` 块
 - 报错按 `/blocks/<i>` 定位；安装、表达式规则、错误对照与安全边界见 `references/plotting.md`
 - 中学二次函数、大学泰勒展开的完整用例见 `references/plotting.md` 的「教学案例」和 gallery
+
+## 矢量图（Asymptote）
+
+`asy` 块把一小段 Asymptote 源码在构建期画成内联 SVG：产物不含 Asymptote、TeX、脚本或字体，黑色线条与文字换成正文色，亮暗与打印自动跟随。只画自由矢量图——受力分析、光路、电场/磁场线、几何示意；函数曲线用 `plot`，流程与结构用 `diagram`，照片用 `image`。
+
+```json
+{"type": "asy", "title": "斜面受力", "caption": "斜面与倾角 θ=30°",
+ "source": "size(8cm, 0);\nreal a = 30;\npair T = 5*dir(a);\ndraw((0,0)--T--(5*cos(a),0)--cycle);\nlabel(\"$\\theta$\", 0.9*dir(a/2));"}
+```
+
+- 构建机需要 asy、latex、dvisvgm；缺任一个渲染直接失败并给安装命令。macOS 用 `brew install asymptote texlive dvisvgm`，Debian/Ubuntu 用 `sudo apt install asymptote texlive-latex-base dvisvgm`
+- 标签写 `"$F$"`，交给 LaTeX 排数学；LaTeX 没有中文字体，中文只放 `caption`
+- `size(8cm, 0)` 定宽度、高度自适应；桌面最大占满内容列宽，手机上保持原尺寸横向滚动，打印缩到页宽
+- 默认黑色映射 `--text`、白色映射 `--surface`；自定义颜色要自己验暗色对比
+- 按描述、真题或截图重绘时，先调用 `accurate-diagram` 技能（`../accurate-diagram/SKILL.md`）走读图 → 定坐标 → 对账；本组件只管渲染与样式
+- 透镜孔径、极板长度必须盖过所有光线作用点；标签不压线，发布前亮暗各目检一次
+- Asymptote 是完整语言，不建表达式白名单：边界是 `asy -safe`、`-noglobalread`、临时目录、精简环境（HOME 指向临时目录，shell escape 与网络关闭）与 SVG 标签白名单；macOS 另用 `sandbox-exec` 限制文件读取。源码里不要读写文件、取环境变量或执行系统命令
+- 文件系统隔离只在 macOS 生效；其它平台渲染会警告，只对可信来源启用 asy
+- 只支持二维图元；3D、外部图片、`graphic()` 未开放。报错按 `/blocks/<i>/source` 定位
+- 受力分析、凸透镜光路、平行板电场、直导线磁场四个教学用例，以及 2019 全国Ⅱ卷 24 高考真题用例与错误对照见 `references/asymptote.md`
 
 ## 图（Mermaid）
 

@@ -1,6 +1,6 @@
 # skills
 
-提供开发协作、内容生成、代码理解、产品流程、素材处理等日常工作的自动化能力，目前包含十三个技能。
+提供开发协作、内容生成、代码理解、产品流程、素材处理等日常工作的自动化能力，目前包含十四个技能。
 
 ## 目录结构
 
@@ -47,8 +47,9 @@ mkdir -p .claude/skills && for f in skills/*/*/SKILL.md; do cp -r "$(dirname "$f
 
 | 技能 | 说明 |
 | ---- | ---- |
-| [`/gen-html`](skills/gen/gen-html/SKILL.md) | 静态单页渲染：JSON Schema 白名单约束数据结构 + 固定 Eta 组件模板，把模型产出的 JSON 渲染成自包含 HTML（内联 CSS、构建期 SVG 图表与数学/化学/物理公式、零外部请求），附渲染与校验脚本 |
+| [`/gen-html`](skills/gen/gen-html/SKILL.md) | 静态单页渲染：JSON Schema 白名单约束数据结构 + 固定 Eta 组件模板，把模型产出的 JSON 渲染成自包含 HTML（内联 CSS、构建期 SVG 图表与数学/化学/物理公式、Asymptote 矢量图（受力/光路/场线）、零外部请求），附渲染与校验脚本 |
 | [`/gen-diagrams`](skills/gen/gen-diagrams/SKILL.md) | 图解渲染：将 Mermaid 图源渲染为离线自包含 SVG 或终端 / 纯文本可读的文本图（目录批量 / 单文件 / stdin，svg / ascii 两种输出格式），附通用图解方法论——类型选择、拆图（总览 + 展开）、命名、主题统一 |
+| [`/accurate-diagram`](skills/gen/accurate-diagram/SKILL.md) | 精准示意图：从描述、真题题干或截图读图列几何规格，定坐标用公式/构造求点，渲染后逐项对账；覆盖输入模式、断言、亮暗与截图误差验收 |
 
 ### 代码理解与汇报（misc）
 
