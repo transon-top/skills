@@ -70,6 +70,7 @@
         {"$ref": "#/$defs/ChartBlock"},
         {"$ref": "#/$defs/PlotBlock"},
         {"$ref": "#/$defs/AsyBlock"},
+        {"$ref": "#/$defs/TikzBlock"},
         {"$ref": "#/$defs/FormulaBlock"},
         {"$ref": "#/$defs/DiagramBlock"},
         {"$ref": "#/$defs/CompareBlock"},
@@ -248,6 +249,22 @@
           "minLength": 1,
           "maxLength": 6000,
           "description": "Asymptote 源码，构建期渲染成内联 SVG。只画图：不要读写文件、取环境变量或执行系统命令；标签里的 TeX 只用数学与文本命令"
+        }
+      }
+    },
+    "TikzBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "source"],
+      "properties": {
+        "type": {"const": "tikz"},
+        "title": {"$ref": "#/$defs/Label"},
+        "caption": {"$ref": "#/$defs/ShortText"},
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 6000,
+          "description": "TikZ / CircuiTikZ 正文，构建期渲染成内联 SVG。只写 tikzpicture 里的内容；preamble 固定，不写 \\documentclass、\\usepackage、\\begin{tikzpicture}。不读写文件、不执行系统命令；标签只用 TeX 数学"
         }
       }
     },

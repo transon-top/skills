@@ -1,6 +1,6 @@
 # 区块：formula / diagram / flow / toc
 
-`SKILL.md` 组件目录的补充：这四个块的完整规则与验收。`plot` 见 `plotting.md`，`asy` 见 `asymptote.md`。
+`SKILL.md` 组件目录的补充：这四个块的完整规则与验收。`plot` 见 `plotting.md`，`tikz` 见 `tikz.md`，`asy` 见 `asymptote.md`。
 
 ## formula（TeX 公式）
 

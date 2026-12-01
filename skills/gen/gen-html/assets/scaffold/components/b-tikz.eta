@@ -1,0 +1,9 @@
+<figure class="tikz">
+<% if (it.block.title) { %><div class="tikz-head">
+<span class="tikz-title"><%= it.block.title %></span>
+</div>
+<% } %><div class="tikz-scroll">
+<%~ it.block.svg %>
+</div>
+<% if (it.block.caption) { %><figcaption class="tikz-foot"><%= it.block.caption %></figcaption>
+<% } %></figure>

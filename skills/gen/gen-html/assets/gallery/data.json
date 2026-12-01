@@ -333,22 +333,75 @@
     {
       "type": "heading",
       "level": 2,
-      "text": "矢量图（Asymptote）"
+      "text": "电路与教材图（TikZ）"
     },
     {
       "type": "text",
-      "text": "asy 块的 source 是 Asymptote 源码，构建期由 asy 调 LaTeX 排标签、dvisvgm 转成内联 SVG：线条、箭头与标注位置都由代码算出，默认黑色换成正文色，亮暗与打印自动跟随。适合受力分析、光路、电场磁场线；函数曲线用 plot，流程结构用 diagram。构建机需要 asy、latex、dvisvgm。"
+      "text": "tikz 块用固定 preamble 渲染 TikZ 正文，内置 circuitikz：电路元件直接写 to[...]，受力与机械图用相对坐标、箭头和 node，弹簧用 coil 装饰。模型只写 tikzpicture 正文，不写 preamble。构建机需要 latex、dvisvgm、circuitikz；复杂场线与程序化几何仍用 asy。"
     },
     {
       "type": "heading",
       "level": 3,
-      "text": "asy · 斜面受力"
+      "text": "tikz · 斜面受力"
     },
     {
-      "type": "asy",
-      "title": "斜面受力",
-      "caption": "倾角 θ=30°；重力 mg 竖直向下，支持力 N 垂直斜面，摩擦力 f 沿斜面向上",
-      "source": "size(8cm, 0);\nreal a = 30;\npair O = (0,0);\npair T = 5*dir(a);\npair B = (5*cos(a), 0);\ndraw(O--T--B--cycle);\npair M = 0.55*T;\npair C = M + 0.25*dir(a+90);\ndraw(shift(C)*rotate(a)*box((-0.3,-0.2),(0.3,0.2)), linewidth(0.8));\npair g = C + 1.6*dir(-90);\npair n = C + 1.2*dir(a+90);\npair f = C + 1.2*dir(a);\ndraw(C--g, Arrow);\nlabel(\"$mg$\", g, dir(-90));\ndraw(C--n, Arrow);\nlabel(\"$N$\", n, dir(a+90));\ndraw(C--f, Arrow);\nlabel(\"$f$\", f, dir(a));\nlabel(\"$\\theta$\", 0.9*dir(a/2));"
+      "type": "tikz",
+      "title": "斜面受力与正交分解",
+      "caption": "倾角 θ=30°；重力 mg 竖直向下，支持力 N 垂直斜面，摩擦力 f 沿斜面向上；虚线为 mg 的两个分量。",
+      "source": "\\coordinate (O) at (0,0);\n\\coordinate (T) at (30:5);\n\\coordinate (B) at ({5*cos(30)},0);\n\\draw (O)--(T)--(B)--cycle;\n\\coordinate (C) at ($(30:2.2)+(120:0.35)$);\n\\draw[rotate around={30:(C)}] ($(C)+(-0.3,-0.2)$) rectangle ($(C)+(0.3,0.2)$);\n\\draw[->] (C) -- ++(-90:1.6) node[below] {$mg$};\n\\draw[->] (C) -- ++(120:1.2) node[above left] {$N$};\n\\draw[->] (C) -- ++(30:1.2) node[above right] {$f$};\n\\draw[->,dashed] (C) -- ++(210:0.8) node[below left] {$mg\\sin\\theta$};\n\\draw[->,dashed] (C) -- ++(300:1.386) node[below right] {$mg\\cos\\theta$};\n\\draw[dashed] ($(C)+(210:0.8)$) -- ++(300:1.386);\n\\draw[dashed] ($(C)+(300:1.386)$) -- ++(210:0.8);\n\\draw (O) ++(0:1) arc (0:30:1);\n\\node at (15:1.25) {$\\theta$};"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "tikz · 定滑轮与绳索"
+    },
+    {
+      "type": "tikz",
+      "title": "定滑轮与绳索",
+      "caption": "同一根绳绕过定滑轮，两端各挂 m1、m2；绳中张力处处相同，两侧加速度大小相等。",
+      "source": "\\draw[thick] (-1.5,5.5)--(1.5,5.5);\n\\draw (0,5.5)--(0,5.3);\n\\draw (0,4.8) circle (0.5);\n\\fill (0,4.8) circle (1.2pt);\n\\draw (0.5,4.8) arc (0:180:0.5);\n\\draw (-0.5,4.8)--(-0.5,3.7);\n\\draw (0.5,4.8)--(0.5,3.2);\n\\draw (-0.85,3.2) rectangle (-0.15,3.7);\n\\node at (-0.5,3.45) {$m_1$};\n\\draw (0.15,2.7) rectangle (0.85,3.2);\n\\node at (0.5,2.95) {$m_2$};"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "tikz · 绳索结点"
+    },
+    {
+      "type": "tikz",
+      "title": "绳索结点",
+      "caption": "两根绳对称悬挂物块 m，绳与竖直方向夹角均为 θ；结点处两绳张力的合力与重力平衡。",
+      "source": "\\draw[thick] (-2.5,5)--(2.5,5);\n\\draw (-2,5)--(0,3);\n\\draw (2,5)--(0,3);\n\\fill (0,3) circle (1.5pt);\n\\draw (0,3)--(0,2.2);\n\\draw (-0.4,1.7) rectangle (0.4,2.2);\n\\node at (0,1.95) {$m$};\n\\node[left] at (-1.05,4.05) {$T_1$};\n\\node[right] at (1.05,4.05) {$T_2$};\n\\draw (0,3) ++(90:0.8) arc (90:45:0.8);\n\\draw (0,3) ++(90:0.8) arc (90:135:0.8);\n\\node at ($(0,3)+(67:1.1)$) {$\\theta$};\n\\node at ($(0,3)+(113:1.1)$) {$\\theta$};"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "tikz · 弹簧"
+    },
+    {
+      "type": "tikz",
+      "title": "弹簧与物块",
+      "caption": "竖直弹簧 k 下端挂物块 m；静止时弹力与重力平衡，弹簧伸长量由 mg/k 决定。",
+      "source": "\\draw[thick] (-1,4)--(1,4);\n\\draw[decorate,decoration={coil,aspect=0.5,segment length=5pt,amplitude=6pt}] (0,4)--(0,2.6);\n\\draw (-0.4,2.1) rectangle (0.4,2.6);\n\\node at (0,2.35) {$m$};\n\\node[right] at (0.35,3.3) {$k$};"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "tikz · 串并联与电表"
+    },
+    {
+      "type": "tikz",
+      "title": "串并联与电表",
+      "caption": "电源 E、开关 S、R1 串联，R2 与 C 并联；电流表串在主路，电压表并在 R2、C 两端。",
+      "source": "\\draw (0,0) to[battery1, l=$E$] (0,3)\n  to[switch, l=$S$] (2,3)\n  to[R=$R_1$] (4,3)\n  -- (9,3)\n  to[rmeter, t=A] (9,0)\n  -- (0,0);\n\\draw (5,3) to[R] (5,0);\n\\node[left] at (4.7,1.5) {$R_2$};\n\\draw (6.5,3) to[rmeter, t=V] (6.5,0);\n\\draw (7.5,3) to[C, l=$C$] (7.5,0);"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "矢量图（Asymptote）"
+    },
+    {
+      "type": "text",
+      "text": "asy 块的 source 是 Asymptote 源码，构建期由 asy 调 LaTeX 排标签、dvisvgm 转成内联 SVG：线条、箭头与标注位置都由代码算出，默认黑色换成正文色，亮暗与打印自动跟随。适合光路、电场磁场线与程序化轨迹；函数曲线用 plot，流程结构用 diagram。构建机需要 asy、latex、dvisvgm。"
     },
     {
       "type": "heading",

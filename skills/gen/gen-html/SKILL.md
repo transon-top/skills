@@ -1,7 +1,7 @@
 ---
 name: gen-html
 argument-hint: '[数据文件 / 页面需求] [--out <file>] [--theme <theme>]'
-description: 生成单文件静态 HTML 报告页：模型只写 JSON，技能用固定 Eta 模板和 schema 白名单渲染成自包含页面（CSS 内联、构建期 SVG，零外链、零运行时依赖）。用于静态报告、说明页、数据页、学习笔记、调研/对比报告（工具选型、方案优缺点、知识对比），需要 TeX 公式（数学/化学/物理）、Mermaid 图（流程图/时序图/ER/时间线/思维导图）、函数曲线图（y=f(x)，gnuplot 采样）、物理矢量图（受力/光路/电磁场，Asymptote 渲染），或要让模型输出稳定变成可发布页面、避免模型直接写 HTML 导致结构飘/样式乱/体积大，或页面文案空泛读起来像 AI 写的场合。
+description: 生成单文件静态 HTML 报告页：模型只写 JSON，技能用固定 Eta 模板和 schema 白名单渲染成自包含页面（CSS 内联、构建期 SVG，零外链、零运行时依赖）。用于静态报告、说明页、数据页、学习笔记、调研/对比报告（工具选型、方案优缺点、知识对比），需要 TeX 公式（数学/化学/物理）、Mermaid 图（流程图/时序图/ER/时间线/思维导图）、函数曲线图（y=f(x)，gnuplot 采样）、电路图（串并联/交流/电表，CircuiTikZ 渲染）、教材式受力/滑轮/弹簧图（TikZ 渲染）、复杂物理矢量图（受力/光路/电磁场，Asymptote 渲染），或要让模型输出稳定变成可发布页面、避免模型直接写 HTML 导致结构飘/样式乱/体积大，或页面文案空泛读起来像 AI 写的场合。
 ---
 
 # Gen HTML
@@ -24,7 +24,7 @@ description: 生成单文件静态 HTML 报告页：模型只写 JSON，技能�
 
 ### 1. 写 data.json
 
-模型输出必须满足 `assets/scaffold/page.schema.json`（或用 `--schema` 传入的那份）。动笔前读两份 reference：`references/content-design.md` 判体裁（调研、对比、学习、操作、参考、决策、复盘）、定主排序、写标题；`references/anti-ai-writing.md` 管句级文案。schema 只保证结构，不保证可读。页面用到 `formula`、`diagram`、`flow`、`toc`、`plot`、`asy` 时，先读「组件目录」选块表指向的 reference，再写那个块。
+模型输出必须满足 `assets/scaffold/page.schema.json`（或用 `--schema` 传入的那份）。动笔前读两份 reference：`references/content-design.md` 判体裁（调研、对比、学习、操作、参考、决策、复盘）、定主排序、写标题；`references/anti-ai-writing.md` 管句级文案。schema 只保证结构，不保证可读。页面用到 `formula`、`diagram`、`flow`、`toc`、`plot`、`tikz`、`asy` 时，先读「组件目录」选块表指向的 reference，再写那个块。
 
 数据文件放哪都行；`image.src` 的相对路径按 data.json 所在目录解析。
 
@@ -66,7 +66,7 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 
 描述对不上任何一套时，选最接近的并在交付时说明；不要为一次需求新建主题，除非用户要求。新增主题时把这一行补上。
 
-渲染前确认构建机：页面含 `plot` 需要 gnuplot，含 `asy` 需要 asy、latex、dvisvgm；缺了渲染直接失败并给出安装命令。其它页面不需要。
+渲染前确认构建机：页面含 `plot` 需要 gnuplot，含 `tikz` 需要 latex、dvisvgm、circuitikz，含 `asy` 需要 asy、latex、dvisvgm；缺了渲染直接失败并给出安装命令。其它页面不需要。
 
 渲染器另外做三件事：
 
@@ -83,6 +83,7 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 - 换过主题时：链接、目录高亮、图表在亮暗两种模式下都仍然可读（主题 token 已按对比度配好，新主题要自己验）
 - 用了 `formula` / `diagram` / `flow` / `toc`：按 `references/blocks.md` 各节的「验收」过
 - 用了 `plot`：按 `references/plotting.md`「操作流程」第 5 步的验收过
+- 用了 `tikz`：按 `references/tikz.md`「验收」过
 - 用了 `asy`：按 `references/asymptote.md`「准确性与验收」过
 - 源码里搜不到 `<script src`、`<link rel="stylesheet"`、`url(http`
 - 体积在 200 KB 以内（内联图片另算）；超出说明该裁组件或压图片
@@ -97,13 +98,15 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 
 ## 组件目录
 
-高级块（`formula`、`diagram`、`flow`、`toc`、`plot`、`asy`）的完整字段规则与验收收在 references：先按场景选块，再读「细节」列的文件。
+高级块（`formula`、`diagram`、`flow`、`toc`、`plot`、`tikz`、`asy`）的完整字段规则与验收收在 references：先按场景选块，再读「细节」列的文件。
 
 | 场景 | 块 | 细节 |
 | --- | --- | --- |
 | 连续曲线 y=f(x)、坐标系、多条曲线对比（表达式 + 定义域） | `plot` | `references/plotting.md` |
 | 柱状图、折线图、饼图、散点/实验数据（有限个 `(label, value)`） | `chart` | — |
-| 受力分析、光路、电磁场线、几何构造（位置由几何或物理关系算出，要箭头和数学标注） | `asy` | `references/asymptote.md` |
+| 电路：串并联、交流、电池/电阻/电容/电感/二极管/三极管、电表测量 | `tikz`（CircuiTikZ） | `references/tikz.md` |
+| 教材式二维受力：斜面、滑轮、绳索、弹簧、正交分解、速度/加速度矢量 | `tikz` | `references/tikz.md` |
+| 复杂矢量图：程序算坐标、3D、场线、光路交点、几何断言 | `asy` | `references/asymptote.md` |
 | 流程图、时序图、关系图（ER）、时间线、思维导图（节点 + 箭头） | `diagram` | `references/blocks.md` |
 | 照片、截图、外部生成的位图 | `image` | — |
 | 阶段卡行内并排、行间下箭头 | `flow` | `references/blocks.md` |
@@ -124,6 +127,7 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 | `image` | `src`、`alt`、`caption` | 本地路径或 http(s)，本地会被内联 |
 | `chart` | `kind`、`data`、`title`、`note` | `kind`：bar / line / pie；单系列，1–12 项，值 ≥ 0 |
 | `plot` | `series`（`expr`、`label`、`tex`）、`xmin`、`xmax`、`ymin`/`ymax`、`xlabel`/`ylabel`、`axes`、`samples` | gnuplot 构建期采样成内联 SVG |
+| `tikz` | `source`、`title`、`caption` | TikZ / CircuiTikZ 正文（不含 preamble），构建期渲染成内联 SVG |
 | `asy` | `source`、`title`、`caption` | Asymptote 构建期渲染成内联 SVG |
 | `formula` | `tex`、`caption` | TeX 构建期排成内联 SVG |
 | `diagram` | `source`（Mermaid 文本）、`caption` | 构建期用 pele 渲染成内联 SVG |

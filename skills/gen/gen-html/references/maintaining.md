@@ -34,7 +34,7 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 
 案例页用默认主题；组件列表页的「内容设计案例」卡片链接到它们。
 
-`assets/gallery/*.html` 入库，重新生成后 diff 应只有预期改动；这也是模板改动的回归检查。gallery 含 `plot` 与 `asy` 示例，构建机需要 gnuplot，以及 asy、latex、dvisvgm。
+`assets/gallery/*.html` 入库，重新生成后 diff 应只有预期改动；这也是模板改动的回归检查。gallery 含 `plot`、`tikz` 与 `asy` 示例，构建机需要 gnuplot，以及 asy、latex、dvisvgm、circuitikz。
 
 ## 扩展组件
 
@@ -49,11 +49,15 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 
 模板只做固定结构与插值，模型数据只以文本进入；需要新的图表类型才动 `tools/charts.mjs`，需要新的物理宏才动 `tools/math.mjs`（所有项目共用，改动要谨慎）。
 
-块的对外规则（字段、行为、验收）按块分家：`references/blocks.md`（formula / diagram / flow / toc）、`references/plotting.md`、`references/asymptote.md`。改这些块的字段或验收时，同步对应文件。
+块的对外规则（字段、行为、验收）按块分家：`references/blocks.md`（formula / diagram / flow / toc）、`references/plotting.md`、`references/tikz.md`、`references/asymptote.md`。改这些块的字段或验收时，同步对应文件。
+
+构建期渲染的块除了上面四处，还要在 `tools/` 加渲染器并在 `tools/render.mjs` 按块类型调用；`plot`、`tikz`、`asy` 是这样，`formula`、`diagram` 也是。
 
 函数图走 `tools/plot.mjs`：gnuplot 在构建期出 SVG，表达式白名单是安全边界；图例由 `tools/math.mjs` 用 MathJax 排在 SVG 外，与 `formula` 共用字形缓存。扩展曲线样式、坐标类型或函数白名单时，先读 `references/plotting.md`，并补一个拒绝用例。gallery 的 plot 示例会顺带回归这条管线，构建机需要安装 gnuplot。
 
 矢量图走 `tools/asy.mjs`：Asymptote 在构建期出 SVG，标签由 LaTeX 排版、dvisvgm 转格式。Asymptote 是完整语言，安全边界是 `-safe`、`-noglobalread`、临时目录、精简环境与 SVG 标签白名单，不是表达式白名单；扩展参数、后处理或白名单前先读 `references/asymptote.md`，并补一个拒绝用例。gallery 的 asy 示例会顺带回归这条管线，构建机需要 asy、latex、dvisvgm。
+
+电路与教材式二维力学图走 `tools/tikz.mjs`：固定 preamble（tikz + circuitikz + 常用库），模型只写 `tikzpicture` 正文；sandbox、精简环境与 SVG 消毒复用 `tools/svg-figure.mjs`。安全边界是临时目录、`shell_escape=f`、`openin_any=p`、sandbox-exec 与输出标签白名单，源码黑名单只做纵深防御。扩展 preamble 或白名单前先读 `references/tikz.md`，并补一个拒绝用例；gallery 的 tikz 示例会顺带回归，构建机需要 latex、dvisvgm、circuitikz。
 
 ## 安全边界
 
@@ -67,6 +71,7 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 - Mermaid 源同样不可信：pele 转义标签文本、链接与图片关闭；`tools/diagrams.mjs` 渲染后再扫 SVG，出现外部 URL、`<script>` 或 `javascript:` 就让构建失败
 - 函数表达式同样不可信：`tools/plot.mjs` 先做字符与函数名双白名单，再以 `-d`、临时目录、15 秒超时运行 gnuplot；SVG 产出后再扫外部引用与脚本。没有 gnuplot safe 模式，白名单就是边界
 - Asymptote 源码不可信且是完整语言：`tools/asy.mjs` 用 `-safe`、`-noglobalread`、临时目录、精简环境（HOME、shell escape 关闭、网络代理指向关闭端口）隔离；macOS 再用 `sandbox-exec` 限制 asy、TeX 与 dvisvgm 只能读写临时目录和工具链目录，网络关闭。产出 SVG 先过标签白名单，再扫脚本、事件属性与外部引用。黑名单只做纵深防御，不要把它当边界；没有 sandbox-exec 的平台只对可信来源启用 asy
+- TikZ 源码同样不可信：`tools/tikz.mjs` 固定 preamble，只把模型正文作为 `body.tex` 引入临时目录，禁止 `\input`、`\write`、`\usepackage` 等文件与 preamble 入口；`tools/svg-figure.mjs` 统一提供 sandbox、精简环境与 SVG 消毒。TeX 是图灵完备语言，正则黑名单不是边界，隔离层与 asy 相同
 
 ## 设计取舍
 
