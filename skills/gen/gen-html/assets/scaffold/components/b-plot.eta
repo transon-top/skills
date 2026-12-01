@@ -2,7 +2,7 @@
 <% if (it.block.title || it.block.legend?.length) { %><div class="plot-head">
 <% if (it.block.title) { %><span class="plot-title"><%= it.block.title %></span><% } %>
 <% if (it.block.legend?.length) { %><ul class="plot-legend" aria-label="曲线图例">
-<% it.block.legend.forEach((item) => { %><li><span class="plot-swatch" style="background: var(--chart-<%= item.color %>)" aria-hidden="true"></span><% if (item.svg) { %><span class="plot-formula"><%~ item.svg %></span><% } else { %><span class="plot-text"><%= item.text %></span><% } %></li>
+<% it.block.legend.forEach((item) => { %><li><span class="plot-swatch" style="background: var(--chart-<%= item.color %>); border-color: var(--chart-<%= item.color %>)" aria-hidden="true"></span><% if (item.svg) { %><span class="plot-formula"><%~ item.svg %></span><% } else { %><span class="plot-text"><%= item.text %></span><% } %></li>
 <% }) %></ul>
 <% } %></div>
 <% } %><div class="plot-scroll">

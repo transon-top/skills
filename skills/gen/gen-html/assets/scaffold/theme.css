@@ -1203,14 +1203,14 @@ hr {
     --line: #b5b5b5;
     --accent: #000000;
     --accent-soft: #f0f0f0;
-    --info: #000000;
-    --warn: #000000;
-    --danger: #000000;
-    --ok: #000000;
-    --tint-info: transparent;
-    --tint-warn: transparent;
-    --tint-danger: transparent;
-    --tint-ok: transparent;
+    --info: #4a6b96;
+    --warn: #8a6a1f;
+    --danger: #a34a3e;
+    --ok: #2f7557;
+    --tint-info: #eef2f8;
+    --tint-warn: #faf4e4;
+    --tint-danger: #f9ecea;
+    --tint-ok: #ecf4ef;
     --chart-1: #c0392b;
     --chart-2: #1f6fb2;
     --chart-3: #2e8b57;
@@ -1271,8 +1271,6 @@ hr {
 
   h2 {
     margin: 20pt 0 8pt;
-    padding-bottom: 3pt;
-    border-bottom: 0.5pt solid #999;
     font-size: 15pt;
     font-weight: 700;
     line-height: 1.4;
@@ -1347,10 +1345,11 @@ hr {
     margin: 10pt 0;
     padding: 7pt 9pt;
     gap: 8pt;
-    background: none;
-    border: 0.5pt solid #999;
-    border-left: 2.5pt solid #000;
+    border: 0.5pt solid color-mix(in srgb, var(--tone) 30%, #fff);
+    border-left: 2.5pt solid color-mix(in srgb, var(--tone) 60%, #fff);
     border-radius: 0;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
   .callout-icon {
     width: 12pt;
@@ -1358,7 +1357,7 @@ hr {
     padding: 0;
     background: none;
     border-radius: 0;
-    color: #000;
+    color: var(--tone);
   }
   .callout-title { font-size: 10.5pt; }
 
@@ -1415,12 +1414,13 @@ hr {
   .plot,
   .asy,
   .tikz { margin: 10pt 0; background: none; border: 0; }
+  /* Legend/title sits directly above the drawing: no rule between them. */
   .plot-head,
   .asy-head,
   .tikz-head {
-    padding: 0 0 4pt;
+    padding: 0 0 6pt;
     background: none;
-    border-bottom: 0.5pt solid #999;
+    border-bottom: 0;
     font-size: 8.5pt;
   }
   .plot-scroll,
@@ -1458,6 +1458,15 @@ hr {
   .tikz-scroll > svg { max-width: 100%; height: auto; }
   .plot-legend { break-inside: avoid; }
   .plot-legend mjx-container[jax="SVG"] > svg { max-width: 100%; height: auto; }
+  /* The legend key is a CSS background on screen; paper may drop backgrounds,
+     so draw the line with a border instead (colour comes from inline style). */
+  .plot-swatch {
+    height: 0;
+    background: none;
+    border-top-width: 1.5pt;
+    border-top-style: solid;
+    border-radius: 0;
+  }
 
   /* Data and step components flatten to rules and plain numbers. */
   .stats { gap: 8pt; margin: 10pt 0; }
