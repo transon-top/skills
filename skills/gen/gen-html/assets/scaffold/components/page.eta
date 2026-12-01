@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="<%= it.page.lang || 'zh-CN' %>">
+<html lang="<%= it.page.lang || 'zh-CN' %>" data-print-title="<%= it.page.title %>" data-print-date="<%= it.printDate %>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -43,5 +43,14 @@
 <%~ include('toc-script') %>
 <% } %></div>
 <% if (it.mathDefs) { %><%~ it.mathDefs %>
-<% } %></body>
+<% } %><script>
+(() => {
+  const root = document.documentElement;
+  const css = (value) => JSON.stringify(value || '');
+  root.style.setProperty('--print-title', css(root.dataset.printTitle));
+  root.style.setProperty('--print-date', css(root.dataset.printDate));
+  root.style.setProperty('--print-domain', css(location.hostname));
+})();
+</script>
+</body>
 </html>

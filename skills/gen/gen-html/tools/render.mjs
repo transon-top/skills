@@ -409,6 +409,14 @@ async function main() {
     throw new Error(`数据不符合 schema（${path.basename(dataPath)}）:\n${lines.join('\n')}`);
   }
 
+  // Print header date: the page's own date (meta label 日期/date) wins, with
+  // any time part stripped; pages without one fall back to the build date.
+  const dateMeta = (page.meta ?? []).find((item) => /日期|date/i.test(item.label));
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const metaDate = dateMeta ? String(dateMeta.value).split(/[T\s]/)[0] : '';
+  const printDate = metaDate || today;
+
   // Snapshot before any render-time mutation (heading ids, inlined images), so
   // the exported JSON stays portable and identical to what was validated.
   const pageForData = structuredClone(page);
@@ -436,7 +444,7 @@ async function main() {
   }
 
   const eta = new Eta({views: componentsDir, autoEscape: true, cache: false});
-  const html = eta.render('page', {page, css, chart: renderChart, highlight: highlightCode, toc, mathDefs});
+  const html = eta.render('page', {page, css, chart: renderChart, highlight: highlightCode, toc, mathDefs, printDate});
 
   const external = html.match(/<(?:script|link|img)\b[^>]*(?:src|href)="(?:https?:)?\/\/[^"]*"|url\(\s*["']?(?:https?:)?\/\//gi);
   if (external) {

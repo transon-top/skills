@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-print-title="日志选型：Loki 够用，Elasticsearch 过重" data-print-date="2026-11-28">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1259,6 +1259,33 @@ hr {
   @page {
     size: A4;
     margin: 20mm 18mm 20mm;
+    /* Running header: title left, current host centre, date right. Values
+       come from page.eta; the host is the only runtime one. */
+    @top-left {
+      content: var(--print-title, "");
+      padding-bottom: 9mm;
+      font-family: Georgia, "Songti SC", "SimSun", serif;
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #444;
+      vertical-align: bottom;
+    }
+    @top-center {
+      content: var(--print-domain, "");
+      padding-bottom: 9mm;
+      font-family: Georgia, "Songti SC", "SimSun", serif;
+      font-size: 7.5pt;
+      color: #777;
+      vertical-align: bottom;
+    }
+    @top-right {
+      content: var(--print-date, "");
+      padding-bottom: 9mm;
+      font-family: Georgia, "Songti SC", "SimSun", serif;
+      font-size: 7.5pt;
+      color: #777;
+      vertical-align: bottom;
+    }
     @bottom-center {
       content: "第 " counter(page) " 页 / 共 " counter(pages) " 页";
       font-family: Georgia, "Songti SC", "SimSun", serif;
@@ -1884,5 +1911,14 @@ hr {
 })();
 </script>
 </div>
+<script>
+(() => {
+  const root = document.documentElement;
+  const css = (value) => JSON.stringify(value || '');
+  root.style.setProperty('--print-title', css(root.dataset.printTitle));
+  root.style.setProperty('--print-date', css(root.dataset.printDate));
+  root.style.setProperty('--print-domain', css(location.hostname));
+})();
+</script>
 </body>
 </html>
