@@ -47,7 +47,7 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 3. `theme.css`：加样式
 4. `assets/gallery/data.json`：加一个实例，重新生成组件列表页
 
-组件带底色、圆角、横向滚动或固定尺寸时，还要在 `theme.css` 末尾的 `@media print` 补一条降级：去底色与圆角、`overflow: visible`、按纸宽缩放。打印样式只写在该块里，不要动屏幕样式。
+组件带底色、圆角、横向滚动或固定尺寸时，还要在 `theme.css` 末尾的 `@media print` 补一条降级：去底色与圆角、`overflow: visible`、按纸宽缩放。线条与色块优先用 `border` 绘制，不要用 `background`——打印可能关闭背景图形。打印样式只写在该块里，不要动屏幕样式。
 
 模板只做固定结构与插值，模型数据只以文本进入；需要新的图表类型才动 `tools/charts.mjs`，需要新的物理宏才动 `tools/math.mjs`（所有项目共用，改动要谨慎）。
 

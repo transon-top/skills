@@ -1345,14 +1345,14 @@ hr {
   td { padding: 3pt 8pt; border-bottom: 0; min-width: 0; }
   th {
     padding-top: 4pt;
-    border-top: 1pt solid #000;
-    border-bottom: 0.5pt solid #000;
+    border-top: 0.75pt solid #8f8f8f;
+    border-bottom: 0.5pt solid #b5b5b5;
     font-size: 9.5pt;
     font-weight: 700;
     letter-spacing: 0;
     color: #000;
   }
-  tbody tr:last-child td { border-bottom: 1pt solid #000; }
+  tbody tr:last-child td { border-bottom: 0.75pt solid #8f8f8f; }
   tbody tr { break-inside: avoid; }
   tbody tr:hover { background: none; }
   .table-wrap table:has(th:nth-child(3)) td,
@@ -1501,7 +1501,7 @@ hr {
     padding: 5pt 8pt 0 0;
     background: none;
     border: 0;
-    border-top: 1pt solid #000;
+    border-top: 0.75pt solid #8f8f8f;
     border-radius: 0;
     break-inside: avoid;
   }
@@ -1532,31 +1532,54 @@ hr {
   .cons li::before { color: #000; }
 
   .timeline { margin: 8pt 0; }
-  .timeline::before { background: #999; }
+  /* Spine and dots are borders, not backgrounds: paper may drop backgrounds. */
+  .timeline::before {
+    width: 0;
+    background: none;
+    border-left: 1px solid #b5b5b5;
+  }
   .timeline li { padding-bottom: 8pt; break-inside: avoid; }
   .timeline li::before {
     top: 7px;
     left: 1.5px;
-    width: 7px;
-    height: 7px;
-    background: #000;
+    width: 0;
+    height: 0;
+    background: none;
+    border: 3.5px solid #000;
+    border-radius: 50%;
   }
   .timeline-time { font-size: 8.5pt; color: #444; }
 
-  .steps { margin: 8pt 0; }
-  .steps li { padding: 0 0 8pt 24pt; break-inside: avoid; }
+  .steps { margin: 8pt 0; break-inside: avoid; }
+  .steps li { padding: 0 0 10pt 26pt; break-inside: avoid; }
   .steps li::before {
-    content: counter(step) ".";
-    display: block;
-    width: auto;
-    height: auto;
+    content: counter(step);
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 16pt;
+    height: 16pt;
     background: none;
-    border-radius: 0;
+    border: 0.75pt solid #8f8f8f;
+    border-radius: 2pt;
     color: #000;
-    font-size: 10.5pt;
+    font-size: 9pt;
     font-weight: 700;
-    line-height: 1.7;
+    line-height: 1;
   }
+  /* Connector between step badges, like the timeline spine. */
+  .steps li::after {
+    content: "";
+    position: absolute;
+    left: 8pt;
+    top: 16pt;
+    bottom: 0;
+    width: 0;
+    background: none;
+    border-left: 0.5pt solid #b5b5b5;
+  }
+  .steps li:last-child::after { display: none; }
   .step-title { font-weight: 700; }
 
   .todo { margin: 8pt 0; }
