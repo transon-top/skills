@@ -1,7 +1,7 @@
 ---
 name: gen-html
 argument-hint: '[数据文件 / 页面需求] [--out <file>] [--theme <theme>]'
-description: 生成单文件静态 HTML 报告页：模型只写 JSON，技能用固定 Eta 模板和 schema 白名单渲染成自包含页面（CSS 内联、构建期 SVG，零外链、零运行时依赖）。用于静态报告、说明页、数据页、学习笔记、调研/对比报告（工具选型、方案优缺点、知识对比），需要 TeX 公式（数学/化学/物理）、Mermaid 图（流程图/时序图/ER/时间线/思维导图）、函数曲线图（y=f(x)，gnuplot 采样）、电路图（串并联/交流/电表，CircuiTikZ 渲染）、教材式受力/滑轮/弹簧图（TikZ 渲染）、复杂物理矢量图（受力/光路/电磁场，Asymptote 渲染），或要让模型输出稳定变成可发布页面、避免模型直接写 HTML 导致结构飘/样式乱/体积大，或页面文案空泛读起来像 AI 写的场合。
+description: 生成单文件静态 HTML 报告页：模型只写 JSON，技能用固定 Eta 模板和 schema 白名单渲染成自包含页面（CSS 内联、构建期 SVG，零外链、零运行时依赖）。用于静态报告、说明页、数据页、学习笔记、调研/对比报告（工具选型、方案优缺点、知识对比），需要 TeX 公式（数学/化学/物理）、Mermaid 图（流程图/时序图/ER/时间线/思维导图）、函数曲线图（y=f(x)，gnuplot 采样）、电路图（串并联/交流/电表，CircuiTikZ 渲染）、教材式受力/滑轮/弹簧图（TikZ 渲染）、复杂物理矢量图（受力/光路/电磁场，Asymptote 渲染），或要让模型输出稳定变成可发布页面、避免模型直接写 HTML 导致结构飘/样式乱/体积大，或页面文案空泛读起来像 AI 写的场合，或要打印/导出成 A4 纸质文档风格 PDF。
 ---
 
 # Gen HTML
@@ -79,7 +79,7 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 - 内容：按 `references/content-design.md` 的「交付前自检」过：体裁唯一、主排序唯一、标题串联、首屏结论、每节自包含
 - 文案：按 `references/anti-ai-writing.md` 的「交付前自检」逐条过，硬配额零命中；标题逐个对照模板词清单
 - 交付 HTML + 同名 JSON 两份
-- 浏览器打开产物：亮色、暗色（`prefers-color-scheme`）、手机宽度、打印预览各看一眼；手机上图表可横向滚动，打印时标题不应孤零零留在页尾
+- 浏览器打开产物：亮色、暗色（`prefers-color-scheme`）、手机宽度、打印预览各看一眼；手机上图表可横向滚动，打印版式见「打印」一节
 - 换过主题时：链接、目录高亮、图表在亮暗两种模式下都仍然可读（主题 token 已按对比度配好，新主题要自己验）
 - 用了 `formula` / `diagram` / `flow` / `toc`：按 `references/blocks.md` 各节的「验收」过
 - 用了 `plot`：按 `references/plotting.md`「操作流程」第 5 步的验收过
@@ -87,6 +87,15 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 - 用了 `asy`：按 `references/asymptote.md`「准确性与验收」过
 - 源码里搜不到 `<script src`、`<link rel="stylesheet"`、`url(http`
 - 体积在 200 KB 以内（内联图片另算）；超出说明该裁组件或压图片
+
+## 打印
+
+页面自带打印样式，屏幕效果不受影响。浏览器「打印 → 另存为 PDF」直接得到 A4 纸质文档版式：衬线正文、白纸黑字、首行缩进、三线表、图题居中、页脚「第 X 页 / 共 Y 页」。纸面不沿用屏幕主题的配色、卡片底色与圆角；图表与 flow 改用高对比打印色板。
+
+- 用 Chrome / Edge 打印并另存 PDF；`@page` 边距框只有 Chromium 131+ 会渲染，页码才有。Firefox、Safari 版式正确，但没有页码
+- 打印对话框里关掉「页眉和页脚」，否则浏览器自带页眉会和页码挤在同一条页边距
+- 图表与 flow 在纸上保留彩色，但换成高对比打印色板；正文仍黑白，深色主题只属于屏幕
+- 长代码在纸上自动换行；图与卡片尽量整块分页，长表可跨页且表头重复
 
 ## 定制（可选）
 

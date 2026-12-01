@@ -47,6 +47,8 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 3. `theme.css`：加样式
 4. `assets/gallery/data.json`：加一个实例，重新生成组件列表页
 
+组件带底色、圆角、横向滚动或固定尺寸时，还要在 `theme.css` 末尾的 `@media print` 补一条降级：去底色与圆角、`overflow: visible`、按纸宽缩放。打印样式只写在该块里，不要动屏幕样式。
+
 模板只做固定结构与插值，模型数据只以文本进入；需要新的图表类型才动 `tools/charts.mjs`，需要新的物理宏才动 `tools/math.mjs`（所有项目共用，改动要谨慎）。
 
 块的对外规则（字段、行为、验收）按块分家：`references/blocks.md`（formula / diagram / flow / toc）、`references/plotting.md`、`references/tikz.md`、`references/asymptote.md`。改这些块的字段或验收时，同步对应文件。
@@ -82,6 +84,7 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 - 文本字段只承载纯文本，需要强调就拆块，公式走 `formula` 块：解析和净化是新的攻击面
 - 目录由 `toc` 承担；标签页、阅读进度条属于新组件，先确认需求
 - 主题在构建期由 `--theme` 定死，产物里只有一份样式
+- 打印不复用屏幕主题：纸面固定 A4、正文黑白、衬线字体、三线表与页脚页码；图表与 flow 用独立的打印色板（高对比、色相差大）。页码靠 Chromium 的 `@page` 边距框，其它浏览器没有页码但版式不变
 - 图表保持三种、单系列；多系列或时间轴是专用图表库的活
 - 连续函数曲线走 `plot`（gnuplot 构建期采样），不引入运行时图表库；只开放笛卡尔坐标与线性轴
 - 图是静态 SVG；需要缩放、平移、节点点击时，这页不该用本技能

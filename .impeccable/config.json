@@ -38,6 +38,15 @@
         ],
         "createdAt": "2026-11-30T08:17:25.685Z",
         "reason": "Agent: detector resolves dark-mode --text/--muted (#edefe9/#a3aaa1) against literal #ffffff; measured against real --bg #121417 they are 15.9:1 and 7.8:1, so the low-contrast findings are false positives from static custom-property resolution. Same sanctioned exception as the existing theme-*.html ignore."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "skills/gen/gen-html/assets/gallery/case-*.html"
+        ],
+        "createdAt": "2026-12-01T02:42:26.846Z",
+        "reason": "print-only compact spacing: paper stats sit on a rule and diagrams use the full A4 measure; screen keeps 20px inset"
       }
     ]
   }

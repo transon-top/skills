@@ -654,10 +654,11 @@ td code {
 /* Function plots: gnuplot draws the SVG at build time with sentinel colors
    that tools/plot.mjs swaps for theme tokens, so light, dark and print all
    follow the page. Fonts are stripped from the SVG and inherit the page.
-   Asymptote figures (.asy) reuse the same card chrome with their own SVG
+   Asymptote and TikZ figures reuse the same card chrome with their own SVG
    sizing. */
 .plot,
-.asy {
+.asy,
+.tikz {
   margin: 28px 0;
   overflow: hidden;
   background: var(--surface);
@@ -665,7 +666,8 @@ td code {
   border-radius: var(--radius);
 }
 .plot-head,
-.asy-head {
+.asy-head,
+.tikz-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -678,13 +680,15 @@ td code {
   font-size: 0.78rem;
 }
 .plot-title,
-.asy-title {
+.asy-title,
+.tikz-title {
   min-width: 0;
   font-weight: 600;
   color: var(--text);
 }
 .plot-scroll,
-.asy-scroll {
+.asy-scroll,
+.tikz-scroll {
   padding: 14px 16px 10px;
   overflow-x: auto;
 }
@@ -694,9 +698,10 @@ td code {
   height: auto;
   font-family: var(--font);
 }
-/* Asymptote draws at its own page size; keep that width and center it, and
-   let the scroll box handle figures wider than the column. */
-.asy-scroll > svg {
+/* Asymptote and TikZ draw at their own page size; keep that width and center
+   it, and let the scroll box handle figures wider than the column. */
+.asy-scroll > svg,
+.tikz-scroll > svg {
   display: block;
   width: auto;
   max-width: 100%;
@@ -748,7 +753,8 @@ td code {
   vertical-align: middle;
 }
 .plot-foot,
-.asy-foot {
+.asy-foot,
+.tikz-foot {
   margin: 0;
   padding: 10px 20px;
   background: #fafafa;
@@ -761,7 +767,9 @@ td code {
   .plot-head,
   .plot-foot,
   .asy-head,
-  .asy-foot { background: #0b0e14; }
+  .asy-foot,
+  .tikz-head,
+  .tikz-foot { background: #0b0e14; }
 }
 
 /* Diagrams: pele renders Mermaid to inline SVG at build time and reads its
@@ -1191,14 +1199,18 @@ hr {
   .flow-node { padding: 14px 16px; }
   .chart-figure { padding: 14px 14px 8px; }
   .plot-scroll,
-  .asy-scroll { padding: 14px 14px 10px; }
+  .asy-scroll,
+  .tikz-scroll { padding: 14px 14px 10px; }
   .plot-head,
   .plot-foot,
   .asy-head,
-  .asy-foot { padding-left: 14px; padding-right: 14px; }
-  /* Asymptote figures keep their native size on phones: shrinking a 10cm
-     ray diagram to 340px makes its labels unreadable, so the box scrolls. */
-  .asy-scroll > svg { max-width: none; }
+  .asy-foot,
+  .tikz-head,
+  .tikz-foot { padding-left: 14px; padding-right: 14px; }
+  /* Asymptote and TikZ figures keep their native size on phones: shrinking a
+     10cm ray diagram to 340px makes its labels unreadable, so the box scrolls. */
+  .asy-scroll > svg,
+  .tikz-scroll > svg { max-width: none; }
   .diagram-scroll { padding: 14px; }
   th,
   td { padding: 10px 14px; }
@@ -1237,38 +1249,412 @@ hr {
   }
 }
 
+/* ── Print: paper document ──────────────────────────────────────────────
+   Paper is a different medium, so print gets its own look instead of a
+   squeezed screen layout: A4, black ink, serif type, first-line indents,
+   three-line tables and a footer page number. Everything below is print-
+   only; screen styles are untouched. The @page margin boxes (page numbers)
+   render in Chrome/Edge 131+; other browsers keep the layout without numbers. */
 @media print {
+  @page {
+    size: A4;
+    margin: 20mm 18mm 20mm;
+    @bottom-center {
+      content: "第 " counter(page) " 页 / 共 " counter(pages) " 页";
+      font-family: Georgia, "Songti SC", "SimSun", serif;
+      font-size: 8.5pt;
+      color: #444;
+    }
+  }
+
+  /* One ink palette for every theme: the screen theme stops at the printer.
+     Series keep colour so charts, plots and flow stay readable, but on a
+     print-safe palette with wide hue gaps (all dark enough for white paper). */
   :root {
+    color-scheme: light;
     --bg: #ffffff;
     --surface: #ffffff;
+    --text: #000000;
+    --muted: #444444;
+    --line: #b5b5b5;
+    --accent: #000000;
+    --accent-soft: #f0f0f0;
+    --info: #000000;
+    --warn: #000000;
+    --danger: #000000;
+    --ok: #000000;
+    --tint-info: transparent;
+    --tint-warn: transparent;
+    --tint-danger: transparent;
+    --tint-ok: transparent;
+    --chart-1: #c0392b;
+    --chart-2: #1f6fb2;
+    --chart-3: #2e8b57;
+    --chart-4: #d68910;
+    --chart-5: #6c3483;
+    --chart-6: #2c3e50;
+    --code-bg: #f7f7f7;
+    --code-fg: #111111;
+    --code-comment: #666666;
+    --code-keyword: #000000;
+    --code-string: #444444;
+    --code-constant: #222222;
+    --code-function: #000000;
+    --code-entity: #333333;
+    --code-tag: #333333;
+    --code-operator: #555555;
+    --code-special: #444444;
+    --code-regexp: #333333;
+    --code-markup: #000000;
+    --font: Georgia, "Times New Roman", "Songti SC", "SimSun",
+      "Noto Serif CJK SC", "Source Han Serif SC", serif;
+    --font-display: var(--font);
+    --mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+    --radius: 0;
   }
-  .layout { max-width: none; padding: 0; }
+
+  /* 10.5pt (五号) is the standard Chinese document body size; rem-based
+     component sizes follow it. */
+  html { font-size: 10.5pt; }
+  body { line-height: 1.7; }
+  .layout { max-width: none; margin: 0; padding: 0; }
   .toc-rail,
   .toc-mobile { display: none; }
-  /* No scrolling on paper: scale over-wide formulas and diagrams to the page. */
-  .formula { overflow: visible; }
-  .formula mjx-container[jax="SVG"] > svg { max-width: 100%; height: auto; }
-  .diagram-scroll { min-width: 0 !important; overflow: visible; }
-  .diagram svg { max-width: 100%; height: auto; }
-  .plot-scroll { overflow: visible; }
-  .plot-scroll > svg { min-width: 0 !important; max-width: 100%; height: auto; }
-  .asy-scroll { overflow: visible; }
-  .asy-scroll > svg { max-width: 100%; height: auto; }
-  .plot-legend { break-inside: avoid; }
-  .plot-legend mjx-container[jax="SVG"] > svg { max-width: 100%; height: auto; }
-  .table-wrap { overflow: visible; }
-  /* Paper cannot scroll sideways: drop the column floor so cells reflow to fit. */
+
+  /* Title block: centred, closed by a full rule, like a paper first page. */
+  .page-head {
+    margin: 0 0 16pt;
+    padding: 0 0 10pt;
+    border-bottom: 1pt solid #000;
+    text-align: center;
+  }
+  h1 {
+    margin: 0 0 4pt;
+    font-size: 20pt;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+  .subtitle { font-size: 10.5pt; color: #333; }
+  .meta { justify-content: center; gap: 4pt 24pt; margin-top: 8pt; }
+  .meta dt {
+    font-family: var(--font);
+    font-size: 8pt;
+    letter-spacing: 0.08em;
+    color: #555;
+  }
+  .meta dd { font-size: 9.5pt; }
+
+  h2 {
+    margin: 20pt 0 8pt;
+    padding-bottom: 3pt;
+    border-bottom: 0.5pt solid #999;
+    font-size: 15pt;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
+  h3 { margin: 12pt 0 5pt; font-size: 11.5pt; }
+  h4 { margin: 9pt 0 4pt; font-size: 10.5pt; }
+
+  /* Chinese paper prose: first-line indent, tight paragraph rhythm. */
+  main.page > p { margin: 0 0 0.3em; text-indent: 2em; }
+  main.page > p.lead { margin-bottom: 0.6em; color: #333; text-indent: 0; }
+  p,
+  li { orphans: 3; widows: 3; }
+  ul,
+  ol { margin: 0 0 8pt; }
+  li { margin: 2pt 0; }
+  .lead { color: #333; }
+
+  /* Three-line table (三线表): top/mid/bottom rules, no verticals, caption
+     above. Paper cannot scroll sideways, so column floors are dropped. */
+  .table-wrap {
+    display: flex;
+    flex-direction: column;
+    margin: 8pt 0 12pt;
+    overflow: visible;
+    background: none;
+    border: 0;
+  }
+  .table-wrap figcaption {
+    order: -1;
+    margin: 0 0 4pt;
+    padding: 0;
+    text-align: center;
+    font-size: 9pt;
+    color: #333;
+    break-after: avoid;
+  }
+  /* Short tables stay whole; a 12-row table is tall enough that forcing it
+     onto a fresh page would waste more paper than splitting it. */
+  .table-wrap { break-inside: auto; }
+  .table-wrap:not(:has(tbody tr:nth-child(12))) { break-inside: avoid; }
+  table { font-size: 9.5pt; }
+  thead { display: table-header-group; }
+  th,
+  td { padding: 3pt 8pt; border-bottom: 0; min-width: 0; }
+  th {
+    padding-top: 4pt;
+    border-top: 1pt solid #000;
+    border-bottom: 0.5pt solid #000;
+    font-size: 9.5pt;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: #000;
+  }
+  tbody tr:last-child td { border-bottom: 1pt solid #000; }
+  tbody tr { break-inside: avoid; }
+  tbody tr:hover { background: none; }
   .table-wrap table:has(th:nth-child(3)) td,
   .table-wrap table:has(th:nth-child(3)) td:first-child { min-width: 0; }
-  /* Paper drops background fills, so flow cards keep a hairline instead. */
-  .flow-node { background: none; border: 1px solid var(--line); }
-  .todo-list .is-done .todo-mark { background: none; }
-  .todo-list li { break-inside: avoid; }
-  .timeline li { break-inside: avoid; }
+
+  /* Cards and callouts become ruled paper panels, not rounded tinted boxes. */
+  .card {
+    margin: 10pt 0;
+    padding: 8pt 10pt;
+    background: none;
+    border: 0.5pt solid #999;
+  }
+  .card-title { margin-bottom: 4pt; font-size: 10.5pt; }
+  .links { margin-top: 4pt; font-size: 9.5pt; }
+
+  .callout {
+    margin: 10pt 0;
+    padding: 7pt 9pt;
+    gap: 8pt;
+    background: none;
+    border: 0.5pt solid #999;
+    border-left: 2.5pt solid #000;
+    border-radius: 0;
+  }
+  .callout-icon {
+    width: 12pt;
+    height: 12pt;
+    padding: 0;
+    background: none;
+    border-radius: 0;
+    color: #000;
+  }
+  .callout-title { font-size: 10.5pt; }
+
+  .code {
+    margin: 10pt 0;
+    background: var(--code-bg);
+    border: 0.5pt solid #bbb;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .code figcaption {
+    padding: 4pt 8pt;
+    background: none;
+    border-bottom: 0.5pt solid #bbb;
+    font-size: 8pt;
+  }
+  pre {
+    padding: 6pt 8pt;
+    overflow: visible;
+    white-space: pre-wrap;
+    font-size: 8.5pt;
+    line-height: 1.5;
+  }
+  p code,
+  li code,
+  td code {
+    background: #f2f2f2;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* Figures lose their cards: the drawing and a centred caption are enough. */
+  .image { margin: 10pt 0; text-align: center; }
+  .image img { margin: 0 auto; border: 0; border-radius: 0; }
+  .image figcaption { margin-top: 3pt; text-align: center; font-size: 9pt; }
+
+  .chart-figure {
+    margin: 10pt 0;
+    padding: 4pt 0 0;
+    overflow: visible;
+    background: none;
+    border: 0;
+  }
+  .chart-figure figcaption {
+    margin-top: 3pt;
+    padding: 0;
+    text-align: center;
+    font-size: 9pt;
+  }
+  /* Line charts draw in --accent on screen; paper gives them a series colour. */
+  .chart .line { stroke: var(--chart-2); }
+  .chart .dot { stroke: var(--chart-2); }
+
+  .plot,
+  .asy,
+  .tikz { margin: 10pt 0; background: none; border: 0; }
+  .plot-head,
+  .asy-head,
+  .tikz-head {
+    padding: 0 0 4pt;
+    background: none;
+    border-bottom: 0.5pt solid #999;
+    font-size: 8.5pt;
+  }
+  .plot-scroll,
+  .asy-scroll,
+  .tikz-scroll { padding: 6pt 0 0; overflow: visible; }
+  .plot-foot,
+  .asy-foot,
+  .tikz-foot {
+    padding: 3pt 0 0;
+    background: none;
+    border-top: 0;
+    text-align: center;
+    font-size: 9pt;
+    color: #333;
+  }
+
+  .diagram { margin: 10pt 0; }
+  .diagram-scroll {
+    min-width: 0 !important;
+    padding: 4pt 0;
+    overflow: visible;
+    background: none;
+    border: 0;
+  }
+  .diagram svg { max-width: 100%; height: auto; }
+  .diagram figcaption { text-align: center; font-size: 9pt; }
+
+  .formula { margin: 8pt 0; overflow: visible; }
+  .formula figcaption { text-align: center; font-size: 9pt; }
+
+  /* No scrolling on paper: scale over-wide formulas and plots to the page. */
+  .formula mjx-container[jax="SVG"] > svg { max-width: 100%; height: auto; }
+  .plot-scroll > svg { min-width: 0 !important; max-width: 100%; height: auto; }
+  .asy-scroll > svg,
+  .tikz-scroll > svg { max-width: 100%; height: auto; }
+  .plot-legend { break-inside: avoid; }
+  .plot-legend mjx-container[jax="SVG"] > svg { max-width: 100%; height: auto; }
+
+  /* Data and step components flatten to rules and plain numbers. */
+  .stats { gap: 8pt; margin: 10pt 0; }
+  .stats > div {
+    padding: 5pt 8pt 0 0;
+    background: none;
+    border: 0;
+    border-top: 1pt solid #000;
+    border-radius: 0;
+    break-inside: avoid;
+  }
+  .stat dt { margin-bottom: 2pt; font-size: 8.5pt; color: #444; }
+  .stat dd { font-size: 15pt; line-height: 1.2; }
+  .stat-note { margin-top: 2pt; font-size: 8pt; }
+
+  .compare { margin: 10pt 0; }
+  .compare-title { margin-bottom: 6pt; }
+  .compare-grid { gap: 8pt; }
+  .compare-option {
+    padding: 7pt 9pt;
+    background: none;
+    border: 0.5pt solid #999;
+    break-inside: avoid;
+  }
+  .compare-option li { font-size: 9.5pt; }
+  .compare-summary { color: #444; }
+  .compare-best { color: #444; font-size: 8.5pt; }
+  .compare-best span {
+    margin-right: 2pt;
+    padding: 0;
+    background: none;
+    color: #000;
+    font-weight: 700;
+  }
+  .pros li::before,
+  .cons li::before { color: #000; }
+
+  .timeline { margin: 8pt 0; }
+  .timeline::before { background: #999; }
+  .timeline li { padding-bottom: 8pt; break-inside: avoid; }
+  .timeline li::before {
+    top: 7px;
+    left: 1.5px;
+    width: 7px;
+    height: 7px;
+    background: #000;
+  }
+  .timeline-time { font-size: 8.5pt; color: #444; }
+
+  .steps { margin: 8pt 0; }
+  .steps li { padding: 0 0 8pt 24pt; break-inside: avoid; }
+  .steps li::before {
+    content: counter(step) ".";
+    display: block;
+    width: auto;
+    height: auto;
+    background: none;
+    border-radius: 0;
+    color: #000;
+    font-size: 10.5pt;
+    font-weight: 700;
+    line-height: 1.7;
+  }
+  .step-title { font-weight: 700; }
+
+  .todo { margin: 8pt 0; }
+  .todo-list li { padding: 3pt 0; border-bottom: 0.5pt solid #ccc; break-inside: avoid; }
+  .todo-mark {
+    width: 12px;
+    height: 12px;
+    margin-top: 3.5px;
+    border: 1pt solid #000;
+    border-radius: 0;
+  }
+  .todo-list .is-done .todo-mark { background: none; border-color: #000; }
+  .todo-mark::after { border-color: #000; }
+  .todo-list .is-done .todo-text { color: #000; text-decoration-color: #000; }
+  .todo-count { font-size: 8.5pt; }
+
+  .flow {
+    margin: 10pt 0;
+    padding: 8pt 9pt;
+    background: none;
+    border: 0.5pt solid #999;
+  }
+  .flow-title { margin-bottom: 6pt; font-size: 10.5pt; }
+  .flow-row { gap: 8pt; break-inside: avoid; }
+  .flow-node {
+    padding: 6pt 8pt;
+    background: color-mix(in srgb, var(--flow-tint) 12%, #fff);
+    border: 0.5pt solid color-mix(in srgb, var(--flow-tint) 45%, #fff);
+    border-radius: 0;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .flow-points { font-size: 9pt; color: #333; }
+  .flow-arrow { margin: 4pt 0; color: #000; }
+
+  hr { margin: 12pt 0; border-top: 0.5pt solid #999; }
+  .page-foot {
+    margin-top: 16pt;
+    padding-top: 6pt;
+    border-top: 0.5pt solid #999;
+    font-size: 8.5pt;
+    color: #444;
+  }
+
+  /* Keep blocks whole; long tables may split, and their header repeats. */
+  .page-head,
   .card,
   .code,
   .callout,
   .chart-figure,
+  .image,
+  .diagram,
+  .formula,
+  .plot,
+  .asy,
+  .tikz,
+  .flow,
+  .todo,
   figure { break-inside: avoid; }
   h2,
   h3,
