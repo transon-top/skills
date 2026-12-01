@@ -1513,6 +1513,16 @@ hr {
   /* Line charts draw in --accent on screen; paper gives them a series colour. */
   .chart .line { stroke: var(--chart-2); }
   .chart .dot { stroke: var(--chart-2); }
+  /* Paper bars read as outlines; a white fill masks the grid, so they stay
+     legible without the screen's solid blocks. */
+  .chart .bar {
+    fill: #fff;
+    stroke: var(--chart-1);
+    stroke-width: 1.2;
+  }
+  /* Pie slices go pastel on paper; the legend keys match. */
+  .chart .pie-fill,
+  .chart .pie-key { fill-opacity: 0.4; }
 
   .plot,
   .asy,
@@ -1659,7 +1669,7 @@ hr {
   .step-title { font-weight: 700; }
 
   .todo { margin: 8pt 0; }
-  .todo-list li { padding: 3pt 0; border-bottom: 0.5pt solid #ccc; break-inside: avoid; }
+  .todo-list li { padding: 3pt 0; border-bottom: 0; break-inside: avoid; }
   .todo-mark {
     width: 12px;
     height: 12px;

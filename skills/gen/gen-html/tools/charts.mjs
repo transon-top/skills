@@ -66,7 +66,7 @@ export function barChart(block) {
     const topY = mt + ih - height;
     // Bars measure one series, so one color; categorical hues are for pie.
     parts.push(
-      `<rect x="${(cx - barW / 2).toFixed(1)}" y="${topY.toFixed(1)}" width="${barW.toFixed(1)}" height="${height.toFixed(1)}" rx="3" fill="var(--chart-1)"/>`,
+      `<rect class="bar" x="${(cx - barW / 2).toFixed(1)}" y="${topY.toFixed(1)}" width="${barW.toFixed(1)}" height="${height.toFixed(1)}" rx="3" fill="var(--chart-1)"/>`,
     );
     if (data.length <= 12) {
       parts.push(
@@ -143,13 +143,13 @@ export function pieChart(block) {
     const next = angle + (d.value / total) * Math.PI * 2;
     const color = `var(--chart-${(i % 6) + 1})`;
     if (data.length === 1) {
-      parts.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}"/>`);
+      parts.push(`<circle class="pie-fill" cx="${cx}" cy="${cy}" r="${r}" fill="${color}"/>`);
     } else {
       const [x0, y0] = polar(cx, cy, r, angle);
       const [x1, y1] = polar(cx, cy, r, next);
       const large = next - angle > Math.PI ? 1 : 0;
       parts.push(
-        `<path d="M${cx},${cy} L${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 ${large} 1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${color}"/>`,
+        `<path class="pie-fill" d="M${cx},${cy} L${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 ${large} 1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${color}"/>`,
       );
     }
 
@@ -163,7 +163,7 @@ export function pieChart(block) {
 
     const legendY = 64 + i * 26;
     parts.push(
-      `<rect x="410" y="${legendY - 10}" width="10" height="10" rx="2" fill="${color}"/>` +
+      `<rect class="pie-key" x="410" y="${legendY - 10}" width="10" height="10" rx="2" fill="${color}"/>` +
         `<text x="430" y="${legendY}" class="axis">${esc(clip(d.label, 16))} · ${esc(fmt(d.value))}</text>`,
     );
     angle = next;

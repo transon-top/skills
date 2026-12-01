@@ -1513,6 +1513,16 @@ hr {
   /* Line charts draw in --accent on screen; paper gives them a series colour. */
   .chart .line { stroke: var(--chart-2); }
   .chart .dot { stroke: var(--chart-2); }
+  /* Paper bars read as outlines; a white fill masks the grid, so they stay
+     legible without the screen's solid blocks. */
+  .chart .bar {
+    fill: #fff;
+    stroke: var(--chart-1);
+    stroke-width: 1.2;
+  }
+  /* Pie slices go pastel on paper; the legend keys match. */
+  .chart .pie-fill,
+  .chart .pie-key { fill-opacity: 0.4; }
 
   .plot,
   .asy,
@@ -1659,7 +1669,7 @@ hr {
   .step-title { font-weight: 700; }
 
   .todo { margin: 8pt 0; }
-  .todo-list li { padding: 3pt 0; border-bottom: 0.5pt solid #ccc; break-inside: avoid; }
+  .todo-list li { padding: 3pt 0; border-bottom: 0; break-inside: avoid; }
   .todo-mark {
     width: 12px;
     height: 12px;
@@ -1804,7 +1814,7 @@ hr {
 </ol>
 <h2 id="section-2">POC 结果</h2>
 <figure class="chart-figure">
-<svg class="chart" viewBox="0 0 760 300" role="img" aria-label="月度成本" xmlns="http://www.w3.org/2000/svg"><title>月度成本</title><line x1="52" y1="252.0" x2="748" y2="252.0" class="grid"/><text x="44" y="256.0" text-anchor="end" class="axis">0</text><line x1="52" y1="194.0" x2="748" y2="194.0" class="grid"/><text x="44" y="198.0" text-anchor="end" class="axis">2,000</text><line x1="52" y1="136.0" x2="748" y2="136.0" class="grid"/><text x="44" y="140.0" text-anchor="end" class="axis">4,000</text><line x1="52" y1="78.0" x2="748" y2="78.0" class="grid"/><text x="44" y="82.0" text-anchor="end" class="axis">6,000</text><line x1="52" y1="20.0" x2="748" y2="20.0" class="grid"/><text x="44" y="24.0" text-anchor="end" class="axis">8,000</text><line x1="52" y1="252" x2="748" y2="252" class="axis-line"/><rect x="136.0" y="199.8" width="64.0" height="52.2" rx="3" fill="var(--chart-1)"/><text x="168.0" y="193.8" text-anchor="middle" class="val">1,800</text><text x="168.0" y="272" text-anchor="middle" class="axis" font-size="12">Loki</text><rect x="368.0" y="153.4" width="64.0" height="98.6" rx="3" fill="var(--chart-1)"/><text x="400.0" y="147.4" text-anchor="middle" class="val">3,400</text><text x="400.0" y="272" text-anchor="middle" class="axis" font-size="12">ClickHouse</text><rect x="600.0" y="72.2" width="64.0" height="179.8" rx="3" fill="var(--chart-1)"/><text x="632.0" y="66.2" text-anchor="middle" class="val">6,200</text><text x="632.0" y="272" text-anchor="middle" class="axis" font-size="12">Elasticsearch</text></svg><figcaption>月度成本 · 单位：元/月；按 200 GB/天、保留 30 天估算</figcaption>
+<svg class="chart" viewBox="0 0 760 300" role="img" aria-label="月度成本" xmlns="http://www.w3.org/2000/svg"><title>月度成本</title><line x1="52" y1="252.0" x2="748" y2="252.0" class="grid"/><text x="44" y="256.0" text-anchor="end" class="axis">0</text><line x1="52" y1="194.0" x2="748" y2="194.0" class="grid"/><text x="44" y="198.0" text-anchor="end" class="axis">2,000</text><line x1="52" y1="136.0" x2="748" y2="136.0" class="grid"/><text x="44" y="140.0" text-anchor="end" class="axis">4,000</text><line x1="52" y1="78.0" x2="748" y2="78.0" class="grid"/><text x="44" y="82.0" text-anchor="end" class="axis">6,000</text><line x1="52" y1="20.0" x2="748" y2="20.0" class="grid"/><text x="44" y="24.0" text-anchor="end" class="axis">8,000</text><line x1="52" y1="252" x2="748" y2="252" class="axis-line"/><rect class="bar" x="136.0" y="199.8" width="64.0" height="52.2" rx="3" fill="var(--chart-1)"/><text x="168.0" y="193.8" text-anchor="middle" class="val">1,800</text><text x="168.0" y="272" text-anchor="middle" class="axis" font-size="12">Loki</text><rect class="bar" x="368.0" y="153.4" width="64.0" height="98.6" rx="3" fill="var(--chart-1)"/><text x="400.0" y="147.4" text-anchor="middle" class="val">3,400</text><text x="400.0" y="272" text-anchor="middle" class="axis" font-size="12">ClickHouse</text><rect class="bar" x="600.0" y="72.2" width="64.0" height="179.8" rx="3" fill="var(--chart-1)"/><text x="632.0" y="66.2" text-anchor="middle" class="val">6,200</text><text x="632.0" y="272" text-anchor="middle" class="axis" font-size="12">Elasticsearch</text></svg><figcaption>月度成本 · 单位：元/月；按 200 GB/天、保留 30 天估算</figcaption>
 </figure>
 <figure class="table-wrap">
 <table>
