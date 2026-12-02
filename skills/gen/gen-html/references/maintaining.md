@@ -48,6 +48,8 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 | `--frame` | `var(--line)` | 框架描边颜色 |
 | `--frame-w` | `1px` | 框架描边宽度；紧贴时也决定共享边线的重叠量 |
 
+`text.notes` 的右侧留白按 `--maxw` 和 1360px 断点算（与目录同一断点）。主题改 `--maxw` 时要同步验证批注仍落在视口右侧留白内，必要时调整 `theme.css` 里的断点与宽度公式。
+
 新增主题至少给一套亮色 token 和 `@media screen and (prefers-color-scheme: dark)` 里的暗色 token；打印色板钉在 `theme.css` 的 `@media print`，主题不要碰。贯穿式全幅线条、目录竖线这类屏幕装饰放在主题文件的 `@media screen` 内，纸面不生效。
 
 ## 扩展组件
@@ -60,6 +62,8 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 2. `components/b-<type>.eta`：写模板，模型数据一律走 `<%= %>`（自动转义）
 3. `theme.css`：加样式
 4. `assets/gallery/data.json`：加一个实例，重新生成组件列表页
+
+`text.notes` 是 `text` 块的字段扩展，不新增块类型：匹配、编号与 ID 在 `tools/render.mjs` 的 `prepareAnnotations`，模板在 `components/b-text.eta`，版式在 `theme.css`。
 
 组件带底色、圆角、横向滚动或固定尺寸时，还要在 `theme.css` 末尾的 `@media print` 补一条降级：去底色与圆角、`overflow: visible`、按纸宽缩放。线条与色块优先用 `border` 绘制，不要用 `background`——打印可能关闭背景图形。打印样式只写在该块里，不要动屏幕样式。
 

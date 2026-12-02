@@ -57,6 +57,17 @@
         "href": {"$ref": "#/$defs/Href"}
       }
     },
+    "Note": {
+      "type": "object",
+      "description": "A margin note on a text block. `ref` is the exact phrase to underline; it must occur once. Omit `ref` for a whole-paragraph note (marker at the end, at most one per block).",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "ref": {"type": "string", "minLength": 2, "maxLength": 120},
+        "text": {"type": "string", "minLength": 1, "maxLength": 500},
+        "source": {"type": "string", "minLength": 1, "maxLength": 120}
+      }
+    },
     "Block": {
       "oneOf": [
         {"$ref": "#/$defs/HeadingBlock"},
@@ -99,7 +110,14 @@
       "properties": {
         "type": {"const": "text"},
         "text": {"$ref": "#/$defs/Text"},
-        "lead": {"type": "boolean"}
+        "lead": {"type": "boolean"},
+        "notes": {
+          "type": "array",
+          "description": "Optional margin notes. Desktop shows them in the right margin; narrow screens and print keep them below the paragraph.",
+          "items": {"$ref": "#/$defs/Note"},
+          "minItems": 1,
+          "maxItems": 3
+        }
       }
     },
     "ListBlock": {

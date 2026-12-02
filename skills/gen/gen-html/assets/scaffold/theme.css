@@ -353,6 +353,125 @@ p {
   color: var(--muted);
 }
 
+/* Margin notes on text blocks. The paragraph and its notes share one grid
+   cell on wide screens; the note group hangs in the right margin. Narrow
+   screens, cards and paper keep the notes in flow below the paragraph. */
+.annot {
+  margin: 0 0 16px;
+}
+.annot > p {
+  margin: 0;
+}
+.annot-ref {
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  text-decoration-thickness: 0.13em;
+  text-underline-offset: 0.2em;
+}
+.annot-ref:hover {
+  text-decoration-color: var(--accent);
+}
+.annot-mark {
+  margin-left: 1px;
+  font-size: 0.62em;
+  line-height: 0;
+  vertical-align: super;
+  /* Fragment jumps land a little above the viewport centre. */
+  scroll-margin-top: 35vh;
+}
+.annot-mark a {
+  display: inline-block;
+  padding: 0 4px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.88em;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.annot-mark a:hover {
+  background: color-mix(in srgb, var(--accent) 20%, var(--accent-soft));
+}
+.annot-mark a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.annot-notes {
+  margin: 8px 0 0;
+  padding: 2px 0 2px 14px;
+  border-left: 2px solid color-mix(in srgb, var(--accent) 38%, var(--line));
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.annot-note + .annot-note {
+  margin-top: 10px;
+}
+.annot-note {
+  scroll-margin-top: 35vh;
+  transition: background-color 0.15s ease;
+}
+/* Refs and notes are both in text order, so nth ref maps to nth note; three
+   rules cover the per-block maximum. */
+.annot:has(.annot-ref:nth-of-type(1):hover) .annot-note:nth-child(1),
+.annot:has(.annot-ref:nth-of-type(2):hover) .annot-note:nth-child(2),
+.annot:has(.annot-ref:nth-of-type(3):hover) .annot-note:nth-child(3) {
+  background: var(--accent-soft);
+}
+.annot-note p {
+  margin: 0;
+}
+.annot-note:target {
+  background: var(--accent-soft);
+}
+.annot-no {
+  margin-right: 6px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.annot-note .annot-source {
+  margin-top: 3px;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+.annot-back {
+  margin-left: 4px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.annot-back:hover {
+  color: var(--accent);
+}
+
+/* Wide enough for the TOC rail and the note margin at once: the note group
+   shares the paragraph's grid row (so its height pushes the next block down)
+   and is shifted out of the content column. */
+@media screen and (min-width: 1360px) {
+  .page > .annot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .page > .annot > p {
+    grid-area: 1 / 1;
+  }
+  .page > .annot > .annot-notes {
+    grid-area: 1 / 1;
+    align-self: start;
+    margin: 0;
+    padding: 1px 0 1px 14px;
+    width: clamp(190px, calc((100vw - var(--maxw)) / 2 - 56px), 240px);
+    position: relative;
+    left: calc(100% + 32px);
+  }
+}
+
 ul,
 ol {
   margin: 0 0 18px;
@@ -1378,6 +1497,31 @@ hr {
   ol { margin: 0 0 8pt; }
   li { margin: 2pt 0; }
   .lead { color: #333; }
+
+  /* Annotations: paper has no side margin, so notes follow the paragraph. */
+  .annot { margin: 0; break-inside: avoid; }
+  .annot > p { margin: 0 0 0.3em; text-indent: 2em; }
+  .annot > p.lead { margin-bottom: 0.6em; text-indent: 0; }
+  .annot-notes {
+    margin: 2pt 0 4pt;
+    padding: 0 0 0 8pt;
+    border-left: 1.5pt solid #999;
+    font-size: 9pt;
+    line-height: 1.5;
+  }
+  .annot-note + .annot-note { margin-top: 4pt; }
+  .annot-note p { margin: 0; }
+  .annot-note .annot-source { margin-top: 1pt; font-size: 8pt; color: #333; }
+  .annot-no { color: #000; font-family: var(--font); font-size: 8.5pt; }
+  .annot-back { display: none; }
+  .annot-note:target { background: none; }
+  .annot-ref { text-decoration-color: #000; }
+  .annot-mark a {
+    padding: 0;
+    background: none;
+    color: #000;
+    font-family: var(--font);
+  }
 
   /* Three-line table (三线表): top/mid/bottom rules, no verticals, caption
      above. Paper cannot scroll sideways, so column floors are dropped. */

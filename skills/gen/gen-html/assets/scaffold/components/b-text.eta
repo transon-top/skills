@@ -1,3 +1,13 @@
-<% if (it.block.lead) { %><p class="lead"><%= it.block.text %></p>
+<% if (it.block.noteList) { %>
+<div class="annot">
+<p<% if (it.block.lead) { %> class="lead"<% } %>><% for (const part of it.block.parts) { %><% if (part.note) { %><% if (part.text) { %><span class="annot-ref"><%= part.text %></span><% } %><sup class="annot-mark" id="<%= part.refId %>"><a href="#<%= part.id %>" role="doc-noteref" aria-label="批注 <%= part.number %>"><%= part.number %></a></sup><% } else { %><%= part.text %><% } %><% } %></p>
+<aside class="annot-notes" aria-label="批注">
+<% for (const note of it.block.noteList) { %><div class="annot-note" id="<%= note.id %>" role="doc-footnote">
+<p><span class="annot-no"><%= note.number %></span><%= note.text %><a class="annot-back" href="#<%= note.refId %>" role="doc-backlink" aria-label="返回正文第 <%= note.number %> 处引用">↩</a></p>
+<% if (note.source) { %><p class="annot-source">来源：<%= note.source %></p>
+<% } %></div>
+<% } %></aside>
+</div>
+<% } else if (it.block.lead) { %><p class="lead"><%= it.block.text %></p>
 <% } else { %><p><%= it.block.text %></p>
 <% } %>

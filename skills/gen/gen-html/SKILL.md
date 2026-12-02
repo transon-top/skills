@@ -47,7 +47,7 @@ cd <本技能目录>/tools && npm ls --depth=0
 
 ### 1. 写 data.json
 
-模型输出必须满足 `assets/scaffold/page.schema.json`（或用 `--schema` 传入的那份）。动笔前读两份 reference：`references/content-design.md` 判体裁（调研、对比、学习、操作、参考、决策、复盘）、定主排序、写标题；`references/anti-ai-writing.md` 管句级文案。schema 只保证结构，不保证可读。页面用到 `formula`、`diagram`、`flow`、`toc`、`plot`、`tikz`、`asy` 时，先读「组件目录」选块表指向的 reference，再写那个块。
+模型输出必须满足 `assets/scaffold/page.schema.json`（或用 `--schema` 传入的那份）。动笔前读两份 reference：`references/content-design.md` 判体裁（调研、对比、学习、操作、参考、决策、复盘）、定主排序、写标题；`references/anti-ai-writing.md` 管句级文案。schema 只保证结构，不保证可读。页面用到 `text.notes`、`formula`、`diagram`、`flow`、`toc`、`plot`、`tikz`、`asy` 时，先读「组件目录」选块表指向的 reference，再写那个块。
 
 数据文件放哪都行；`image.src` 的相对路径按 data.json 所在目录解析。
 
@@ -102,7 +102,7 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 - 交付 HTML + 同名 JSON 两份
 - 浏览器打开产物：亮色、暗色（`prefers-color-scheme`）、手机宽度、打印预览各看一眼；手机上图表可横向滚动，打印版式见「打印」一节
 - 换过主题时：链接、目录高亮、图表在亮暗两种模式下都仍然可读（主题 token 已按对比度配好，新主题要自己验）
-- 用了 `formula` / `diagram` / `flow` / `toc`：按 `references/blocks.md` 各节的「验收」过
+- 用了 `text.notes` / `formula` / `diagram` / `flow` / `toc`：按 `references/blocks.md` 各节的「验收」过
 - 用了 `plot`：按 `references/plotting.md`「操作流程」第 5 步的验收过
 - 用了 `tikz`：按 `references/tikz.md`「验收」过
 - 用了 `asy`：按 `references/asymptote.md`「准确性与验收」过
@@ -143,13 +143,14 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 | 阶段卡行内并排、行间下箭头 | `flow` | `references/blocks.md` |
 | TeX 公式，不画图 | `formula` | `references/blocks.md` |
 | ≥4 个 h2，要自动目录 | `toc` | `references/blocks.md` |
+| 引用来源、批注、边注（正文里的一条说明或出处） | `text.notes` | `references/blocks.md` |
 
 组件字段：
 
 | type | 关键字段 | 说明 |
 | --- | --- | --- |
 | `heading` | `text`、`level` 2–6 | 页面标题用 h1，正文最多到 h6 |
-| `text` | `text`、`lead` | 纯文本，不解析 markdown |
+| `text` | `text`、`lead`、`notes` | 纯文本，不解析 markdown；`notes` 可选 1–3 条批注，桌面挂右侧留白，窄屏与打印落段后 |
 | `list` | `items`、`ordered` | |
 | `table` | `head`、`rows`、`caption` | 每行单元格数需与表头一致，渲染器不补位 |
 | `card` | `title`、`text`、`blocks`、`links` | `blocks` 可嵌套任意组件，最多 12 个 |

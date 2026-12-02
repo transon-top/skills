@@ -272,6 +272,73 @@ function countBlocks(node) {
   return count;
 }
 
+// Margin notes on text blocks: match `ref` against the paragraph at build
+// time, reject ambiguous or overlapping refs, number notes in reading order,
+// and pre-split the paragraph so the template only interpolates text.
+function prepareAnnotations(page) {
+  let counter = 0;
+
+  const walk = (blocks, at) => {
+    for (const [i, block] of (blocks ?? []).entries()) {
+      if (block.type === 'text' && Array.isArray(block.notes) && block.notes.length) {
+        const path = `${at}/${i}`;
+        const entries = block.notes.map((note, j) => {
+          if (note.ref === undefined) {
+            return {note, index: j, start: block.text.length, end: block.text.length};
+          }
+          const start = block.text.indexOf(note.ref);
+          if (start < 0) {
+            throw new Error(`批注引用未找到（${path}/notes/${j}/ref）: ${note.ref}`);
+          }
+          if (block.text.indexOf(note.ref, start + note.ref.length) >= 0) {
+            throw new Error(`批注引用出现多次（${path}/notes/${j}/ref）: ${note.ref}，换用更长的唯一片段`);
+          }
+          return {note, index: j, start, end: start + note.ref.length};
+        });
+
+        if (entries.filter((entry) => entry.note.ref === undefined).length > 1) {
+          throw new Error(`整段批注最多一条（${path}/notes）`);
+        }
+
+        entries.sort((a, b) => a.start - b.start || a.end - b.end);
+        for (let j = 1; j < entries.length; j++) {
+          const previous = entries[j - 1];
+          const current = entries[j];
+          if (current.start < previous.end || current.start === previous.start) {
+            throw new Error(`批注引用区间重叠（${path}/notes/${current.index}/ref）`);
+          }
+        }
+
+        const parts = [];
+        const noteList = [];
+        let cursor = 0;
+        for (const entry of entries) {
+          if (entry.start > cursor) parts.push({text: block.text.slice(cursor, entry.start)});
+          counter += 1;
+          const id = `note-${counter}`;
+          const refId = `note-ref-${counter}`;
+          parts.push({
+            text: block.text.slice(entry.start, entry.end),
+            note: true,
+            id,
+            refId,
+            number: counter,
+          });
+          noteList.push({id, refId, number: counter, text: entry.note.text, source: entry.note.source});
+          cursor = entry.end;
+        }
+        if (cursor < block.text.length) parts.push({text: block.text.slice(cursor)});
+
+        block.parts = parts;
+        block.noteList = noteList;
+      }
+      if (Array.isArray(block.blocks)) walk(block.blocks, `${at}/${i}/blocks`);
+    }
+  };
+
+  walk(page.blocks, '/blocks');
+}
+
 // Give every heading a stable anchor, then collect the ones the TOC lists.
 // IDs are positional (`section-1`), so Chinese or duplicate titles cannot collide.
 // The page title is the document's H1 entry; `depth` (1-6, default all) caps it.
@@ -425,6 +492,7 @@ async function main() {
   // Snapshot before any render-time mutation (heading ids, inlined images), so
   // the exported JSON stays portable and identical to what was validated.
   const pageForData = structuredClone(page);
+  prepareAnnotations(page);
   const toc = collectToc(page);
 
   await inlineImages(page, imageRoot, imageRootLabel);
