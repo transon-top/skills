@@ -347,6 +347,10 @@ h1 {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+.toc .toc-level-1 > a {
+  color: var(--text);
+  font-weight: 600;
+}
 .toc .toc-level-2 > a {
   color: var(--text);
 }
@@ -354,6 +358,14 @@ h1 {
   padding-left: 22px;
   font-size: 0.84rem;
 }
+.toc .toc-level-4 > a,
+.toc .toc-level-5 > a,
+.toc .toc-level-6 > a {
+  font-size: 0.8rem;
+}
+.toc .toc-level-4 > a { padding-left: 34px; }
+.toc .toc-level-5 > a { padding-left: 46px; }
+.toc .toc-level-6 > a { padding-left: 58px; }
 .toc a.is-active {
   border-left-color: var(--accent);
   color: var(--accent);
@@ -370,7 +382,9 @@ h2 {
 }
 h2,
 h3,
-h4 {
+h4,
+h5,
+h6 {
   scroll-margin-top: 24px;
 }
 h3 {
@@ -382,6 +396,17 @@ h4 {
   margin: 24px 0 6px;
   font-size: 1rem;
   line-height: 1.5;
+}
+h5 {
+  margin: 20px 0 4px;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+h6 {
+  margin: 18px 0 2px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--muted);
 }
 p {
   margin: 0 0 16px;
@@ -1230,8 +1255,10 @@ hr {
   .layout.with-toc .page-head { border-bottom: 0; }
 }
 
-/* Wide enough for the centered content column plus a 200px rail in the left
-   margin. Below this the rail would overlap the text, so use the card. */
+/* Wide enough for the centered content column plus a rail in the left margin.
+   Below this the rail would overlap the text, so use the card. The rail takes
+   the margin the viewport actually leaves, up to 260px; 40px covers the
+   rail-to-text gap plus classic scrollbars. */
 @media (min-width: 1360px) {
   .layout.with-toc { position: relative; }
   .toc-mobile { display: none; }
@@ -1240,7 +1267,7 @@ hr {
     position: absolute;
     top: 56px;
     bottom: 88px;
-    width: 200px;
+    width: clamp(200px, calc((100vw - var(--maxw)) / 2 - 40px), 260px);
     right: calc(100% + 24px);
   }
   .toc-inner {
@@ -1727,7 +1754,9 @@ hr {
   figure { break-inside: avoid; }
   h2,
   h3,
-  h4 { break-after: avoid; }
+  h4,
+  h5,
+  h6 { break-after: avoid; }
   figcaption { break-before: avoid; }
   a { color: inherit; text-decoration: none; }
 }
@@ -1737,7 +1766,7 @@ hr {
 <div class="layout with-toc">
 <main class="page">
 <header class="page-head">
-<h1>B+ 树学习笔记：磁盘索引为什么选它</h1>
+<h1 id="page-title">B+ 树学习笔记：磁盘索引为什么选它</h1>
 <p class="subtitle">从磁盘页、扇出到范围查询：概念、对比、一次完整查询与自测</p>
 <dl class="meta">
 <div>
@@ -1762,6 +1791,7 @@ hr {
 <summary>目录</summary>
 <nav class="toc" aria-label="目录">
 <ol>
+<li class="toc-level-1"><a href="#page-title">B+ 树学习笔记：磁盘索引为什么选它</a></li>
 <li class="toc-level-2"><a href="#section-1">三个不变量</a></li>
 <li class="toc-level-2"><a href="#section-2">从磁盘页算扇出</a></li>
 <li class="toc-level-2"><a href="#section-3">B+ 树与 B 树</a></li>
@@ -1916,6 +1946,7 @@ hr {
 <p class="toc-title">目录</p>
 <nav class="toc" aria-label="目录">
 <ol>
+<li class="toc-level-1"><a href="#page-title">B+ 树学习笔记：磁盘索引为什么选它</a></li>
 <li class="toc-level-2"><a href="#section-1">三个不变量</a></li>
 <li class="toc-level-2"><a href="#section-2">从磁盘页算扇出</a></li>
 <li class="toc-level-2"><a href="#section-3">B+ 树与 B 树</a></li>
@@ -1948,7 +1979,7 @@ hr {
   if (!links.length) return;
 
   const ids = new Set(links.map((a) => a.hash.slice(1)));
-  const heads = [...document.querySelectorAll('h2[id], h3[id], h4[id]')].filter((h) => ids.has(h.id));
+  const heads = [...document.querySelectorAll('h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]')].filter((h) => ids.has(h.id));
   let current = '';
 
   const setActive = (id) => {

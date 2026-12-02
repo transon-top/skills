@@ -8,7 +8,7 @@
     {"label": "样式", "value": "themes/ + theme.css"},
     {"label": "组件", "value": "19 个"}
   ],
-  "toc": {"title": "目录", "depth": 3},
+  "toc": {"title": "目录"},
   "blocks": [
     {
       "type": "text",
@@ -58,12 +58,22 @@
     },
     {
       "type": "text",
-      "text": "标题组件，level 取 2–4。本行的上一行是 h3，下面是 h4 实例。"
+      "text": "标题组件，level 取 2–6。本行的上一行是 h3，下面是 h4–h6 实例。"
     },
     {
       "type": "heading",
       "level": 4,
       "text": "h4 · 四级标题"
+    },
+    {
+      "type": "heading",
+      "level": 5,
+      "text": "h5 · 五级标题"
+    },
+    {
+      "type": "heading",
+      "level": 6,
+      "text": "h6 · 六级标题"
     },
     {
       "type": "heading",

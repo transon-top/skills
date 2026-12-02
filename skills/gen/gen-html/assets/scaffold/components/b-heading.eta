@@ -1,5 +1,2 @@
-<% const level = Math.min(4, Math.max(2, it.block.level || 2)); %>
-<% if (level === 2) { %><h2 id="<%= it.block.id %>"><%= it.block.text %></h2>
-<% } else if (level === 3) { %><h3 id="<%= it.block.id %>"><%= it.block.text %></h3>
-<% } else { %><h4 id="<%= it.block.id %>"><%= it.block.text %></h4>
-<% } %>
+<% const level = Math.min(6, Math.max(2, it.block.level || 2)); %>
+<h<%= level %> id="<%= it.block.id %>"><%= it.block.text %></h<%= level %>>

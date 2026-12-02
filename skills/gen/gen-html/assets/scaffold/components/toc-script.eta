@@ -18,7 +18,7 @@
   if (!links.length) return;
 
   const ids = new Set(links.map((a) => a.hash.slice(1)));
-  const heads = [...document.querySelectorAll('h2[id], h3[id], h4[id]')].filter((h) => ids.has(h.id));
+  const heads = [...document.querySelectorAll('h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]')].filter((h) => ids.has(h.id));
   let current = '';
 
   const setActive = (id) => {

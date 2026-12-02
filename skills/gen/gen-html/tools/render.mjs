@@ -274,9 +274,10 @@ function countBlocks(node) {
 
 // Give every heading a stable anchor, then collect the ones the TOC lists.
 // IDs are positional (`section-1`), so Chinese or duplicate titles cannot collide.
+// The page title is the document's H1 entry; `depth` (1-6, default all) caps it.
 function collectToc(page) {
   const items = [];
-  const depth = page.toc?.depth ?? 2;
+  const depth = page.toc?.depth ?? 6;
   let index = 0;
 
   const walk = (blocks) => {
@@ -291,6 +292,10 @@ function collectToc(page) {
     }
   };
   walk(page.blocks);
+
+  // Skip the title when the page has no block headings, so an empty TOC
+  // stays hidden instead of listing only the heading right above it.
+  if (items.length) items.unshift({id: 'page-title', text: page.title, level: 1});
 
   return items;
 }

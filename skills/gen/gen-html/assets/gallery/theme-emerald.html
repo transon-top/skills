@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-print-title="组件列表" data-print-date="2026-12-01">
+<html lang="zh-CN" data-print-title="组件列表" data-print-date="2026-12-02">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -347,6 +347,10 @@ h1 {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+.toc .toc-level-1 > a {
+  color: var(--text);
+  font-weight: 600;
+}
 .toc .toc-level-2 > a {
   color: var(--text);
 }
@@ -354,6 +358,14 @@ h1 {
   padding-left: 22px;
   font-size: 0.84rem;
 }
+.toc .toc-level-4 > a,
+.toc .toc-level-5 > a,
+.toc .toc-level-6 > a {
+  font-size: 0.8rem;
+}
+.toc .toc-level-4 > a { padding-left: 34px; }
+.toc .toc-level-5 > a { padding-left: 46px; }
+.toc .toc-level-6 > a { padding-left: 58px; }
 .toc a.is-active {
   border-left-color: var(--accent);
   color: var(--accent);
@@ -370,7 +382,9 @@ h2 {
 }
 h2,
 h3,
-h4 {
+h4,
+h5,
+h6 {
   scroll-margin-top: 24px;
 }
 h3 {
@@ -382,6 +396,17 @@ h4 {
   margin: 24px 0 6px;
   font-size: 1rem;
   line-height: 1.5;
+}
+h5 {
+  margin: 20px 0 4px;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+h6 {
+  margin: 18px 0 2px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--muted);
 }
 p {
   margin: 0 0 16px;
@@ -1230,8 +1255,10 @@ hr {
   .layout.with-toc .page-head { border-bottom: 0; }
 }
 
-/* Wide enough for the centered content column plus a 200px rail in the left
-   margin. Below this the rail would overlap the text, so use the card. */
+/* Wide enough for the centered content column plus a rail in the left margin.
+   Below this the rail would overlap the text, so use the card. The rail takes
+   the margin the viewport actually leaves, up to 260px; 40px covers the
+   rail-to-text gap plus classic scrollbars. */
 @media (min-width: 1360px) {
   .layout.with-toc { position: relative; }
   .toc-mobile { display: none; }
@@ -1240,7 +1267,7 @@ hr {
     position: absolute;
     top: 56px;
     bottom: 88px;
-    width: 200px;
+    width: clamp(200px, calc((100vw - var(--maxw)) / 2 - 40px), 260px);
     right: calc(100% + 24px);
   }
   .toc-inner {
@@ -1727,7 +1754,9 @@ hr {
   figure { break-inside: avoid; }
   h2,
   h3,
-  h4 { break-after: avoid; }
+  h4,
+  h5,
+  h6 { break-after: avoid; }
   figcaption { break-before: avoid; }
   a { color: inherit; text-decoration: none; }
 }
@@ -1737,7 +1766,7 @@ hr {
 <div class="layout with-toc">
 <main class="page">
 <header class="page-head">
-<h1>组件列表</h1>
+<h1 id="page-title">组件列表</h1>
 <p class="subtitle">gen-html 当前样式下的全部组件</p>
 <dl class="meta">
 <div>
@@ -1758,51 +1787,55 @@ hr {
 <summary>目录</summary>
 <nav class="toc" aria-label="目录">
 <ol>
+<li class="toc-level-1"><a href="#page-title">组件列表</a></li>
 <li class="toc-level-2"><a href="#section-1">内容设计案例</a></li>
 <li class="toc-level-2"><a href="#section-2">排版与文本</a></li>
 <li class="toc-level-3"><a href="#section-3">heading</a></li>
-<li class="toc-level-3"><a href="#section-5">text</a></li>
-<li class="toc-level-3"><a href="#section-6">list</a></li>
-<li class="toc-level-3"><a href="#section-7">table</a></li>
-<li class="toc-level-2"><a href="#section-8">块与提示</a></li>
-<li class="toc-level-3"><a href="#section-9">card</a></li>
-<li class="toc-level-3"><a href="#section-10">callout</a></li>
-<li class="toc-level-3"><a href="#section-11">code</a></li>
-<li class="toc-level-3"><a href="#section-12">image</a></li>
-<li class="toc-level-3"><a href="#section-13">divider</a></li>
-<li class="toc-level-2"><a href="#section-14">公式</a></li>
-<li class="toc-level-3"><a href="#section-15">formula · 数学</a></li>
-<li class="toc-level-3"><a href="#section-16">formula · 化学</a></li>
-<li class="toc-level-3"><a href="#section-17">formula · 物理</a></li>
-<li class="toc-level-2"><a href="#section-18">函数图（plot）</a></li>
-<li class="toc-level-3"><a href="#section-19">plot · 阻尼振荡</a></li>
-<li class="toc-level-3"><a href="#section-20">plot · 二次函数（中学）</a></li>
-<li class="toc-level-3"><a href="#section-21">plot · 泰勒展开（大学）</a></li>
-<li class="toc-level-2"><a href="#section-22">电路与教材图（TikZ）</a></li>
-<li class="toc-level-3"><a href="#section-23">tikz · 斜面受力</a></li>
-<li class="toc-level-3"><a href="#section-24">tikz · 定滑轮与绳索</a></li>
-<li class="toc-level-3"><a href="#section-25">tikz · 绳索结点</a></li>
-<li class="toc-level-3"><a href="#section-26">tikz · 弹簧</a></li>
-<li class="toc-level-3"><a href="#section-27">tikz · 串并联与电表</a></li>
-<li class="toc-level-2"><a href="#section-28">矢量图（Asymptote）</a></li>
-<li class="toc-level-3"><a href="#section-29">asy · 凸透镜成像</a></li>
-<li class="toc-level-3"><a href="#section-30">asy · 平行板电场</a></li>
-<li class="toc-level-3"><a href="#section-31">asy · 直导线磁场</a></li>
-<li class="toc-level-3"><a href="#section-32">asy · 高考真题：平行板电场偏转（2019 全国Ⅱ卷 24）</a></li>
-<li class="toc-level-2"><a href="#section-33">图（Mermaid）</a></li>
-<li class="toc-level-3"><a href="#section-34">diagram · flowchart</a></li>
-<li class="toc-level-3"><a href="#section-35">diagram · sequence</a></li>
-<li class="toc-level-2"><a href="#section-36">数据与图表</a></li>
-<li class="toc-level-3"><a href="#section-37">stats</a></li>
-<li class="toc-level-3"><a href="#section-38">chart · bar</a></li>
-<li class="toc-level-3"><a href="#section-39">chart · line</a></li>
-<li class="toc-level-3"><a href="#section-40">chart · pie</a></li>
-<li class="toc-level-2"><a href="#section-41">对比与流程</a></li>
-<li class="toc-level-3"><a href="#section-42">compare</a></li>
-<li class="toc-level-3"><a href="#section-43">timeline</a></li>
-<li class="toc-level-3"><a href="#section-44">steps</a></li>
-<li class="toc-level-3"><a href="#section-45">todo</a></li>
-<li class="toc-level-3"><a href="#section-46">flow</a></li>
+<li class="toc-level-4"><a href="#section-4">h4 · 四级标题</a></li>
+<li class="toc-level-5"><a href="#section-5">h5 · 五级标题</a></li>
+<li class="toc-level-6"><a href="#section-6">h6 · 六级标题</a></li>
+<li class="toc-level-3"><a href="#section-7">text</a></li>
+<li class="toc-level-3"><a href="#section-8">list</a></li>
+<li class="toc-level-3"><a href="#section-9">table</a></li>
+<li class="toc-level-2"><a href="#section-10">块与提示</a></li>
+<li class="toc-level-3"><a href="#section-11">card</a></li>
+<li class="toc-level-3"><a href="#section-12">callout</a></li>
+<li class="toc-level-3"><a href="#section-13">code</a></li>
+<li class="toc-level-3"><a href="#section-14">image</a></li>
+<li class="toc-level-3"><a href="#section-15">divider</a></li>
+<li class="toc-level-2"><a href="#section-16">公式</a></li>
+<li class="toc-level-3"><a href="#section-17">formula · 数学</a></li>
+<li class="toc-level-3"><a href="#section-18">formula · 化学</a></li>
+<li class="toc-level-3"><a href="#section-19">formula · 物理</a></li>
+<li class="toc-level-2"><a href="#section-20">函数图（plot）</a></li>
+<li class="toc-level-3"><a href="#section-21">plot · 阻尼振荡</a></li>
+<li class="toc-level-3"><a href="#section-22">plot · 二次函数（中学）</a></li>
+<li class="toc-level-3"><a href="#section-23">plot · 泰勒展开（大学）</a></li>
+<li class="toc-level-2"><a href="#section-24">电路与教材图（TikZ）</a></li>
+<li class="toc-level-3"><a href="#section-25">tikz · 斜面受力</a></li>
+<li class="toc-level-3"><a href="#section-26">tikz · 定滑轮与绳索</a></li>
+<li class="toc-level-3"><a href="#section-27">tikz · 绳索结点</a></li>
+<li class="toc-level-3"><a href="#section-28">tikz · 弹簧</a></li>
+<li class="toc-level-3"><a href="#section-29">tikz · 串并联与电表</a></li>
+<li class="toc-level-2"><a href="#section-30">矢量图（Asymptote）</a></li>
+<li class="toc-level-3"><a href="#section-31">asy · 凸透镜成像</a></li>
+<li class="toc-level-3"><a href="#section-32">asy · 平行板电场</a></li>
+<li class="toc-level-3"><a href="#section-33">asy · 直导线磁场</a></li>
+<li class="toc-level-3"><a href="#section-34">asy · 高考真题：平行板电场偏转（2019 全国Ⅱ卷 24）</a></li>
+<li class="toc-level-2"><a href="#section-35">图（Mermaid）</a></li>
+<li class="toc-level-3"><a href="#section-36">diagram · flowchart</a></li>
+<li class="toc-level-3"><a href="#section-37">diagram · sequence</a></li>
+<li class="toc-level-2"><a href="#section-38">数据与图表</a></li>
+<li class="toc-level-3"><a href="#section-39">stats</a></li>
+<li class="toc-level-3"><a href="#section-40">chart · bar</a></li>
+<li class="toc-level-3"><a href="#section-41">chart · line</a></li>
+<li class="toc-level-3"><a href="#section-42">chart · pie</a></li>
+<li class="toc-level-2"><a href="#section-43">对比与流程</a></li>
+<li class="toc-level-3"><a href="#section-44">compare</a></li>
+<li class="toc-level-3"><a href="#section-45">timeline</a></li>
+<li class="toc-level-3"><a href="#section-46">steps</a></li>
+<li class="toc-level-3"><a href="#section-47">todo</a></li>
+<li class="toc-level-3"><a href="#section-48">flow</a></li>
 </ol>
 </nav>
 </details>
@@ -1832,12 +1865,14 @@ hr {
 <figcaption>下面按类别给出实例</figcaption></figure>
 <h2 id="section-2">排版与文本</h2>
 <h3 id="section-3">heading</h3>
-<p>标题组件，level 取 2–4。本行的上一行是 h3，下面是 h4 实例。</p>
+<p>标题组件，level 取 2–6。本行的上一行是 h3，下面是 h4–h6 实例。</p>
 <h4 id="section-4">h4 · 四级标题</h4>
-<h3 id="section-5">text</h3>
+<h5 id="section-5">h5 · 五级标题</h5>
+<h6 id="section-6">h6 · 六级标题</h6>
+<h3 id="section-7">text</h3>
 <p>普通段落，行高与字号来自主题。所有模型文本都经过转义，标签会原样显示：&lt;b&gt;不会加粗&lt;/b&gt;。</p>
 <p class="lead">lead 段落：用于页面或章节开头的导语，字号略大、颜色偏弱。</p>
-<h3 id="section-6">list</h3>
+<h3 id="section-8">list</h3>
 <ul>
 <li>无序列表第一项</li>
 <li>第二项，可以放较长的说明文字</li>
@@ -1848,7 +1883,7 @@ hr {
 <li>第二步</li>
 <li>第三步</li>
 </ol>
-<h3 id="section-7">table</h3>
+<h3 id="section-9">table</h3>
 <figure class="table-wrap">
 <table>
 <thead><tr><th scope="col">项目</th><th scope="col">状态</th><th scope="col">说明</th></tr></thead>
@@ -1860,8 +1895,8 @@ hr {
 </table>
 <figcaption>表格支持 caption，窄屏下横向滚动</figcaption></figure>
 <hr>
-<h2 id="section-8">块与提示</h2>
-<h3 id="section-9">card</h3>
+<h2 id="section-10">块与提示</h2>
+<h3 id="section-11">card</h3>
 <section class="card">
 <h3 class="card-title">卡片标题</h3>
 <p>卡片可以只放文字，也可以嵌套其他块与链接。</p>
@@ -1872,7 +1907,7 @@ hr {
 <p>嵌套的段落同样走模板转义。</p>
 <p class="links"><a href="https://eta.js.org/">Eta 文档</a><a href="https://json-schema.org/">JSON Schema</a></p>
 </section>
-<h3 id="section-10">callout</h3>
+<h3 id="section-12">callout</h3>
 <aside class="callout callout-info">
   <svg class="callout-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.9v.01M8 7.3v3.9"/></svg>
   <div class="callout-body">
@@ -1901,7 +1936,7 @@ hr {
 <p>用于结论与通过项。</p>
   </div>
 </aside>
-<h3 id="section-11">code</h3>
+<h3 id="section-13">code</h3>
 <figure class="code">
 <figcaption><span>render.sh</span><span class="code-lang">bash</span></figcaption>
 <pre><code class="hljs"><span class="hljs-comment"># 产出 dist/page.html 和 dist/page.json</span>
@@ -1944,30 +1979,30 @@ page = json.loads(Path(<span class="hljs-string">&quot;data.json&quot;</span>).r
 blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">in</span> page[<span class="hljs-string">&quot;blocks&quot;</span>] <span class="hljs-keyword">if</span> <span class="hljs-string">&quot;type&quot;</span> <span class="hljs-keyword">in</span> b]
 <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{<span class="hljs-built_in">len</span>(blocks)}</span> 个块&quot;</span>)</code></pre>
 </figure>
-<h3 id="section-12">image</h3>
+<h3 id="section-14">image</h3>
 <figure class="image">
 <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTYwIiBoZWlnaHQ9IjE4MCIgdmlld0JveD0iMCAwIDU2MCAxODAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgZm9udC1mYW1pbHk9Ii1hcHBsZS1zeXN0ZW0sIEJsaW5rTWFjU3lzdGVtRm9udCwgJ1BpbmdGYW5nIFNDJywgJ05vdG8gU2FucyBTQycsIHNhbnMtc2VyaWYiPgogIDxyZWN0IHg9IjQwIiB5PSIxMjAiIHdpZHRoPSI2MCIgaGVpZ2h0PSIzMCIgcng9IjQiIGZpbGw9IiM0ZTljODYiLz4KICA8cmVjdCB4PSIxMzAiIHk9IjkwIiB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHJ4PSI0IiBmaWxsPSIjNGU5Yzg2IiBvcGFjaXR5PSIwLjg1Ii8+CiAgPHJlY3QgeD0iMjIwIiB5PSI2MCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjkwIiByeD0iNCIgZmlsbD0iIzRlOWM4NiIgb3BhY2l0eT0iMC43Ii8+CiAgPHJlY3QgeD0iMzEwIiB5PSIzMCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjEyMCIgcng9IjQiIGZpbGw9IiM0ZTljODYiIG9wYWNpdHk9IjAuNTUiLz4KICA8bGluZSB4MT0iMzAiIHkxPSIxNTAiIHgyPSI1MzAiIHkyPSIxNTAiIHN0cm9rZT0iIzhhOGY5OCIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHRleHQgeD0iNDAwIiB5PSI3MCIgZmlsbD0iIzhhOGY5OCIgZm9udC1zaXplPSIxMyI+c2FtcGxlLnN2ZzwvdGV4dD4KICA8dGV4dCB4PSI0MDAiIHk9IjkyIiBmaWxsPSIjOGE4Zjk4IiBmb250LXNpemU9IjEzIj41NjAgw5cgMTgwPC90ZXh0Pgo8L3N2Zz4K" alt="示例图片：四根逐渐升高的柱子">
 <figcaption>本地图片渲染时 base64 内联，路径不允许越出 workspace</figcaption></figure>
-<h3 id="section-13">divider</h3>
+<h3 id="section-15">divider</h3>
 <p>上面这条分隔线就是 divider。</p>
 <hr>
-<h2 id="section-14">公式</h2>
+<h2 id="section-16">公式</h2>
 <p>formula 块的 tex 由 MathJax 在构建期排成内联 SVG：页面不带数学字体、不加载脚本，断网与打印都能显示。数学用 TeX，化学用 mhchem 的 \ce{}，物理可用内置的 physics 风格宏。</p>
-<h3 id="section-15">formula · 数学</h3>
+<h3 id="section-17">formula · 数学</h3>
 <figure class="formula">
 <mjx-container class="MathJax" jax="SVG" overflow="overflow" display="true" style="position: relative;"><svg style="vertical-align: -1.577ex;" xmlns="http://www.w3.org/2000/svg" width="20.765ex" height="5.292ex" role="img" focusable="false" viewBox="0 -1642 9178 2339" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math" data-latex="x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}"><g data-mml-node="mi" data-latex="x"><use data-c="1D465" xlink:href="#MJX-NCM-I-1D465"/></g><g data-mml-node="mo" data-latex="=" transform="translate(849.8,0)"><use data-c="3D" xlink:href="#MJX-NCM-N-3D"/></g><g data-mml-node="mfrac" data-latex="\frac{-b \pm \sqrt{b^2 - 4ac}}{2a}" transform="translate(1905.6,0)"><g data-mml-node="mrow" data-latex="-b \pm \sqrt{b^2 - 4ac}" transform="translate(220,676)"><g data-mml-node="mo" data-latex="-"><use data-c="2212" xlink:href="#MJX-NCM-N-2212"/></g><g data-mml-node="mi" data-latex="b" transform="translate(778,0)"><use data-c="1D44F" xlink:href="#MJX-NCM-I-1D44F"/></g><g data-mml-node="mo" data-latex="\pm" transform="translate(1429.2,0)"><use data-c="B1" xlink:href="#MJX-NCM-N-B1"/></g><g data-mml-node="msqrt" data-latex="\sqrt{b^2 - 4ac}" transform="translate(2429.4,0)"><g data-mml-node="mo" transform="translate(0,866)"><use data-c="221A" xlink:href="#MJX-NCM-N-221A"/></g><g transform="translate(853,0)"><g data-mml-node="msup" data-latex="b^2"><g data-mml-node="mi" data-latex="b"><use data-c="1D44F" xlink:href="#MJX-NCM-I-1D44F"/></g><g data-mml-node="mn" transform="translate(462,289) scale(0.707)" data-latex="2"><use data-c="32" xlink:href="#MJX-NCM-N-32"/></g></g><g data-mml-node="mo" data-latex="-" transform="translate(1087.8,0)"><use data-c="2212" xlink:href="#MJX-NCM-N-2212"/></g><g data-mml-node="mn" data-latex="4" transform="translate(2088,0)"><use data-c="34" xlink:href="#MJX-NCM-N-34"/></g><g data-mml-node="mi" data-latex="a" transform="translate(2588,0)"><use data-c="1D44E" xlink:href="#MJX-NCM-I-1D44E"/></g><g data-mml-node="mi" data-latex="c" transform="translate(3117,0)"><use data-c="1D450" xlink:href="#MJX-NCM-I-1D450"/></g></g><rect width="3550" height="60" x="853" y="846"/></g></g><g data-mml-node="mrow" data-latex="2a" transform="translate(3121.7,-686)"><g data-mml-node="mn" data-latex="2"><use data-c="32" xlink:href="#MJX-NCM-N-32"/></g><g data-mml-node="mi" data-latex="a" transform="translate(500,0)"><use data-c="1D44E" xlink:href="#MJX-NCM-I-1D44E"/></g></g><rect width="7032.4" height="60" x="120" y="220"/></g></g></g></svg><mjx-assistive-mml unselectable="on" display="block"><math xmlns="http://www.w3.org/1998/Math/MathML" data-latex="x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}" display="block"><mi data-latex="x">x</mi><mo data-latex="=">=</mo><mfrac data-latex="\frac{-b \pm \sqrt{b^2 - 4ac}}{2a}"><mrow data-latex="-b \pm \sqrt{b^2 - 4ac}"><mo data-latex="-">−</mo><mi data-latex="b">b</mi><mo data-latex="\pm">±</mo><msqrt data-latex="\sqrt{b^2 - 4ac}"><msup data-latex="b^2"><mi data-latex="b">b</mi><mn data-latex="2">2</mn></msup><mo data-latex="-">−</mo><mn data-latex="4">4</mn><mi data-latex="a">a</mi><mi data-latex="c">c</mi></msqrt></mrow><mrow data-latex="2a"><mn data-latex="2">2</mn><mi data-latex="a">a</mi></mrow></mfrac></math></mjx-assistive-mml></mjx-container><figcaption>一元二次方程求根公式；需要编号时在 TeX 里加 \tag{1}</figcaption>
 </figure>
-<h3 id="section-16">formula · 化学</h3>
+<h3 id="section-18">formula · 化学</h3>
 <figure class="formula">
 <mjx-container class="MathJax" jax="SVG" overflow="overflow" display="true" style="position: relative;"><svg style="vertical-align: -0.566ex;" xmlns="http://www.w3.org/2000/svg" width="55.372ex" height="2.262ex" role="img" focusable="false" viewBox="0 -750 24474.2 1000" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math" data-latex="\ce{2H2(g) + O2(g) -&gt; 2H2O(l)} \qquad \Delta H = -571.6\ \pu{kJ/mol}"><g data-mml-node="TeXAtom" data-latex="{2\,\mathrm{H}{\vphantom{A}}_{\smash[t]{2}}\mskip2mu(\mathrm{g}){}+{}\mathrm{O}{\vphantom{A}}_{\smash[t]{2}}\mskip2mu(\mathrm{g}){}\mathrel{\mhchemlongrightarrow}{}2\,\mathrm{H}{\vphantom{A}}_{\smash[t]{2}}\mathrm{O}\mskip2mu(\mathrm{l})}" data-mjx-texclass="ORD"><g data-mml-node="mn" data-latex="2"><use data-c="32" xlink:href="#MJX-NCM-N-32"/></g><g data-mml-node="mstyle" data-latex="\," transform="translate(500,0)"><g data-mml-node="mspace"/></g><g data-mml-node="TeXAtom" data-latex="\mathrm{H}" data-mjx-texclass="ORD" transform="translate(667,0)"><g data-mml-node="mi" data-latex="H"><use data-c="48" xlink:href="#MJX-NCM-N-48"/></g></g><g data-mml-node="msub" data-latex="{\vphantom{A}}_{\smash[t]{2}}" transform="translate(1417,0)"><g data-mml-node="TeXAtom" data-latex="{\vphantom{A}}" data-mjx-texclass="ORD"><g data-mml-node="TeXAtom" data-latex="\vphantom{A}" data-mjx-texclass="ORD"><g data-mml-node="mpadded"><g data-mml-node="mphantom"/></g></g></g><g data-mml-node="TeXAtom" transform="translate(33,-150) scale(0.707)" data-latex="{\smash[t]{2}}" data-mjx-texclass="ORD"><g data-mml-node="TeXAtom" data-latex="\smash[t]{2}" data-mjx-texclass="ORD"><g data-mml-node="mpadded"><g data-mml-node="mn" data-latex="2"><use data-c="32" xlink:href="#MJX-NCM-N-32"/></g></g></g></g></g><g data-mml-node="mspace" data-latex="\mskip2mu" transform="translate(1853.6,0)"/><g data-mml-node="mo" data-latex="(" transform="translate(1964.6,0)"><use data-c="28" xlink:href="#MJX-NCM-N-28"/></g><g data-mml-node="TeXAtom" data-latex="\mathrm{g}" data-mjx-texclass="ORD" transform="translate(2353.6,0)"><g data-mml-node="mi" data-latex="g"><use data-c="67" xlink:href="#MJX-NCM-N-67"/></g></g><g data-mml-node="mo" data-latex=")" transform="translate(2853.6,0)"><use data-c="29" xlink:href="#MJX-NCM-N-29"/></g><g data-mml-node="TeXAtom" data-latex="{}" data-mjx-texclass="ORD" transform="translate(3242.6,0)"/><g data-mml-node="mo" data-latex="+" transform="translate(3464.8,0)"><use data-c="2B" xlink:href="#MJX-NCM-N-2B"/></g><g data-mml-node="TeXAtom" data-latex="{}" data-mjx-texclass="ORD" transform="translate(4465,0)"/><g data-mml-node="TeXAtom" data-latex="\mathrm{O}" data-mjx-texclass="ORD" transform="translate(4465,0)"><g data-mml-node="mi" data-latex="O"><use data-c="4F" xlink:href="#MJX-NCM-N-4F"/></g></g><g data-mml-node="msub" data-latex="{\vphantom{A}}_{\smash[t]{2}}" transform="translate(5243,0)"><g data-mml-node="TeXAtom" data-latex="{\vphantom{A}}" data-mjx-texclass="ORD"><g data-mml-node="TeXAtom" data-latex="\vphantom{A}" data-mjx-texclass="ORD"><g data-mml-node="mpadded"><g data-mml-node="mphantom"/></g></g></g><g data-mml-node="TeXAtom" transform="translate(33,-150) scale(0.707)" data-latex="{\smash[t]{2}}" data-mjx-texclass="ORD"><g data-mml-node="TeXAtom" data-latex="\smash[t]{2}" data-mjx-texclass="ORD"><g data-mml-node="mpadded"><g data-mml-node="mn" data-latex="2"><use data-c="32" xlink:href="#MJX-NCM-N-32"/></g></g></g></g></g><g data-mml-node="mspace" data-latex="\mskip2mu" transform="translate(5679.6,0)"/><g data-mml-node="mo" data-latex="(" transform="translate(5790.6,0)"><use data-c="28" xlink:href="#MJX-NCM-N-28"/></g><g data-mml-node="TeXAtom" data-latex="\mathrm{g}" data-mjx-texclass="ORD" transform="translate(6179.6,0)"><g data-mml-node="mi" data-latex="g"><use data-c="67" xlink:href="#MJX-NCM-N-67"/></g></g><g data-mml-node="mo" data-latex=")" transform="translate(6679.6,0)"><use data-c="29" xlink:href="#MJX-NCM-N-29"/></g><g data-mml-node="TeXAtom" data-latex="{}" data-mjx-texclass="ORD" transform="translate(7068.6,0)"/><g data-mml-node="TeXAtom" data-latex="\mathrel{\mhchemlongrightarrow}" data-mjx-texclass="REL" transform="translate(7346.3,0)"><g data-mml-node="mo" data-latex="\mhchemlongrightarrow"><use data-c="E429" xlink:href="#MJX-NCM-MHC-M-E429"/></g></g><g data-mml-node="TeXAtom" data-latex="{}" data-mjx-texclass="ORD" transform="translate(9087.1,0)"/><g data-mml-node="mn" data-latex="2" transform="translate(9087.1,0)"><use data-c="32" xlink:href="#MJX-NCM-N-32"/></g><g data-mml-node="mstyle" data-latex="\," transform="translate(9587.1,0)"><g data-mml-node="mspace"/></g><g data-mml-node="TeXAtom" data-latex="\mathrm{H}" data-mjx-texclass="ORD" transform="translate(9754.1,0)"><g data-mml-node="mi" data-latex="H"><use data-c="48" xlink:href="#MJX-NCM-N-48"/></g></g><g data-mml-node="msub" data-latex="{\vphantom{A}}_{\smash[t]{2}}" transform="translate(10504.1,0)"><g data-mml-node="TeXAtom" data-latex="{\vphantom{A}}" data-mjx-texclass="ORD"><g data-mml-node="TeXAtom" data-latex="\vphantom{A}" data-mjx-texclass="ORD"><g data-mml-node="mpadded"><g data-mml-node="mphantom"/></g></g></g><g data-mml-node="TeXAtom" transform="translate(33,-150) scale(0.707)" data-latex="{\smash[t]{2}}" data-mjx-texclass="ORD"><g data-mml-node="TeXAtom" data-latex="\smash[t]{2}" data-mjx-texclass="ORD"><g data-mml-node="mpadded"><g data-mml-node="mn" data-latex="2"><use data-c="32" xlink:href="#MJX-NCM-N-32"/></g></g></g></g></g><g data-mml-node="TeXAtom" data-latex="\mathrm{O}" data-mjx-texclass="ORD" transform="translate(10940.7,0)"><g data-mml-node="mi" data-latex="O"><use data-c="4F" xlink:href="#MJX-NCM-N-4F"/></g></g><g data-mml-node="mspace" data-latex="\mskip2mu" transform="translate(11718.7,0)"/><g data-mml-node="mo" data-latex="(" transform="translate(11829.7,0)"><use data-c="28" xlink:href="#MJX-NCM-N-28"/></g><g data-mml-node="TeXAtom" data-latex="\mathrm{l}" data-mjx-texclass="ORD" transform="translate(12218.7,0)"><g data-mml-node="mi" data-latex="l"><use data-c="6C" xlink:href="#MJX-NCM-N-6C"/></g></g><g data-mml-node="mo" data-latex=")" transform="translate(12496.7,0)"><use data-c="29" xlink:href="#MJX-NCM-N-29"/></g></g><g data-mml-node="mstyle" data-latex="\qquad" transform="translate(12885.7,0)"><g data-mml-node="mspace"/></g><g data-mml-node="mi" data-latex="\Delta" transform="translate(14885.7,0)"><use data-c="394" xlink:href="#MJX-NCM-N-394"/></g><g data-mml-node="mi" data-latex="H" transform="translate(15718.7,0)"><use data-c="1D43B" xlink:href="#MJX-NCM-I-1D43B"/></g><g data-mml-node="mo" data-latex="=" transform="translate(16877.4,0)"><use data-c="3D" xlink:href="#MJX-NCM-N-3D"/></g><g data-mml-node="mo" data-latex="-" transform="translate(17933.2,0)"><use data-c="2212" xlink:href="#MJX-NCM-N-2212"/></g><g data-mml-node="mn" data-latex="571.6" transform="translate(18711.2,0)"><use data-c="35" xlink:href="#MJX-NCM-N-35"/><use data-c="37" xlink:href="#MJX-NCM-N-37" transform="translate(500,0)"/><use data-c="31" xlink:href="#MJX-NCM-N-31" transform="translate(1000,0)"/><use data-c="2E" xlink:href="#MJX-NCM-N-2E" transform="translate(1500,0)"/><use data-c="36" xlink:href="#MJX-NCM-N-36" transform="translate(1778,0)"/></g><g data-mml-node="mtext" data-latex="\ " transform="translate(20989.2,0)"><use data-c="A0" xlink:href="#MJX-NCM-N-A0"/></g><g data-mml-node="TeXAtom" data-latex="{\mathrm{kJ}/\mathrm{mol}}" data-mjx-texclass="ORD" transform="translate(21321.2,0)"><g data-mml-node="TeXAtom" data-latex="\mathrm{kJ}" data-mjx-texclass="ORD"><g data-mml-node="mi" data-latex="kJ"><use data-c="6B" xlink:href="#MJX-NCM-N-6B"/><use data-c="4A" xlink:href="#MJX-NCM-N-4A" transform="translate(528,0)"/></g></g><g data-mml-node="mo" data-latex="/" transform="translate(1042,0)"><use data-c="2F" xlink:href="#MJX-NCM-N-2F"/></g><g data-mml-node="TeXAtom" data-latex="\mathrm{mol}" data-mjx-texclass="ORD" transform="translate(1542,0)"><g data-mml-node="mi" data-latex="mol"><use data-c="6D" xlink:href="#MJX-NCM-N-6D"/><use data-c="6F" xlink:href="#MJX-NCM-N-6F" transform="translate(833,0)"/><use data-c="6C" xlink:href="#MJX-NCM-N-6C" transform="translate(1333,0)"/></g></g></g></g></g></svg><mjx-assistive-mml unselectable="on" display="block"><math xmlns="http://www.w3.org/1998/Math/MathML" data-latex="\ce{2H2(g) + O2(g) -&gt; 2H2O(l)} \qquad \Delta H = -571.6\ \pu{kJ/mol}" display="block"><mrow data-mjx-texclass="ORD" data-latex="{2\,\mathrm{H}{\vphantom{A}}_{\smash[t]{2}}\mskip2mu(\mathrm{g}){}+{}\mathrm{O}{\vphantom{A}}_{\smash[t]{2}}\mskip2mu(\mathrm{g}){}\mathrel{\mhchemlongrightarrow}{}2\,\mathrm{H}{\vphantom{A}}_{\smash[t]{2}}\mathrm{O}\mskip2mu(\mathrm{l})}"><mn data-latex="2">2</mn><mstyle scriptlevel="0" data-latex="\,"><mspace width="0.167em"/></mstyle><mrow data-mjx-texclass="ORD" data-latex="\mathrm{H}"><mi mathvariant="normal" data-latex="H">H</mi></mrow><msub data-latex="{\vphantom{A}}_{\smash[t]{2}}"><mrow data-mjx-texclass="ORD" data-latex="{\vphantom{A}}"><mrow data-mjx-texclass="ORD" data-latex="\vphantom{A}"><mpadded width="0"><mphantom><mi data-latex="A">A</mi></mphantom></mpadded></mrow></mrow><mrow data-mjx-texclass="ORD" data-latex="{\smash[t]{2}}"><mrow data-mjx-texclass="ORD" data-latex="\smash[t]{2}"><mpadded height="0"><mn data-latex="2">2</mn></mpadded></mrow></mrow></msub><mspace width="0.111em" data-latex="\mskip2mu"/><mo data-latex="(" stretchy="false">(</mo><mrow data-mjx-texclass="ORD" data-latex="\mathrm{g}"><mi mathvariant="normal" data-latex="g">g</mi></mrow><mo data-latex=")" stretchy="false">)</mo><mrow data-mjx-texclass="ORD" data-latex="{}"/><mo data-latex="+">+</mo><mrow data-mjx-texclass="ORD" data-latex="{}"/><mrow data-mjx-texclass="ORD" data-latex="\mathrm{O}"><mi mathvariant="normal" data-latex="O">O</mi></mrow><msub data-latex="{\vphantom{A}}_{\smash[t]{2}}"><mrow data-mjx-texclass="ORD" data-latex="{\vphantom{A}}"><mrow data-mjx-texclass="ORD" data-latex="\vphantom{A}"><mpadded width="0"><mphantom><mi data-latex="A">A</mi></mphantom></mpadded></mrow></mrow><mrow data-mjx-texclass="ORD" data-latex="{\smash[t]{2}}"><mrow data-mjx-texclass="ORD" data-latex="\smash[t]{2}"><mpadded height="0"><mn data-latex="2">2</mn></mpadded></mrow></mrow></msub><mspace width="0.111em" data-latex="\mskip2mu"/><mo data-latex="(" stretchy="false">(</mo><mrow data-mjx-texclass="ORD" data-latex="\mathrm{g}"><mi mathvariant="normal" data-latex="g">g</mi></mrow><mo data-latex=")" stretchy="false">)</mo><mrow data-mjx-texclass="ORD" data-latex="{}"/><mrow data-mjx-texclass="REL" data-latex="\mathrel{\mhchemlongrightarrow}"><mo data-mjx-variant="-mhchem" data-mjx-texclass="REL" stretchy="true" data-latex="\mhchemlongrightarrow"></mo></mrow><mrow data-mjx-texclass="ORD" data-latex="{}"/><mn data-latex="2">2</mn><mstyle scriptlevel="0" data-latex="\,"><mspace width="0.167em"/></mstyle><mrow data-mjx-texclass="ORD" data-latex="\mathrm{H}"><mi mathvariant="normal" data-latex="H">H</mi></mrow><msub data-latex="{\vphantom{A}}_{\smash[t]{2}}"><mrow data-mjx-texclass="ORD" data-latex="{\vphantom{A}}"><mrow data-mjx-texclass="ORD" data-latex="\vphantom{A}"><mpadded width="0"><mphantom><mi data-latex="A">A</mi></mphantom></mpadded></mrow></mrow><mrow data-mjx-texclass="ORD" data-latex="{\smash[t]{2}}"><mrow data-mjx-texclass="ORD" data-latex="\smash[t]{2}"><mpadded height="0"><mn data-latex="2">2</mn></mpadded></mrow></mrow></msub><mrow data-mjx-texclass="ORD" data-latex="\mathrm{O}"><mi mathvariant="normal" data-latex="O">O</mi></mrow><mspace width="0.111em" data-latex="\mskip2mu"/><mo data-latex="(" stretchy="false">(</mo><mrow data-mjx-texclass="ORD" data-latex="\mathrm{l}"><mi mathvariant="normal" data-latex="l">l</mi></mrow><mo data-latex=")" stretchy="false">)</mo></mrow><mstyle scriptlevel="0" data-latex="\qquad"><mspace width="2em"/></mstyle><mi mathvariant="normal" data-latex="\Delta">Δ</mi><mi data-latex="H">H</mi><mo data-latex="=">=</mo><mo data-latex="-">−</mo><mn data-latex="571.6">571.6</mn><mtext data-latex="\ "> </mtext><mrow data-mjx-texclass="ORD" data-latex="{\mathrm{kJ}/\mathrm{mol}}"><mrow data-mjx-texclass="ORD" data-latex="\mathrm{kJ}"><mi data-mjx-auto-op="false" data-latex="kJ">kJ</mi></mrow><mo data-latex="/">/</mo><mrow data-mjx-texclass="ORD" data-latex="\mathrm{mol}"><mi data-mjx-auto-op="false" data-latex="mol">mol</mi></mrow></mrow></math></mjx-assistive-mml></mjx-container><figcaption>mhchem：\ce{} 写反应式，\pu{} 写单位</figcaption>
 </figure>
-<h3 id="section-17">formula · 物理</h3>
+<h3 id="section-19">formula · 物理</h3>
 <figure class="formula">
 <mjx-container class="MathJax" jax="SVG" overflow="overflow" display="true" style="position: relative;"><svg style="vertical-align: -1.577ex;" xmlns="http://www.w3.org/2000/svg" width="31.927ex" height="4.676ex" role="img" focusable="false" viewBox="0 -1370 14111.8 2067" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math" data-latex="\dv{\vb{p}}{t} = \vb{F}, \qquad \bra{\psi}\hat{H}\ket{\psi} = E\braket{\psi|\psi}"><g data-mml-node="mfrac" data-latex="\frac{\mathrm{d}\vb{p}}{\mathrm{d}t}"><g data-mml-node="mrow" data-latex="\mathbf{p}" transform="translate(220,676)"><g data-mml-node="TeXAtom" data-latex="\mathrm{d}" data-mjx-texclass="ORD"><g data-mml-node="mi" data-latex="d"><use data-c="64" xlink:href="#MJX-NCM-N-64"/></g></g><g data-mml-node="TeXAtom" data-latex="\mathbf{p}" data-mjx-texclass="ORD" transform="translate(556,0)"><g data-mml-node="mi" data-latex="p"><use data-c="1D429" xlink:href="#MJX-NCM-B-1D429"/></g></g></g><g data-mml-node="mrow" data-latex="\mathrm{d}t" transform="translate(359,-686)"><g data-mml-node="TeXAtom" data-latex="\mathrm{d}" data-mjx-texclass="ORD"><g data-mml-node="mi" data-latex="d"><use data-c="64" xlink:href="#MJX-NCM-N-64"/></g></g><g data-mml-node="mi" data-latex="t" transform="translate(556,0)"><use data-c="1D461" xlink:href="#MJX-NCM-I-1D461"/></g></g><rect width="1395" height="60" x="120" y="220"/></g><g data-mml-node="mo" data-latex="=" transform="translate(1912.8,0)"><use data-c="3D" xlink:href="#MJX-NCM-N-3D"/></g><g data-mml-node="TeXAtom" data-latex="\mathbf{F}" data-mjx-texclass="ORD" transform="translate(2968.6,0)"><g data-mml-node="mi" data-latex="F"><use data-c="1D405" xlink:href="#MJX-NCM-B-1D405"/></g></g><g data-mml-node="mo" data-latex="," transform="translate(3692.6,0)"><use data-c="2C" xlink:href="#MJX-NCM-N-2C"/></g><g data-mml-node="mstyle" data-latex="\qquad" transform="translate(3970.6,0)"><g data-mml-node="mspace"/></g><g data-mml-node="mo" data-latex="\langle" transform="translate(6137.2,0)"><use data-c="27E8" xlink:href="#MJX-NCM-N-27E8"/></g><g data-mml-node="mi" data-latex="\psi" transform="translate(6526.2,0)"><use data-c="1D713" xlink:href="#MJX-NCM-I-1D713"/></g><g data-mml-node="mo" data-latex="|" transform="translate(7177.2,0)"><use data-c="7C" xlink:href="#MJX-NCM-N-7C"/></g><g data-mml-node="TeXAtom" data-latex="\hat{H}" data-mjx-texclass="ORD" transform="translate(7455.2,0)"><g data-mml-node="mover"><g data-mml-node="mi" data-latex="H"><use data-c="1D43B" xlink:href="#MJX-NCM-I-1D43B"/></g><g data-mml-node="mo" transform="translate(542,273) translate(-250 0)"><use data-c="2C6" xlink:href="#MJX-NCM-N-2C6"/></g></g></g><g data-mml-node="mo" data-latex="|" transform="translate(8336.2,0)"><use data-c="7C" xlink:href="#MJX-NCM-N-7C"/></g><g data-mml-node="mi" data-latex="\psi" transform="translate(8614.2,0)"><use data-c="1D713" xlink:href="#MJX-NCM-I-1D713"/></g><g data-mml-node="mo" data-latex="\rangle" transform="translate(9265.2,0)"><use data-c="27E9" xlink:href="#MJX-NCM-N-27E9"/></g><g data-mml-node="mo" data-latex="=" transform="translate(9932,0)"><use data-c="3D" xlink:href="#MJX-NCM-N-3D"/></g><g data-mml-node="mi" data-latex="E" transform="translate(10987.8,0)"><use data-c="1D438" xlink:href="#MJX-NCM-I-1D438"/></g><g data-mml-node="mo" data-latex="\langle" transform="translate(11753.8,0)"><use data-c="27E8" xlink:href="#MJX-NCM-N-27E8"/></g><g data-mml-node="mi" data-latex="\psi" transform="translate(12142.8,0)"><use data-c="1D713" xlink:href="#MJX-NCM-I-1D713"/></g><g data-mml-node="mo" data-latex="|" transform="translate(12793.8,0)"><use data-c="7C" xlink:href="#MJX-NCM-N-7C"/></g><g data-mml-node="mi" data-latex="\psi" transform="translate(13071.8,0)"><use data-c="1D713" xlink:href="#MJX-NCM-I-1D713"/></g><g data-mml-node="mo" data-latex="\rangle" transform="translate(13722.8,0)"><use data-c="27E9" xlink:href="#MJX-NCM-N-27E9"/></g></g></g></svg><mjx-assistive-mml unselectable="on" display="block"><math xmlns="http://www.w3.org/1998/Math/MathML" data-latex="\dv{\vb{p}}{t} = \vb{F}, \qquad \bra{\psi}\hat{H}\ket{\psi} = E\braket{\psi|\psi}" display="block"><mfrac data-latex="\frac{\mathrm{d}\vb{p}}{\mathrm{d}t}"><mrow data-latex="\mathbf{p}"><mrow data-mjx-texclass="ORD" data-latex="\mathrm{d}"><mi mathvariant="normal" data-latex="d">d</mi></mrow><mrow data-mjx-texclass="ORD" data-latex="\mathbf{p}"><mi mathvariant="bold" data-latex="p">p</mi></mrow></mrow><mrow data-latex="\mathrm{d}t"><mrow data-mjx-texclass="ORD" data-latex="\mathrm{d}"><mi mathvariant="normal" data-latex="d">d</mi></mrow><mi data-latex="t">t</mi></mrow></mfrac><mo data-latex="=">=</mo><mrow data-mjx-texclass="ORD" data-latex="\mathbf{F}"><mi mathvariant="bold" data-latex="F">F</mi></mrow><mo data-latex=",">,</mo><mstyle scriptlevel="0" data-latex="\qquad"><mspace width="2em"/></mstyle><mo fence="false" stretchy="false" data-latex="\langle">⟨</mo><mi data-latex="\psi">ψ</mi><mo data-mjx-texclass="ORD" stretchy="false" data-latex="|">|</mo><mrow data-mjx-texclass="ORD" data-latex="\hat{H}"><mover><mi data-latex="H">H</mi><mo stretchy="false">^</mo></mover></mrow><mo data-mjx-texclass="ORD" stretchy="false" data-latex="|">|</mo><mi data-latex="\psi">ψ</mi><mo fence="false" stretchy="false" data-latex="\rangle">⟩</mo><mo data-latex="=">=</mo><mi data-latex="E">E</mi><mo fence="false" stretchy="false" data-latex="\langle">⟨</mo><mi data-latex="\psi">ψ</mi><mo data-mjx-texclass="ORD" stretchy="false" data-latex="|">|</mo><mi data-latex="\psi">ψ</mi><mo fence="false" stretchy="false" data-latex="\rangle">⟩</mo></math></mjx-assistive-mml></mjx-container><figcaption>physics 风格宏：\vb、\dv、\bra、\ket、\braket</figcaption>
 </figure>
-<h2 id="section-18">函数图（plot）</h2>
+<h2 id="section-20">函数图（plot）</h2>
 <p>plot 块把 y=f(x) 交给 gnuplot 在构建期采样成内联 SVG：坐标轴、网格与曲线颜色都换成主题 token，亮暗与打印自动跟随。卡片顶栏左标题右图例，底栏左描述；两栏固定 #fafafa/#0b0e14，彩线不会被主题底色干扰。tex 公式用 MathJax 排版，不遮挡坐标系。chart 画离散数据的柱、线、饼，plot 画连续函数曲线。构建机需要 gnuplot；未安装时渲染会报错并给出安装命令。</p>
-<h3 id="section-19">plot · 阻尼振荡</h3>
+<h3 id="section-21">plot · 阻尼振荡</h3>
 <figure class="plot">
 <div class="plot-head">
 <span class="plot-title">阻尼振荡与包络</span><ul class="plot-legend" aria-label="曲线图例">
@@ -2255,7 +2290,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 </div>
 <figcaption class="plot-foot">axes: &quot;border&quot; 画左边与下边坐标轴；默认 origin 在原点正交，见后两例</figcaption>
 </figure>
-<h3 id="section-20">plot · 二次函数（中学）</h3>
+<h3 id="section-22">plot · 二次函数（中学）</h3>
 <figure class="plot">
 <div class="plot-head">
 <span class="plot-title">二次函数图像</span><ul class="plot-legend" aria-label="曲线图例">
@@ -2553,7 +2588,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 </div>
 <figcaption class="plot-foot">开口向上，顶点 (2, -1)，零点 x=1、3；中学函数图像用例</figcaption>
 </figure>
-<h3 id="section-21">plot · 泰勒展开（大学）</h3>
+<h3 id="section-23">plot · 泰勒展开（大学）</h3>
 <figure class="plot">
 <div class="plot-head">
 <span class="plot-title">sin x 与泰勒展开</span><ul class="plot-legend" aria-label="曲线图例">
@@ -2928,9 +2963,9 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 </div>
 <figcaption class="plot-foot">三次、五次多项式在 x=0 附近逼近 sin x；|x| 越大误差越明显，大学微积分用例</figcaption>
 </figure>
-<h2 id="section-22">电路与教材图（TikZ）</h2>
+<h2 id="section-24">电路与教材图（TikZ）</h2>
 <p>tikz 块用固定 preamble 渲染 TikZ 正文，内置 circuitikz：电路元件直接写 to[...]，受力与机械图用相对坐标、箭头和 node，弹簧用 coil 装饰。模型只写 tikzpicture 正文，不写 preamble。构建机需要 latex、dvisvgm、circuitikz；复杂场线与程序化几何仍用 asy。</p>
-<h3 id="section-23">tikz · 斜面受力</h3>
+<h3 id="section-25">tikz · 斜面受力</h3>
 <figure class="tikz">
 <div class="tikz-head">
 <span class="tikz-title">斜面受力与正交分解</span>
@@ -3003,7 +3038,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 </svg></div>
 <figcaption class="tikz-foot">倾角 θ=30°；重力 mg 竖直向下，支持力 N 垂直斜面，摩擦力 f 沿斜面向上；虚线为 mg 的两个分量。</figcaption>
 </figure>
-<h3 id="section-24">tikz · 定滑轮与绳索</h3>
+<h3 id="section-26">tikz · 定滑轮与绳索</h3>
 <figure class="tikz">
 <div class="tikz-head">
 <span class="tikz-title">定滑轮与绳索</span>
@@ -3037,7 +3072,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 </svg></div>
 <figcaption class="tikz-foot">同一根绳绕过定滑轮，两端各挂 m1、m2；绳中张力处处相同，两侧加速度大小相等。</figcaption>
 </figure>
-<h3 id="section-25">tikz · 绳索结点</h3>
+<h3 id="section-27">tikz · 绳索结点</h3>
 <figure class="tikz">
 <div class="tikz-head">
 <span class="tikz-title">绳索结点</span>
@@ -3081,7 +3116,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 </svg></div>
 <figcaption class="tikz-foot">两根绳对称悬挂物块 m，绳与竖直方向夹角均为 θ；结点处两绳张力的合力与重力平衡。</figcaption>
 </figure>
-<h3 id="section-26">tikz · 弹簧</h3>
+<h3 id="section-28">tikz · 弹簧</h3>
 <figure class="tikz">
 <div class="tikz-head">
 <span class="tikz-title">弹簧与物块</span>
@@ -3106,7 +3141,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 </svg></div>
 <figcaption class="tikz-foot">竖直弹簧 k 下端挂物块 m；静止时弹力与重力平衡，弹簧伸长量由 mg/k 决定。</figcaption>
 </figure>
-<h3 id="section-27">tikz · 串并联与电表</h3>
+<h3 id="section-29">tikz · 串并联与电表</h3>
 <figure class="tikz">
 <div class="tikz-head">
 <span class="tikz-title">串并联与电表</span>
@@ -3165,9 +3200,9 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 </svg></div>
 <figcaption class="tikz-foot">电源 E、开关 S、R1 串联，R2 与 C 并联；电流表串在主路，电压表并在 R2、C 两端。</figcaption>
 </figure>
-<h2 id="section-28">矢量图（Asymptote）</h2>
+<h2 id="section-30">矢量图（Asymptote）</h2>
 <p>asy 块的 source 是 Asymptote 源码，构建期由 asy 调 LaTeX 排标签、dvisvgm 转成内联 SVG：线条、箭头与标注位置都由代码算出，默认黑色换成正文色，亮暗与打印自动跟随。适合光路、电场磁场线与程序化轨迹；函数曲线用 plot，流程结构用 diagram。构建机需要 asy、latex、dvisvgm。</p>
-<h3 id="section-29">asy · 凸透镜成像</h3>
+<h3 id="section-31">asy · 凸透镜成像</h3>
 <figure class="asy">
 <div class="asy-head">
 <span class="asy-title">凸透镜成像</span>
@@ -3241,7 +3276,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 </svg></div>
 <figcaption class="asy-foot">物距 u=1.5f，像距 v=3f；三条特殊光线交于倒立、放大 2 倍的像点</figcaption>
 </figure>
-<h3 id="section-30">asy · 平行板电场</h3>
+<h3 id="section-32">asy · 平行板电场</h3>
 <figure class="asy">
 <div class="asy-head">
 <span class="asy-title">平行板电场</span>
@@ -3328,7 +3363,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 </svg></div>
 <figcaption class="asy-foot">左极板带正电、右极板带负电；极板间是匀强电场，电场线从正极板指向负极板</figcaption>
 </figure>
-<h3 id="section-31">asy · 直导线磁场</h3>
+<h3 id="section-33">asy · 直导线磁场</h3>
 <figure class="asy">
 <div class="asy-head">
 <span class="asy-title">直导线磁场</span>
@@ -3374,7 +3409,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 </svg></div>
 <figcaption class="asy-foot">电流垂直纸面向外；磁感线是以导线为圆心的同心圆，方向由右手螺旋定则决定</figcaption>
 </figure>
-<h3 id="section-32">asy · 高考真题：平行板电场偏转（2019 全国Ⅱ卷 24）</h3>
+<h3 id="section-34">asy · 高考真题：平行板电场偏转（2019 全国Ⅱ卷 24）</h3>
 <figure class="asy">
 <div class="asy-head">
 <span class="asy-title">高考真题：平行板电场偏转</span>
@@ -3546,22 +3581,22 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 </svg></div>
 <figcaption class="asy-foot">2019 年全国Ⅱ卷理综第 24 题重绘：P、Q 电势均为 φ，G 接地，P、G 间 E 向下、G、Q 间 E 向上；粒子从 G 左端上方 h 处以 v₀ 水平射入。曲线为第 (2) 问最短板长 L=2l 的轨迹，出射点距 G 也为 h。</figcaption>
 </figure>
-<h2 id="section-33">图（Mermaid）</h2>
+<h2 id="section-35">图（Mermaid）</h2>
 <p>diagram 块的 source 是 Mermaid 文本，构建期用 pele 渲染成内联 SVG。颜色取自主题 token，亮暗模式与打印自动跟随；不支持运行时缩放、点击链接与外部图片。</p>
-<h3 id="section-34">diagram · flowchart</h3>
+<h3 id="section-36">diagram · flowchart</h3>
 <figure class="diagram">
 <div class="diagram-scroll">
 <svg xmlns="http://www.w3.org/2000/svg" class="pele pele-flowchart" viewBox="0 0 323 424" width="323" height="424" style="max-width:100%;height:auto;--_bg:var(--pele-bg,#fff);--_fg:var(--pele-fg,#1f1f1f);--_m:var(--pele-muted,#6e6e6e);--_l:var(--pele-line,#1f1f1f);--_s:var(--pele-surface,#f3f3f3);--_a:var(--pele-surface-alt,#e6e6e6);--_b:var(--pele-border,#8a8a8a);--_c:var(--pele-accent,#5b7bd5);color:var(--_fg);--_r:var(--pele-radius,4px);--_fm:var(--pele-font-mono,monospace);font:14px sans-serif;letter-spacing:normal;word-spacing:normal;text-transform:none;direction:ltr;font-family:var(--pele-font,sans-serif)" fill="var(--_fg)" role="graphics-document document" aria-roledescription="flowchart"><g class="pele-edges" fill="none" stroke="var(--_l)" stroke-linecap="round"><g class="pele-edge" data-id="L_A_B_0"><path d="M154.23,53L154.23,66C154.23,77 94,77 94,88L94,94"/><path class="pele-marker" d="M94,101L90.64,93L97.36,93Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge" data-id="L_B_C_0"><path d="M68,175.78L68,262.53"/><path class="pele-marker" d="M68,269.53L64.64,261.53L71.36,261.53Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge" data-id="L_B_D_0"><path d="M97.69,189.72C97.69,201.12 222.45,201.12 222.45,212.53L222.45,255.03"/><path class="pele-marker" d="M222.45,262.03L219.09,254.03L225.81,254.03Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge" data-id="L_C_E_0"><path d="M68,314.53L68,363.03"/><path class="pele-marker" d="M68,370.03L64.64,362.03L71.36,362.03Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge" data-id="L_D_A_0"><path d="M248.45,262.03L248.45,101C248.45,83.5 170.23,83.5 170.23,66L170.23,60"/><path class="pele-marker" d="M170.23,53L173.59,61L166.87,61Z" fill="var(--_l)" stroke="none"/></g></g><g class="pele-edge-labels" font-size="12"><g class="pele-edge-label" data-id="L_B_C_0"><rect x="52" y="214.53" width="32" height="18" rx="3" fill="var(--_bg)"/><text x="68" y="227.73" text-anchor="middle">通过</text></g><g class="pele-edge-label" data-id="L_B_D_0"><rect x="206.45" y="214.53" width="32" height="18" rx="3" fill="var(--_bg)"/><text x="222.45" y="227.73" text-anchor="middle">失败</text></g></g><g class="pele-nodes"><g class="pele-node pele-shape-rect" data-id="A" transform="translate(162.23,30.5)"><rect x="-46" y="-22.5" width="92" height="45" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="0" y="4.9" text-anchor="middle">用户请求</text></g><g class="pele-node pele-shape-diam" data-id="B" transform="translate(94,146.51)"><polygon points="0,-45.51 72.82,0 0,45.51 -72.82,0" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="4.9" text-anchor="middle">Schema 校验</text></g><g class="pele-node pele-shape-rect" data-id="C" transform="translate(68,292.03)"><rect x="-58.45" y="-22.5" width="116.91" height="45" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="0" y="4.9" text-anchor="middle">Eta 模板渲染</text></g><g class="pele-node pele-shape-rect" data-id="D" transform="translate(240.45,292.03)"><rect x="-74" y="-30" width="148" height="60" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" text-anchor="middle" xml:space="preserve"><tspan x="0" y="-4.1">报错回给模型，附</tspan><tspan x="0" y="13.9">/blocks/3/type</tspan></text></g><g class="pele-node pele-shape-rect" data-id="E" transform="translate(68,392.53)"><rect x="-60" y="-22.5" width="120" height="45" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="0" y="4.9" text-anchor="middle">单文件 HTML</text></g></g></svg></div>
 <figcaption>flowchart：节点写完整短语；中文标签超出宽度时自动换行</figcaption>
 </figure>
-<h3 id="section-35">diagram · sequence</h3>
+<h3 id="section-37">diagram · sequence</h3>
 <figure class="diagram">
 <div class="diagram-scroll">
 <svg xmlns="http://www.w3.org/2000/svg" class="pele pele-sequence" viewBox="0 0 277 260" width="277" height="260" style="max-width:100%;height:auto;--_bg:var(--pele-bg,#fff);--_fg:var(--pele-fg,#1f1f1f);--_m:var(--pele-muted,#6e6e6e);--_l:var(--pele-line,#1f1f1f);--_s:var(--pele-surface,#f3f3f3);--_a:var(--pele-surface-alt,#e6e6e6);--_b:var(--pele-border,#8a8a8a);--_c:var(--pele-accent,#5b7bd5);color:var(--_fg);--_r:var(--pele-radius,4px);--_fm:var(--pele-font-mono,monospace);font:14px sans-serif;letter-spacing:normal;word-spacing:normal;text-transform:none;direction:ltr;font-family:var(--pele-font,sans-serif)" fill="var(--_fg)" role="graphics-document document" aria-roledescription="sequence"><g transform="translate(40,8)"><g class="pele-lifelines" fill="none" stroke="var(--_b)"><path class="pele-lifeline" data-id="M" d="M0,41V203"/><path class="pele-lifeline" data-id="R" d="M179.37,41V203"/></g><g class="pele-edges" fill="none" stroke="var(--_l)" stroke-linecap="round"><g class="pele-edge pele-message" data-id="i0"><path d="M0,81H172.37"/><path class="pele-marker" d="M179.37,81L171.37,84.36L171.37,77.64Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-message" data-id="i1"><path d="M179.37,115H7" stroke-dasharray="4 4"/><path class="pele-marker" d="M0,115L8,111.64L8,118.36Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-message" data-id="i2"><path d="M0,149H172.37"/><path class="pele-marker" d="M179.37,149L171.37,152.36L171.37,145.64Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-message" data-id="i3"><path d="M179.37,183H7" stroke-dasharray="4 4"/><path class="pele-marker" d="M0,183L8,179.64L8,186.36Z" fill="var(--_l)" stroke="none"/></g></g><g class="pele-edge-labels" font-size="12"><g class="pele-edge-label" data-id="i0"><text x="89.68" y="72.2" text-anchor="middle">page.json</text></g><g class="pele-edge-label" data-id="i1"><text x="89.68" y="106.2" text-anchor="middle">校验错误（/blocks/3/type）</text></g><g class="pele-edge-label" data-id="i2"><text x="89.68" y="140.2" text-anchor="middle">修正后的 page.json</text></g><g class="pele-edge-label" data-id="i3"><text x="89.68" y="174.2" text-anchor="middle">dist/page.html</text></g></g><g class="pele-nodes"><g class="pele-node pele-actor pele-actor-participant pele-actor-footer" data-id="M"><rect x="-32" y="203" width="64" height="41" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="0" y="228.4" text-anchor="middle">模型</text></g><g class="pele-node pele-actor pele-actor-participant pele-actor-footer" data-id="R"><rect x="130.31" y="203" width="98.12" height="41" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="179.37" y="228.4" text-anchor="middle">render.mjs</text></g><g class="pele-node pele-actor pele-actor-participant" data-id="M"><rect x="-32" y="0" width="64" height="41" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="0" y="25.4" text-anchor="middle">模型</text></g><g class="pele-node pele-actor pele-actor-participant" data-id="R"><rect x="130.31" y="0" width="98.12" height="41" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" x="179.37" y="25.4" text-anchor="middle">render.mjs</text></g></g></g></svg></div>
 <figcaption>sequence：参与者名字建议同时给英文标识与中文别名</figcaption>
 </figure>
-<h2 id="section-36">数据与图表</h2>
-<h3 id="section-37">stats</h3>
+<h2 id="section-38">数据与图表</h2>
+<h3 id="section-39">stats</h3>
 <dl class="stats">
 <div class="stat">
 <dt>组件</dt>
@@ -3580,21 +3615,21 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 <dd>约 193 KB<span class="stat-note">含内联图片、公式与图</span></dd>
 </div>
 </dl>
-<h3 id="section-38">chart · bar</h3>
+<h3 id="section-40">chart · bar</h3>
 <figure class="chart-figure">
 <svg class="chart" viewBox="0 0 760 300" role="img" aria-label="柱状图" xmlns="http://www.w3.org/2000/svg"><title>柱状图</title><line x1="52" y1="252.0" x2="748" y2="252.0" class="grid"/><text x="44" y="256.0" text-anchor="end" class="axis">0</text><line x1="52" y1="194.0" x2="748" y2="194.0" class="grid"/><text x="44" y="198.0" text-anchor="end" class="axis">10</text><line x1="52" y1="136.0" x2="748" y2="136.0" class="grid"/><text x="44" y="140.0" text-anchor="end" class="axis">20</text><line x1="52" y1="78.0" x2="748" y2="78.0" class="grid"/><text x="44" y="82.0" text-anchor="end" class="axis">30</text><line x1="52" y1="20.0" x2="748" y2="20.0" class="grid"/><text x="44" y="24.0" text-anchor="end" class="axis">40</text><line x1="52" y1="252" x2="748" y2="252" class="axis-line"/><rect class="bar" x="107.0" y="182.4" width="64.0" height="69.6" rx="3" fill="var(--chart-1)"/><text x="139.0" y="176.4" text-anchor="middle" class="val">12</text><text x="139.0" y="272" text-anchor="middle" class="axis" font-size="12">一月</text><rect class="bar" x="281.0" y="147.6" width="64.0" height="104.4" rx="3" fill="var(--chart-1)"/><text x="313.0" y="141.6" text-anchor="middle" class="val">18</text><text x="313.0" y="272" text-anchor="middle" class="axis" font-size="12">二月</text><rect class="bar" x="455.0" y="199.8" width="64.0" height="52.2" rx="3" fill="var(--chart-1)"/><text x="487.0" y="193.8" text-anchor="middle" class="val">9</text><text x="487.0" y="272" text-anchor="middle" class="axis" font-size="12">三月</text><rect class="bar" x="629.0" y="112.8" width="64.0" height="139.2" rx="3" fill="var(--chart-1)"/><text x="661.0" y="106.8" text-anchor="middle" class="val">24</text><text x="661.0" y="272" text-anchor="middle" class="axis" font-size="12">四月</text></svg><figcaption>柱状图 · 单系列，1–12 项，值 ≥ 0</figcaption>
 </figure>
-<h3 id="section-39">chart · line</h3>
+<h3 id="section-41">chart · line</h3>
 <figure class="chart-figure">
 <svg class="chart" viewBox="0 0 760 300" role="img" aria-label="折线图" xmlns="http://www.w3.org/2000/svg"><title>折线图</title><line x1="52" y1="252.0" x2="744" y2="252.0" class="grid"/><text x="44" y="256.0" text-anchor="end" class="axis">0</text><line x1="52" y1="194.0" x2="744" y2="194.0" class="grid"/><text x="44" y="198.0" text-anchor="end" class="axis">100</text><line x1="52" y1="136.0" x2="744" y2="136.0" class="grid"/><text x="44" y="140.0" text-anchor="end" class="axis">200</text><line x1="52" y1="78.0" x2="744" y2="78.0" class="grid"/><text x="44" y="82.0" text-anchor="end" class="axis">300</text><line x1="52" y1="20.0" x2="744" y2="20.0" class="grid"/><text x="44" y="24.0" text-anchor="end" class="axis">400</text><line x1="52" y1="252" x2="744" y2="252" class="axis-line"/><polyline points="52.0,182.4 225.0,147.6 398.0,165.0 571.0,130.2 744.0,101.2" class="line"/><circle cx="52.0" cy="182.4" r="4" class="dot"/><text x="52.0" y="172.4" text-anchor="middle" class="val">120</text><text x="52.0" y="272" text-anchor="middle" class="axis" font-size="12">周一</text><circle cx="225.0" cy="147.6" r="4" class="dot"/><text x="225.0" y="137.6" text-anchor="middle" class="val">180</text><text x="225.0" y="272" text-anchor="middle" class="axis" font-size="12">周二</text><circle cx="398.0" cy="165.0" r="4" class="dot"/><text x="398.0" y="155.0" text-anchor="middle" class="val">150</text><text x="398.0" y="272" text-anchor="middle" class="axis" font-size="12">周三</text><circle cx="571.0" cy="130.2" r="4" class="dot"/><text x="571.0" y="120.2" text-anchor="middle" class="val">210</text><text x="571.0" y="272" text-anchor="middle" class="axis" font-size="12">周四</text><circle cx="744.0" cy="101.2" r="4" class="dot"/><text x="744.0" y="91.2" text-anchor="middle" class="val">260</text><text x="744.0" y="272" text-anchor="middle" class="axis" font-size="12">周五</text></svg><figcaption>折线图 · 适合看趋势，不适合精确读数</figcaption>
 </figure>
-<h3 id="section-40">chart · pie</h3>
+<h3 id="section-42">chart · pie</h3>
 <figure class="chart-figure">
 <svg class="chart" viewBox="0 0 760 300" role="img" aria-label="饼图" xmlns="http://www.w3.org/2000/svg"><title>饼图</title><path class="pie-fill" d="M190,150 L190.0,54.0 A96,96 0 0 1 246.4,227.7 Z" fill="var(--chart-1)"/><text x="246.6" y="131.6" text-anchor="middle" class="slice">40%</text><rect class="pie-key" x="410" y="54" width="10" height="10" rx="2" fill="var(--chart-1)"/><text x="430" y="64" class="axis">模板 · 40</text><path class="pie-fill" d="M190,150 L246.4,227.7 A96,96 0 0 1 98.7,179.7 Z" fill="var(--chart-2)"/><text x="171.6" y="206.6" text-anchor="middle" class="slice">30%</text><rect class="pie-key" x="410" y="80" width="10" height="10" rx="2" fill="var(--chart-2)"/><text x="430" y="90" class="axis">数据 · 30</text><path class="pie-fill" d="M190,150 L98.7,179.7 A96,96 0 0 1 133.6,72.3 Z" fill="var(--chart-3)"/><text x="133.4" y="131.6" text-anchor="middle" class="slice">20%</text><rect class="pie-key" x="410" y="106" width="10" height="10" rx="2" fill="var(--chart-3)"/><text x="430" y="116" class="axis">样式 · 20</text><path class="pie-fill" d="M190,150 L133.6,72.3 A96,96 0 0 1 190.0,54.0 Z" fill="var(--chart-4)"/><text x="171.6" y="93.4" text-anchor="middle" class="slice">10%</text><rect class="pie-key" x="410" y="132" width="10" height="10" rx="2" fill="var(--chart-4)"/><text x="430" y="142" class="axis">校验 · 10</text></svg><figcaption>饼图 · 类别不超过 8 个</figcaption>
 </figure>
 <hr>
-<h2 id="section-41">对比与流程</h2>
-<h3 id="section-42">compare</h3>
+<h2 id="section-43">对比与流程</h2>
+<h3 id="section-44">compare</h3>
 <section class="compare">
 <h3 class="compare-title">构建期模板 vs 运行时渲染</h3>
 <div class="compare-grid">
@@ -3632,7 +3667,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
   </div>
 </aside>
 </section>
-<h3 id="section-43">timeline</h3>
+<h3 id="section-45">timeline</h3>
 <ol class="timeline">
 <li>
 <p class="timeline-time">10:00</p>
@@ -3650,7 +3685,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 <p>只发出一个 HTML 文件。</p>
 </li>
 </ol>
-<h3 id="section-44">steps</h3>
+<h3 id="section-46">steps</h3>
 <ol class="steps">
 <li>
 <p class="step-title">复制 scaffold</p>
@@ -3665,7 +3700,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 <p>模型出数据，render.mjs 出页面。</p>
 </li>
 </ol>
-<h3 id="section-45">todo</h3>
+<h3 id="section-47">todo</h3>
 <p>todo 是静态待办清单：done 为 true 的条目打勾并划线，标题行右侧显示完成数。没有脚本与交互，适合在报告里列交付项或检查项。</p>
 <figure class="todo">
 <div class="todo-head">
@@ -3681,7 +3716,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 </ul>
 <figcaption>todo：done 的条目打勾划线，标题行显示已完成数量</figcaption>
 </figure>
-<h3 id="section-46">flow</h3>
+<h3 id="section-48">flow</h3>
 <p>flow 把每个阶段画成一张带底色的卡：同一行并排 1–4 张，行间用下箭头连接，单卡行自动居中。卡片底色按顺序从图表色板循环取色。</p>
 <figure class="flow">
 <p class="flow-title">JSON 到页面的构建流水线</p>
@@ -3747,51 +3782,55 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 <p class="toc-title">目录</p>
 <nav class="toc" aria-label="目录">
 <ol>
+<li class="toc-level-1"><a href="#page-title">组件列表</a></li>
 <li class="toc-level-2"><a href="#section-1">内容设计案例</a></li>
 <li class="toc-level-2"><a href="#section-2">排版与文本</a></li>
 <li class="toc-level-3"><a href="#section-3">heading</a></li>
-<li class="toc-level-3"><a href="#section-5">text</a></li>
-<li class="toc-level-3"><a href="#section-6">list</a></li>
-<li class="toc-level-3"><a href="#section-7">table</a></li>
-<li class="toc-level-2"><a href="#section-8">块与提示</a></li>
-<li class="toc-level-3"><a href="#section-9">card</a></li>
-<li class="toc-level-3"><a href="#section-10">callout</a></li>
-<li class="toc-level-3"><a href="#section-11">code</a></li>
-<li class="toc-level-3"><a href="#section-12">image</a></li>
-<li class="toc-level-3"><a href="#section-13">divider</a></li>
-<li class="toc-level-2"><a href="#section-14">公式</a></li>
-<li class="toc-level-3"><a href="#section-15">formula · 数学</a></li>
-<li class="toc-level-3"><a href="#section-16">formula · 化学</a></li>
-<li class="toc-level-3"><a href="#section-17">formula · 物理</a></li>
-<li class="toc-level-2"><a href="#section-18">函数图（plot）</a></li>
-<li class="toc-level-3"><a href="#section-19">plot · 阻尼振荡</a></li>
-<li class="toc-level-3"><a href="#section-20">plot · 二次函数（中学）</a></li>
-<li class="toc-level-3"><a href="#section-21">plot · 泰勒展开（大学）</a></li>
-<li class="toc-level-2"><a href="#section-22">电路与教材图（TikZ）</a></li>
-<li class="toc-level-3"><a href="#section-23">tikz · 斜面受力</a></li>
-<li class="toc-level-3"><a href="#section-24">tikz · 定滑轮与绳索</a></li>
-<li class="toc-level-3"><a href="#section-25">tikz · 绳索结点</a></li>
-<li class="toc-level-3"><a href="#section-26">tikz · 弹簧</a></li>
-<li class="toc-level-3"><a href="#section-27">tikz · 串并联与电表</a></li>
-<li class="toc-level-2"><a href="#section-28">矢量图（Asymptote）</a></li>
-<li class="toc-level-3"><a href="#section-29">asy · 凸透镜成像</a></li>
-<li class="toc-level-3"><a href="#section-30">asy · 平行板电场</a></li>
-<li class="toc-level-3"><a href="#section-31">asy · 直导线磁场</a></li>
-<li class="toc-level-3"><a href="#section-32">asy · 高考真题：平行板电场偏转（2019 全国Ⅱ卷 24）</a></li>
-<li class="toc-level-2"><a href="#section-33">图（Mermaid）</a></li>
-<li class="toc-level-3"><a href="#section-34">diagram · flowchart</a></li>
-<li class="toc-level-3"><a href="#section-35">diagram · sequence</a></li>
-<li class="toc-level-2"><a href="#section-36">数据与图表</a></li>
-<li class="toc-level-3"><a href="#section-37">stats</a></li>
-<li class="toc-level-3"><a href="#section-38">chart · bar</a></li>
-<li class="toc-level-3"><a href="#section-39">chart · line</a></li>
-<li class="toc-level-3"><a href="#section-40">chart · pie</a></li>
-<li class="toc-level-2"><a href="#section-41">对比与流程</a></li>
-<li class="toc-level-3"><a href="#section-42">compare</a></li>
-<li class="toc-level-3"><a href="#section-43">timeline</a></li>
-<li class="toc-level-3"><a href="#section-44">steps</a></li>
-<li class="toc-level-3"><a href="#section-45">todo</a></li>
-<li class="toc-level-3"><a href="#section-46">flow</a></li>
+<li class="toc-level-4"><a href="#section-4">h4 · 四级标题</a></li>
+<li class="toc-level-5"><a href="#section-5">h5 · 五级标题</a></li>
+<li class="toc-level-6"><a href="#section-6">h6 · 六级标题</a></li>
+<li class="toc-level-3"><a href="#section-7">text</a></li>
+<li class="toc-level-3"><a href="#section-8">list</a></li>
+<li class="toc-level-3"><a href="#section-9">table</a></li>
+<li class="toc-level-2"><a href="#section-10">块与提示</a></li>
+<li class="toc-level-3"><a href="#section-11">card</a></li>
+<li class="toc-level-3"><a href="#section-12">callout</a></li>
+<li class="toc-level-3"><a href="#section-13">code</a></li>
+<li class="toc-level-3"><a href="#section-14">image</a></li>
+<li class="toc-level-3"><a href="#section-15">divider</a></li>
+<li class="toc-level-2"><a href="#section-16">公式</a></li>
+<li class="toc-level-3"><a href="#section-17">formula · 数学</a></li>
+<li class="toc-level-3"><a href="#section-18">formula · 化学</a></li>
+<li class="toc-level-3"><a href="#section-19">formula · 物理</a></li>
+<li class="toc-level-2"><a href="#section-20">函数图（plot）</a></li>
+<li class="toc-level-3"><a href="#section-21">plot · 阻尼振荡</a></li>
+<li class="toc-level-3"><a href="#section-22">plot · 二次函数（中学）</a></li>
+<li class="toc-level-3"><a href="#section-23">plot · 泰勒展开（大学）</a></li>
+<li class="toc-level-2"><a href="#section-24">电路与教材图（TikZ）</a></li>
+<li class="toc-level-3"><a href="#section-25">tikz · 斜面受力</a></li>
+<li class="toc-level-3"><a href="#section-26">tikz · 定滑轮与绳索</a></li>
+<li class="toc-level-3"><a href="#section-27">tikz · 绳索结点</a></li>
+<li class="toc-level-3"><a href="#section-28">tikz · 弹簧</a></li>
+<li class="toc-level-3"><a href="#section-29">tikz · 串并联与电表</a></li>
+<li class="toc-level-2"><a href="#section-30">矢量图（Asymptote）</a></li>
+<li class="toc-level-3"><a href="#section-31">asy · 凸透镜成像</a></li>
+<li class="toc-level-3"><a href="#section-32">asy · 平行板电场</a></li>
+<li class="toc-level-3"><a href="#section-33">asy · 直导线磁场</a></li>
+<li class="toc-level-3"><a href="#section-34">asy · 高考真题：平行板电场偏转（2019 全国Ⅱ卷 24）</a></li>
+<li class="toc-level-2"><a href="#section-35">图（Mermaid）</a></li>
+<li class="toc-level-3"><a href="#section-36">diagram · flowchart</a></li>
+<li class="toc-level-3"><a href="#section-37">diagram · sequence</a></li>
+<li class="toc-level-2"><a href="#section-38">数据与图表</a></li>
+<li class="toc-level-3"><a href="#section-39">stats</a></li>
+<li class="toc-level-3"><a href="#section-40">chart · bar</a></li>
+<li class="toc-level-3"><a href="#section-41">chart · line</a></li>
+<li class="toc-level-3"><a href="#section-42">chart · pie</a></li>
+<li class="toc-level-2"><a href="#section-43">对比与流程</a></li>
+<li class="toc-level-3"><a href="#section-44">compare</a></li>
+<li class="toc-level-3"><a href="#section-45">timeline</a></li>
+<li class="toc-level-3"><a href="#section-46">steps</a></li>
+<li class="toc-level-3"><a href="#section-47">todo</a></li>
+<li class="toc-level-3"><a href="#section-48">flow</a></li>
 </ol>
 </nav>
 </div>
@@ -3817,7 +3856,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
   if (!links.length) return;
 
   const ids = new Set(links.map((a) => a.hash.slice(1)));
-  const heads = [...document.querySelectorAll('h2[id], h3[id], h4[id]')].filter((h) => ids.has(h.id));
+  const heads = [...document.querySelectorAll('h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]')].filter((h) => ids.has(h.id));
   let current = '';
 
   const setActive = (id) => {

@@ -129,7 +129,7 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 
 | type | 关键字段 | 说明 |
 | --- | --- | --- |
-| `heading` | `text`、`level` 2–4 | 页面标题用 h1，正文最多到 h4 |
+| `heading` | `text`、`level` 2–6 | 页面标题用 h1，正文最多到 h6 |
 | `text` | `text`、`lead` | 纯文本，不解析 markdown |
 | `list` | `items`、`ordered` | |
 | `table` | `head`、`rows`、`caption` | 每行单元格数需与表头一致，渲染器不补位 |
@@ -150,7 +150,7 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 | `todo` | `items`：`text`、`done`；`title`、`caption` | 待办清单；`done` 打勾划线，标题行显示完成数 |
 | `flow` | `title`、`rows`：每行 1–4 个 `{title, points}`，`caption` | 阶段流程卡 |
 | `divider` | 无 | |
-| `toc` | 页面级 `page.toc`：`title`、`depth` 2/3 | 页面级，不是块 |
+| `toc` | 页面级 `page.toc`：`title`、`depth` 1–6 | 页面级，不是块；收录标题 H1 与正文 H2–H6 |
 
 ## 维护技能本身
 
