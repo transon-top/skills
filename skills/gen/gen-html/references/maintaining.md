@@ -4,12 +4,12 @@
 
 ## 组件列表页
 
-`assets/gallery/` 下的预览页按主题命名：`theme-emerald.html`（默认）、`theme-golden.html`、`theme-orbit.html`。同一份数据各生成一份，内容相同，只差 token。改组件或 token 前后打开对比最直观。
+`assets/gallery/` 下的预览页按主题命名：`theme-emerald.html`（默认）、`theme-throughline.html`。同一份数据各生成一份，内容相同，只差 token 与版式。改组件或 token 前后打开对比最直观。
 
 它们和正式页面走同一条管线，workspace 指向 `assets/scaffold`，所以不会出现「文档说一套、实际样式另一套」：
 
 ```bash
-for theme in theme-golden theme-orbit theme-emerald; do
+for theme in theme-throughline theme-emerald; do
   node <本技能目录>/tools/render.mjs <本技能目录>/assets/scaffold \
     --data <本技能目录>/assets/gallery/data.json \
     --theme "$theme" \
@@ -35,6 +35,20 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 案例页用默认主题；组件列表页的「内容设计案例」卡片链接到它们。
 
 `assets/gallery/*.html` 入库，重新生成后 diff 应只有预期改动；这也是模板改动的回归检查。gallery 含 `plot`、`tikz` 与 `asy` 示例，构建机需要 gnuplot，以及 asy、latex、dvisvgm、circuitikz。
+
+## 主题
+
+主题文件分两段：颜色/字体 token，以及可选的版式与装饰覆盖。渲染时主题文件先于 `theme.css` 拼接，所以覆盖组件样式只有两条路：只写 `theme.css` 没声明过的属性（追加），或用更具体的选择器（`theme-throughline.css` 用 `.layout ...` 覆盖固定圆角）。新增装饰用新伪元素或新选择器，不受拼接顺序影响。
+
+版式 token 在 `theme.css` 里以 inline fallback 使用，旧主题不写也有当前效果：
+
+| token | 默认 | 作用 |
+| --- | --- | --- |
+| `--block-gap` | `28px` | 带框块的上下间距；设 `0` 时相邻框架紧贴并共享一条边线 |
+| `--frame` | `var(--line)` | 框架描边颜色 |
+| `--frame-w` | `1px` | 框架描边宽度；紧贴时也决定共享边线的重叠量 |
+
+新增主题至少给一套亮色 token 和 `@media screen and (prefers-color-scheme: dark)` 里的暗色 token；打印色板钉在 `theme.css` 的 `@media print`，主题不要碰。贯穿式全幅线条、目录竖线这类屏幕装饰放在主题文件的 `@media screen` 内，纸面不生效。
 
 ## 扩展组件
 

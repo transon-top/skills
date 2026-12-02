@@ -1,10 +1,22 @@
 /* Component styles only. Colors, type and spacing come from
    themes/theme-*.css; switch with `render.mjs --theme <name>`.
-   The print block below pins page colors regardless of theme. */
+   The print block below pins page colors regardless of theme.
+
+   Layout tokens (inline fallbacks keep the current look, so themes written
+   before these existed need no change):
+     --block-gap  vertical rhythm of framed blocks (28px)
+     --frame      frame border color (falls back to --line)
+     --frame-w    frame border width (1px)
+   theme-throughline sets --block-gap: 0 so framed blocks stack flush and
+   share one hairline; see the screen-only adjacency rule before `hr`. */
 
 /* Code blocks keep one palette across themes; only the OS light/dark
    setting switches it. Official Ayu Light / Ayu Dark surfaces. */
 :root {
+  /* Figures (chart, plot, diagram, tikz, asy) use one neutral surface in
+     every theme, the same one as their title/legend bar, so series colors
+     are always judged against the same background. */
+  --figure-bg: #fafafa;
   --code-bg: #fafafa;
   --code-fg: #5c6166;
   --code-comment: #727378;
@@ -23,6 +35,7 @@
 /* Screen-only: printed code blocks always use the light palette. */
 @media screen and (prefers-color-scheme: dark) {
   :root {
+    --figure-bg: #0b0e14;
     --code-bg: #0b0e14;
     --code-fg: #bfbdb6;
     --code-comment: #728191;
@@ -354,10 +367,10 @@ li::marker {
 
 /* Tables sit in a card so they read as data panels, not stray hairlines. */
 .table-wrap {
-  margin: 28px 0;
+  margin: var(--block-gap, 28px) 0;
   overflow-x: auto;
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
   border-radius: var(--radius);
 }
 table {
@@ -405,10 +418,10 @@ figcaption {
 }
 
 .card {
-  margin: 28px 0;
+  margin: var(--block-gap, 28px) 0;
   padding: 26px 28px;
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
   border-radius: var(--radius);
 }
 .card-title {
@@ -425,11 +438,11 @@ figcaption {
 }
 
 .code {
-  margin: 28px 0;
+  margin: var(--block-gap, 28px) 0;
   overflow: hidden;
   background: var(--code-bg);
   color: var(--code-fg);
-  border: 1px solid var(--line);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
   border-radius: var(--radius);
 }
 .code figcaption {
@@ -498,10 +511,10 @@ td code {
   --tone: var(--muted);
   display: flex;
   gap: 14px;
-  margin: 26px 0;
+  margin: var(--block-gap, 28px) 0;
   padding: 18px 20px;
   background: var(--surface);
-  border: 1px solid color-mix(in srgb, var(--tone) 28%, var(--line));
+  border: var(--frame-w, 1px) solid color-mix(in srgb, var(--tone) 28%, var(--frame, var(--line)));
   border-radius: 14px;
 }
 .callout-icon {
@@ -529,22 +542,22 @@ td code {
 .callout-success { --tone: var(--ok); background: var(--tint-ok); }
 
 .image {
-  margin: 28px 0;
+  margin: var(--block-gap, 28px) 0;
 }
 .image img {
   display: block;
   max-width: 100%;
   height: auto;
-  border: 1px solid var(--line);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
   border-radius: var(--radius);
 }
 
 .chart-figure {
-  margin: 28px 0;
+  margin: var(--block-gap, 28px) 0;
   padding: 18px 20px 10px;
   overflow-x: auto;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--figure-bg);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
   border-radius: var(--radius);
 }
 .chart {
@@ -580,15 +593,15 @@ td code {
   stroke-linejoin: round;
 }
 .chart .dot {
-  fill: var(--surface);
+  fill: var(--figure-bg);
   stroke: var(--accent);
   stroke-width: 2.5;
 }
-/* Slice labels land on fills of any lightness; a surface-colored halo keeps
-   them readable wherever the slice falls on the palette. */
+/* Slice labels land on fills of any lightness; a figure-background halo
+   keeps them readable wherever the slice falls on the palette. */
 .chart .slice {
   fill: var(--text);
-  stroke: var(--surface);
+  stroke: var(--figure-bg);
   stroke-width: 3px;
   paint-order: stroke;
   stroke-linejoin: round;
@@ -608,10 +621,10 @@ td code {
 .plot,
 .asy,
 .tikz {
-  margin: 28px 0;
+  margin: var(--block-gap, 28px) 0;
   overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--figure-bg);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
   border-radius: var(--radius);
 }
 .plot-head,
@@ -622,9 +635,8 @@ td code {
   align-items: center;
   gap: 8px 20px;
   padding: 10px 20px;
-  /* Neutral bar: legend colors must not be judged against a tinted theme
-     background. Screen dark mode gets a near-black; print stays light. */
-  background: #fafafa;
+  /* Title/legend bar shares the neutral figure surface; print stays light. */
+  background: var(--figure-bg);
   border-bottom: 1px solid var(--line);
   font-size: 0.78rem;
 }
@@ -681,7 +693,7 @@ td code {
 .plot-swatch {
   flex: none;
   width: 18px;
-  height: 2px;
+  height: 3px;
   border-radius: 1px;
 }
 .plot-formula {
@@ -706,32 +718,24 @@ td code {
 .tikz-foot {
   margin: 0;
   padding: 10px 20px;
-  background: #fafafa;
+  background: var(--figure-bg);
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 0.78rem;
   text-align: left;
-}
-@media screen and (prefers-color-scheme: dark) {
-  .plot-head,
-  .plot-foot,
-  .asy-head,
-  .asy-foot,
-  .tikz-head,
-  .tikz-foot { background: #0b0e14; }
 }
 
 /* Diagrams: pele renders Mermaid to inline SVG at build time and reads its
    colors from --pele-* on the svg, so light, dark and print follow the theme
    tokens without per-diagram options or runtime scripts. */
 .diagram {
-  margin: 28px 0;
+  margin: var(--block-gap, 28px) 0;
 }
 .diagram-scroll {
   padding: 20px;
   overflow-x: auto;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--figure-bg);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
   border-radius: var(--radius);
 }
 .diagram svg {
@@ -739,7 +743,7 @@ td code {
   max-width: 100%;
   height: auto;
   margin: 0 auto;
-  --pele-bg: var(--surface);
+  --pele-bg: var(--figure-bg);
   --pele-fg: var(--text);
   --pele-muted: var(--muted);
   --pele-line: var(--muted);
@@ -801,12 +805,12 @@ mjx-assistive-mml {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px;
-  margin: 28px 0;
+  margin: var(--block-gap, 28px) 0;
 }
 .stats > div {
   padding: 20px;
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
   border-radius: 14px;
 }
 .stat dt {
@@ -835,7 +839,7 @@ mjx-assistive-mml {
 }
 
 .compare {
-  margin: 28px 0;
+  margin: var(--block-gap, 28px) 0;
 }
 .compare-title {
   margin: 0 0 14px;
@@ -851,7 +855,7 @@ mjx-assistive-mml {
   margin: 0;
   padding: 22px 24px;
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
   border-radius: var(--radius);
 }
 .compare-option h4 {
@@ -987,6 +991,24 @@ mjx-assistive-mml {
   font-weight: 600;
 }
 
+/* Connector between step badges, like the timeline spine. Screen only:
+   print draws its own thinner connector. The line runs from the badge's
+   bottom edge to the next li, whose badge covers the last pixel. */
+@media screen {
+  .steps li::after {
+    content: "";
+    position: absolute;
+    top: 29px;
+    bottom: 0;
+    left: calc(15px - var(--frame-w, 1px) / 2);
+    width: var(--frame-w, 1px);
+    background: var(--accent-soft);
+  }
+  .steps li:last-child::after {
+    display: none;
+  }
+}
+
 /* Todo: static checklist. The box is drawn in CSS, so no icon or script is
    needed; done items keep a screen-reader label because the check is visual. */
 .todo {
@@ -1072,10 +1094,10 @@ mjx-assistive-mml {
    palette so stages differ without any color data; a one-card row centers,
    which is how the first and last stage of a pipeline usually read. */
 .flow {
-  margin: 28px 0;
+  margin: var(--block-gap, 28px) 0;
   padding: 22px 22px 24px;
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
   border-radius: var(--radius);
 }
 .flow-title {
@@ -1121,6 +1143,19 @@ mjx-assistive-mml {
 }
 .flow-arrow svg {
   display: block;
+}
+
+/* Adjacent frames share one hairline. At the default gap the collapsed
+   margins swallow the overlap; a theme with --block-gap: 0 pulls each frame
+   up by --frame-w, so the two borders become one line of that width.
+   Screen only: paper keeps its own 10pt rhythm in the print block. */
+@media screen {
+  :is(.card, .table-wrap, .code, .callout, .image, .chart-figure, .plot, .asy, .tikz, .diagram, .stats, .compare, .flow)
+    + :is(.card, .table-wrap, .code, .callout, .image, .chart-figure, .plot, .asy, .tikz, .diagram, .stats, .compare, .flow),
+  /* A compare verdict callout sits directly under the option grid. */
+  .compare-grid + .callout {
+    margin-top: calc(var(--block-gap, 28px) - var(--frame-w, 1px));
+  }
 }
 
 hr {
@@ -1252,6 +1287,7 @@ hr {
     color-scheme: light;
     --bg: #ffffff;
     --surface: #ffffff;
+    --figure-bg: #ffffff;
     --text: #000000;
     --muted: #444444;
     --line: #b5b5b5;

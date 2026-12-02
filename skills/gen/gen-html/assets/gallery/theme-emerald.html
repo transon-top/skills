@@ -76,11 +76,23 @@
 
 /* Component styles only. Colors, type and spacing come from
    themes/theme-*.css; switch with `render.mjs --theme <name>`.
-   The print block below pins page colors regardless of theme. */
+   The print block below pins page colors regardless of theme.
+
+   Layout tokens (inline fallbacks keep the current look, so themes written
+   before these existed need no change):
+     --block-gap  vertical rhythm of framed blocks (28px)
+     --frame      frame border color (falls back to --line)
+     --frame-w    frame border width (1px)
+   theme-throughline sets --block-gap: 0 so framed blocks stack flush and
+   share one hairline; see the screen-only adjacency rule before `hr`. */
 
 /* Code blocks keep one palette across themes; only the OS light/dark
    setting switches it. Official Ayu Light / Ayu Dark surfaces. */
 :root {
+  /* Figures (chart, plot, diagram, tikz, asy) use one neutral surface in
+     every theme, the same one as their title/legend bar, so series colors
+     are always judged against the same background. */
+  --figure-bg: #fafafa;
   --code-bg: #fafafa;
   --code-fg: #5c6166;
   --code-comment: #727378;
@@ -99,6 +111,7 @@
 /* Screen-only: printed code blocks always use the light palette. */
 @media screen and (prefers-color-scheme: dark) {
   :root {
+    --figure-bg: #0b0e14;
     --code-bg: #0b0e14;
     --code-fg: #bfbdb6;
     --code-comment: #728191;
@@ -430,10 +443,10 @@ li::marker {
 
 /* Tables sit in a card so they read as data panels, not stray hairlines. */
 .table-wrap {
-  margin: 28px 0;
+  margin: var(--block-gap, 28px) 0;
   overflow-x: auto;
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
   border-radius: var(--radius);
 }
 table {
@@ -481,10 +494,10 @@ figcaption {
 }
 
 .card {
-  margin: 28px 0;
+  margin: var(--block-gap, 28px) 0;
   padding: 26px 28px;
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
   border-radius: var(--radius);
 }
 .card-title {
@@ -501,11 +514,11 @@ figcaption {
 }
 
 .code {
-  margin: 28px 0;
+  margin: var(--block-gap, 28px) 0;
   overflow: hidden;
   background: var(--code-bg);
   color: var(--code-fg);
-  border: 1px solid var(--line);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
   border-radius: var(--radius);
 }
 .code figcaption {
@@ -574,10 +587,10 @@ td code {
   --tone: var(--muted);
   display: flex;
   gap: 14px;
-  margin: 26px 0;
+  margin: var(--block-gap, 28px) 0;
   padding: 18px 20px;
   background: var(--surface);
-  border: 1px solid color-mix(in srgb, var(--tone) 28%, var(--line));
+  border: var(--frame-w, 1px) solid color-mix(in srgb, var(--tone) 28%, var(--frame, var(--line)));
   border-radius: 14px;
 }
 .callout-icon {
@@ -605,22 +618,22 @@ td code {
 .callout-success { --tone: var(--ok); background: var(--tint-ok); }
 
 .image {
-  margin: 28px 0;
+  margin: var(--block-gap, 28px) 0;
 }
 .image img {
   display: block;
   max-width: 100%;
   height: auto;
-  border: 1px solid var(--line);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
   border-radius: var(--radius);
 }
 
 .chart-figure {
-  margin: 28px 0;
+  margin: var(--block-gap, 28px) 0;
   padding: 18px 20px 10px;
   overflow-x: auto;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--figure-bg);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
   border-radius: var(--radius);
 }
 .chart {
@@ -656,15 +669,15 @@ td code {
   stroke-linejoin: round;
 }
 .chart .dot {
-  fill: var(--surface);
+  fill: var(--figure-bg);
   stroke: var(--accent);
   stroke-width: 2.5;
 }
-/* Slice labels land on fills of any lightness; a surface-colored halo keeps
-   them readable wherever the slice falls on the palette. */
+/* Slice labels land on fills of any lightness; a figure-background halo
+   keeps them readable wherever the slice falls on the palette. */
 .chart .slice {
   fill: var(--text);
-  stroke: var(--surface);
+  stroke: var(--figure-bg);
   stroke-width: 3px;
   paint-order: stroke;
   stroke-linejoin: round;
@@ -684,10 +697,10 @@ td code {
 .plot,
 .asy,
 .tikz {
-  margin: 28px 0;
+  margin: var(--block-gap, 28px) 0;
   overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--figure-bg);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
   border-radius: var(--radius);
 }
 .plot-head,
@@ -698,9 +711,8 @@ td code {
   align-items: center;
   gap: 8px 20px;
   padding: 10px 20px;
-  /* Neutral bar: legend colors must not be judged against a tinted theme
-     background. Screen dark mode gets a near-black; print stays light. */
-  background: #fafafa;
+  /* Title/legend bar shares the neutral figure surface; print stays light. */
+  background: var(--figure-bg);
   border-bottom: 1px solid var(--line);
   font-size: 0.78rem;
 }
@@ -757,7 +769,7 @@ td code {
 .plot-swatch {
   flex: none;
   width: 18px;
-  height: 2px;
+  height: 3px;
   border-radius: 1px;
 }
 .plot-formula {
@@ -782,32 +794,24 @@ td code {
 .tikz-foot {
   margin: 0;
   padding: 10px 20px;
-  background: #fafafa;
+  background: var(--figure-bg);
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 0.78rem;
   text-align: left;
-}
-@media screen and (prefers-color-scheme: dark) {
-  .plot-head,
-  .plot-foot,
-  .asy-head,
-  .asy-foot,
-  .tikz-head,
-  .tikz-foot { background: #0b0e14; }
 }
 
 /* Diagrams: pele renders Mermaid to inline SVG at build time and reads its
    colors from --pele-* on the svg, so light, dark and print follow the theme
    tokens without per-diagram options or runtime scripts. */
 .diagram {
-  margin: 28px 0;
+  margin: var(--block-gap, 28px) 0;
 }
 .diagram-scroll {
   padding: 20px;
   overflow-x: auto;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--figure-bg);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
   border-radius: var(--radius);
 }
 .diagram svg {
@@ -815,7 +819,7 @@ td code {
   max-width: 100%;
   height: auto;
   margin: 0 auto;
-  --pele-bg: var(--surface);
+  --pele-bg: var(--figure-bg);
   --pele-fg: var(--text);
   --pele-muted: var(--muted);
   --pele-line: var(--muted);
@@ -877,12 +881,12 @@ mjx-assistive-mml {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px;
-  margin: 28px 0;
+  margin: var(--block-gap, 28px) 0;
 }
 .stats > div {
   padding: 20px;
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
   border-radius: 14px;
 }
 .stat dt {
@@ -911,7 +915,7 @@ mjx-assistive-mml {
 }
 
 .compare {
-  margin: 28px 0;
+  margin: var(--block-gap, 28px) 0;
 }
 .compare-title {
   margin: 0 0 14px;
@@ -927,7 +931,7 @@ mjx-assistive-mml {
   margin: 0;
   padding: 22px 24px;
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
   border-radius: var(--radius);
 }
 .compare-option h4 {
@@ -1063,6 +1067,24 @@ mjx-assistive-mml {
   font-weight: 600;
 }
 
+/* Connector between step badges, like the timeline spine. Screen only:
+   print draws its own thinner connector. The line runs from the badge's
+   bottom edge to the next li, whose badge covers the last pixel. */
+@media screen {
+  .steps li::after {
+    content: "";
+    position: absolute;
+    top: 29px;
+    bottom: 0;
+    left: calc(15px - var(--frame-w, 1px) / 2);
+    width: var(--frame-w, 1px);
+    background: var(--accent-soft);
+  }
+  .steps li:last-child::after {
+    display: none;
+  }
+}
+
 /* Todo: static checklist. The box is drawn in CSS, so no icon or script is
    needed; done items keep a screen-reader label because the check is visual. */
 .todo {
@@ -1148,10 +1170,10 @@ mjx-assistive-mml {
    palette so stages differ without any color data; a one-card row centers,
    which is how the first and last stage of a pipeline usually read. */
 .flow {
-  margin: 28px 0;
+  margin: var(--block-gap, 28px) 0;
   padding: 22px 22px 24px;
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
   border-radius: var(--radius);
 }
 .flow-title {
@@ -1197,6 +1219,19 @@ mjx-assistive-mml {
 }
 .flow-arrow svg {
   display: block;
+}
+
+/* Adjacent frames share one hairline. At the default gap the collapsed
+   margins swallow the overlap; a theme with --block-gap: 0 pulls each frame
+   up by --frame-w, so the two borders become one line of that width.
+   Screen only: paper keeps its own 10pt rhythm in the print block. */
+@media screen {
+  :is(.card, .table-wrap, .code, .callout, .image, .chart-figure, .plot, .asy, .tikz, .diagram, .stats, .compare, .flow)
+    + :is(.card, .table-wrap, .code, .callout, .image, .chart-figure, .plot, .asy, .tikz, .diagram, .stats, .compare, .flow),
+  /* A compare verdict callout sits directly under the option grid. */
+  .compare-grid + .callout {
+    margin-top: calc(var(--block-gap, 28px) - var(--frame-w, 1px));
+  }
 }
 
 hr {
@@ -1328,6 +1363,7 @@ hr {
     color-scheme: light;
     --bg: #ffffff;
     --surface: #ffffff;
+    --figure-bg: #ffffff;
     --text: #000000;
     --muted: #444444;
     --line: #b5b5b5;
@@ -2001,7 +2037,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 <mjx-container class="MathJax" jax="SVG" overflow="overflow" display="true" style="position: relative;"><svg style="vertical-align: -1.577ex;" xmlns="http://www.w3.org/2000/svg" width="31.927ex" height="4.676ex" role="img" focusable="false" viewBox="0 -1370 14111.8 2067" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math" data-latex="\dv{\vb{p}}{t} = \vb{F}, \qquad \bra{\psi}\hat{H}\ket{\psi} = E\braket{\psi|\psi}"><g data-mml-node="mfrac" data-latex="\frac{\mathrm{d}\vb{p}}{\mathrm{d}t}"><g data-mml-node="mrow" data-latex="\mathbf{p}" transform="translate(220,676)"><g data-mml-node="TeXAtom" data-latex="\mathrm{d}" data-mjx-texclass="ORD"><g data-mml-node="mi" data-latex="d"><use data-c="64" xlink:href="#MJX-NCM-N-64"/></g></g><g data-mml-node="TeXAtom" data-latex="\mathbf{p}" data-mjx-texclass="ORD" transform="translate(556,0)"><g data-mml-node="mi" data-latex="p"><use data-c="1D429" xlink:href="#MJX-NCM-B-1D429"/></g></g></g><g data-mml-node="mrow" data-latex="\mathrm{d}t" transform="translate(359,-686)"><g data-mml-node="TeXAtom" data-latex="\mathrm{d}" data-mjx-texclass="ORD"><g data-mml-node="mi" data-latex="d"><use data-c="64" xlink:href="#MJX-NCM-N-64"/></g></g><g data-mml-node="mi" data-latex="t" transform="translate(556,0)"><use data-c="1D461" xlink:href="#MJX-NCM-I-1D461"/></g></g><rect width="1395" height="60" x="120" y="220"/></g><g data-mml-node="mo" data-latex="=" transform="translate(1912.8,0)"><use data-c="3D" xlink:href="#MJX-NCM-N-3D"/></g><g data-mml-node="TeXAtom" data-latex="\mathbf{F}" data-mjx-texclass="ORD" transform="translate(2968.6,0)"><g data-mml-node="mi" data-latex="F"><use data-c="1D405" xlink:href="#MJX-NCM-B-1D405"/></g></g><g data-mml-node="mo" data-latex="," transform="translate(3692.6,0)"><use data-c="2C" xlink:href="#MJX-NCM-N-2C"/></g><g data-mml-node="mstyle" data-latex="\qquad" transform="translate(3970.6,0)"><g data-mml-node="mspace"/></g><g data-mml-node="mo" data-latex="\langle" transform="translate(6137.2,0)"><use data-c="27E8" xlink:href="#MJX-NCM-N-27E8"/></g><g data-mml-node="mi" data-latex="\psi" transform="translate(6526.2,0)"><use data-c="1D713" xlink:href="#MJX-NCM-I-1D713"/></g><g data-mml-node="mo" data-latex="|" transform="translate(7177.2,0)"><use data-c="7C" xlink:href="#MJX-NCM-N-7C"/></g><g data-mml-node="TeXAtom" data-latex="\hat{H}" data-mjx-texclass="ORD" transform="translate(7455.2,0)"><g data-mml-node="mover"><g data-mml-node="mi" data-latex="H"><use data-c="1D43B" xlink:href="#MJX-NCM-I-1D43B"/></g><g data-mml-node="mo" transform="translate(542,273) translate(-250 0)"><use data-c="2C6" xlink:href="#MJX-NCM-N-2C6"/></g></g></g><g data-mml-node="mo" data-latex="|" transform="translate(8336.2,0)"><use data-c="7C" xlink:href="#MJX-NCM-N-7C"/></g><g data-mml-node="mi" data-latex="\psi" transform="translate(8614.2,0)"><use data-c="1D713" xlink:href="#MJX-NCM-I-1D713"/></g><g data-mml-node="mo" data-latex="\rangle" transform="translate(9265.2,0)"><use data-c="27E9" xlink:href="#MJX-NCM-N-27E9"/></g><g data-mml-node="mo" data-latex="=" transform="translate(9932,0)"><use data-c="3D" xlink:href="#MJX-NCM-N-3D"/></g><g data-mml-node="mi" data-latex="E" transform="translate(10987.8,0)"><use data-c="1D438" xlink:href="#MJX-NCM-I-1D438"/></g><g data-mml-node="mo" data-latex="\langle" transform="translate(11753.8,0)"><use data-c="27E8" xlink:href="#MJX-NCM-N-27E8"/></g><g data-mml-node="mi" data-latex="\psi" transform="translate(12142.8,0)"><use data-c="1D713" xlink:href="#MJX-NCM-I-1D713"/></g><g data-mml-node="mo" data-latex="|" transform="translate(12793.8,0)"><use data-c="7C" xlink:href="#MJX-NCM-N-7C"/></g><g data-mml-node="mi" data-latex="\psi" transform="translate(13071.8,0)"><use data-c="1D713" xlink:href="#MJX-NCM-I-1D713"/></g><g data-mml-node="mo" data-latex="\rangle" transform="translate(13722.8,0)"><use data-c="27E9" xlink:href="#MJX-NCM-N-27E9"/></g></g></g></svg><mjx-assistive-mml unselectable="on" display="block"><math xmlns="http://www.w3.org/1998/Math/MathML" data-latex="\dv{\vb{p}}{t} = \vb{F}, \qquad \bra{\psi}\hat{H}\ket{\psi} = E\braket{\psi|\psi}" display="block"><mfrac data-latex="\frac{\mathrm{d}\vb{p}}{\mathrm{d}t}"><mrow data-latex="\mathbf{p}"><mrow data-mjx-texclass="ORD" data-latex="\mathrm{d}"><mi mathvariant="normal" data-latex="d">d</mi></mrow><mrow data-mjx-texclass="ORD" data-latex="\mathbf{p}"><mi mathvariant="bold" data-latex="p">p</mi></mrow></mrow><mrow data-latex="\mathrm{d}t"><mrow data-mjx-texclass="ORD" data-latex="\mathrm{d}"><mi mathvariant="normal" data-latex="d">d</mi></mrow><mi data-latex="t">t</mi></mrow></mfrac><mo data-latex="=">=</mo><mrow data-mjx-texclass="ORD" data-latex="\mathbf{F}"><mi mathvariant="bold" data-latex="F">F</mi></mrow><mo data-latex=",">,</mo><mstyle scriptlevel="0" data-latex="\qquad"><mspace width="2em"/></mstyle><mo fence="false" stretchy="false" data-latex="\langle">⟨</mo><mi data-latex="\psi">ψ</mi><mo data-mjx-texclass="ORD" stretchy="false" data-latex="|">|</mo><mrow data-mjx-texclass="ORD" data-latex="\hat{H}"><mover><mi data-latex="H">H</mi><mo stretchy="false">^</mo></mover></mrow><mo data-mjx-texclass="ORD" stretchy="false" data-latex="|">|</mo><mi data-latex="\psi">ψ</mi><mo fence="false" stretchy="false" data-latex="\rangle">⟩</mo><mo data-latex="=">=</mo><mi data-latex="E">E</mi><mo fence="false" stretchy="false" data-latex="\langle">⟨</mo><mi data-latex="\psi">ψ</mi><mo data-mjx-texclass="ORD" stretchy="false" data-latex="|">|</mo><mi data-latex="\psi">ψ</mi><mo fence="false" stretchy="false" data-latex="\rangle">⟩</mo></math></mjx-assistive-mml></mjx-container><figcaption>physics 风格宏：\vb、\dv、\bra、\ket、\braket</figcaption>
 </figure>
 <h2 id="section-20">函数图（plot）</h2>
-<p>plot 块把 y=f(x) 交给 gnuplot 在构建期采样成内联 SVG：坐标轴、网格与曲线颜色都换成主题 token，亮暗与打印自动跟随。卡片顶栏左标题右图例，底栏左描述；两栏固定 #fafafa/#0b0e14，彩线不会被主题底色干扰。tex 公式用 MathJax 排版，不遮挡坐标系。chart 画离散数据的柱、线、饼，plot 画连续函数曲线。构建机需要 gnuplot；未安装时渲染会报错并给出安装命令。</p>
+<p>plot 块把 y=f(x) 交给 gnuplot 在构建期采样成内联 SVG：坐标轴、网格与曲线颜色都换成主题 token，亮暗与打印自动跟随。卡片顶栏左标题右图例，底栏左描述；整张图固定 #fafafa/#0b0e14（与标题栏同色），彩线不会被主题底色干扰。tex 公式用 MathJax 排版，不遮挡坐标系。chart 画离散数据的柱、线、饼，plot 画连续函数曲线。构建机需要 gnuplot；未安装时渲染会报错并给出安装命令。</p>
 <h3 id="section-21">plot · 阻尼振荡</h3>
 <figure class="plot">
 <div class="plot-head">

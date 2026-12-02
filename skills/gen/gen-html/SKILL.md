@@ -8,7 +8,7 @@ description: 生成单文件静态 HTML 报告页：模型只写 JSON，技能�
 
 模型只产出 JSON：schema 校验通过后，Eta 模板把它渲染成**自包含页**——CSS、图片、图表、图与公式全部在构建期内联，零外链；运行时 JS 只有目录高亮与打印页眉取域名两段固定脚本。每次渲染产出 HTML 和同名 `.json`（校验快照，图片保留原始路径）。schema、模板、样式都在技能自带 `assets/scaffold/` 里，直接拿来用，不复制、不初始化。
 
-看组件与当前样式：打开 `assets/gallery/theme-emerald.html`（默认主题；同目录另有 `theme-golden.html`、`theme-orbit.html`，同一份内容换主题）。
+看组件与当前样式：打开 `assets/gallery/theme-emerald.html`（默认主题；同目录另有 `theme-throughline.html`，同一份内容换主题与版式）。
 
 ## 何时用 / 何时不用
 
@@ -84,11 +84,10 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 
 | 用户说法（示例） | `--theme` |
 | --- | --- |
-| 金色、金、黄金、golden | `theme-golden` |
-| 暖纸、米色、赤陶、衬线、orbit | `theme-orbit` |
+| 贯穿、线条、版式、大胆、社论、throughline | `theme-throughline` |
 | 翡翠、墨黑、深色、黑底绿、emerald | `theme-emerald`（默认） |
 
-描述对不上任何一套时，选最接近的并在交付时说明；不要为一次需求新建主题，除非用户要求。新增主题时把这一行补上。
+两套基础主题：`theme-emerald` 保持原有版式；`theme-throughline` 同时改版式——带框块去掉间距、紧贴共享一条边线（stats 与 compare 的并列框格同样无缝拼接），分节线与页眉页脚线从内容列左缘贯穿到视口右缘，目录右侧有一条贯穿视口高度的竖线，当前小节用强调色块和高亮刻度标出。描述对不上任何一套时，选最接近的并在交付时说明；不要为一次需求新建主题，除非用户要求。新增主题时把这一行补上。
 
 渲染器另外做三件事：
 
@@ -166,7 +165,7 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 | `compare` | `options`：`name`、`summary`、`pros`、`cons`、`bestFor`；`verdict` | 2–3 个方案并排，结论自动落在下方；超过 3 个方案改用 `table` |
 | `stats` | `items`：`label`、`value`、`note` | 1–4 个关键数字；`value` 是字符串，可写「4.2 万」「≤ 120 ms」 |
 | `timeline` | `items`：`time`、`title`、`text` | 时间倒序或正序由数据决定 |
-| `steps` | `items`：`title`、`text` | 自动编号 |
+| `steps` | `items`：`title`、`text` | 自动编号，编号方块之间有连接线 |
 | `todo` | `items`：`text`、`done`；`title`、`caption` | 待办清单；`done` 打勾划线，标题行显示完成数 |
 | `flow` | `title`、`rows`：每行 1–4 个 `{title, points}`，`caption` | 阶段流程卡 |
 | `divider` | 无 | |
