@@ -47,14 +47,40 @@ case "$to" in
   avif) ext=avif; default_q=60 ;;
   tif|tiff) ext=tif; default_q="" ;;
   bmp) ext=bmp; default_q="" ;;
-  *) echo "不支持的目标格式: $to（可选 png jpg webp avif tif bmp）" >&2; exit 1 ;;
+  *) echo "不支持的目标格式: ${to}（可选 png jpg webp avif tif bmp）" >&2; exit 1 ;;
 esac
 q="${quality:-$default_q}"
 
-command -v vips >/dev/null 2>&1 || {
-  echo "缺少 vips。安装：brew install vips" >&2
+missing=""
+for tool in vips vipsheader; do
+  command -v "$tool" >/dev/null 2>&1 || missing="$missing $tool"
+done
+if [ -n "$missing" ]; then
+  echo "缺少:${missing}（libvips）" >&2
+  case "$(uname -s)" in
+    Darwin) echo "安装：brew install vips" >&2 ;;
+    Linux)
+      if command -v apt >/dev/null 2>&1; then
+        echo "安装：sudo apt install libvips-tools" >&2
+      elif command -v dnf >/dev/null 2>&1; then
+        echo "安装：sudo dnf install vips-tools" >&2
+      elif command -v pacman >/dev/null 2>&1; then
+        echo "安装：sudo pacman -S libvips" >&2
+      elif command -v apk >/dev/null 2>&1; then
+        echo "安装：sudo apk add vips-tools" >&2
+      else
+        echo "用系统包管理器安装 libvips，或见 https://www.libvips.org/install.html" >&2
+      fi
+      ;;
+    MINGW*|MSYS*|CYGWIN*)
+      echo "Windows：下载 https://www.libvips.org/install.html 的 vips-dev-w64-all-*.zip，解压后把 bin 加入 PATH；脚本需在 Git Bash 或 WSL 运行" >&2
+      ;;
+    *)
+      echo "见 https://www.libvips.org/install.html" >&2
+      ;;
+  esac
   exit 1
-}
+fi
 
 # 保存参数写进文件名后缀；libvips 按 [key=value,...] 解析
 case "$to" in

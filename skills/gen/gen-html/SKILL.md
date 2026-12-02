@@ -20,6 +20,29 @@ description: 生成单文件静态 HTML 报告页：模型只写 JSON，技能�
 
 结构由组件模板定（`assets/scaffold/components/`，白名单），数据由 `page.schema.json` 校验，样式由主题 token 定，三层互不越界。模型只写 `data.json`；HTML、模板与样式都由技能生成，输出才稳定、可批量复用。分层理由与安全边界见 `references/maintaining.md`。
 
+## 安装与检测
+
+渲染前先查构建依赖。全部通过就直接渲染，不要读 `references/install/`；缺了只读对应的那一份。
+
+基础依赖（所有页面）：
+
+```bash
+node --version                                  # 需要 v24 或更高
+cd <本技能目录>/tools && npm ls --depth=0
+```
+
+`npm ls` 输出里没有 `missing` / `UNMET DEPENDENCY` 才算依赖齐全。首次安装或依赖不全时跑 `cd <本技能目录>/tools && npm install`；仍失败读 `references/install/node.md`。
+
+按页面用到的块追加检查：
+
+| 块 | 检测 | 缺失时读 |
+| --- | --- | --- |
+| `plot` | `gnuplot --version` | `references/install/gnuplot.md` |
+| `tikz` | `latex --version`、`dvisvgm --version`、`kpsewhich circuitikz.sty` | `references/install/tex.md` |
+| `asy` | `asy --version`、`latex --version`、`dvisvgm --version` | `references/install/asymptote.md` |
+
+页面不含某个块就不查、不装对应工具。`formula`、`diagram`、`chart` 只依赖基础 npm 包。
+
 ## 工作流
 
 ### 1. 写 data.json
@@ -50,11 +73,10 @@ description: 生成单文件静态 HTML 报告页：模型只写 JSON，技能�
 ### 2. 渲染
 
 ```bash
-cd <本技能目录>/tools && npm install   # 仅首次，依赖 eta / ajv / ajv-formats / highlight.js / mathjax（含 mhchem）/ pele
 node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <name|file>] [--schema <file>]
 ```
 
-`npm install` 需要 Node.js 24+（`tools/.node-version` 钉在 24），官方下载与各系统安装方式见 <https://nodejs.org/en/download>；不含 `plot` / `tikz` / `asy` 的页面装好 npm 依赖即可渲染。
+依赖按「安装与检测」先查：基础 npm 依赖齐全，页面用到的 `plot` / `tikz` / `asy` 工具都在，就直接渲染；缺了才读对应的安装文档。
 
 默认用技能自带 `assets/scaffold/` 的 schema、模板与样式，不需要复制 scaffold 或初始化工作区。`--out` 省略时写 `<data 所在目录>/dist/<data 名>.html`，并在同目录产出同名 `.json`。退出码 0 即渲染完成。
 
@@ -67,8 +89,6 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 | 翡翠、墨黑、深色、黑底绿、emerald | `theme-emerald`（默认） |
 
 描述对不上任何一套时，选最接近的并在交付时说明；不要为一次需求新建主题，除非用户要求。新增主题时把这一行补上。
-
-渲染前确认构建机：页面含 `plot` 需要 gnuplot，含 `tikz` 需要 latex、dvisvgm、circuitikz，含 `asy` 需要 asy、latex、dvisvgm；缺了渲染直接失败并给出安装命令。其它页面不需要。
 
 渲染器另外做三件事：
 

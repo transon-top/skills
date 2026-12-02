@@ -6,31 +6,7 @@
 
 ## 安装与检测
 
-gnuplot 只在页面含 `plot` 块时才会被调用。没有 `plot` 的页面不需要安装，示例页和普通报告不受影响。
-
-```bash
-gnuplot --version
-# gnuplot 6.0 patchlevel 6
-```
-
-未安装时渲染直接失败，报错原文：
-
-```text
-错误: 未找到 gnuplot，plot 组件需要它把函数曲线转成 SVG。安装 gnuplot：macOS 用 `brew install gnuplot`；Debian/Ubuntu 用 `sudo apt install gnuplot`；Fedora 用 `sudo dnf install gnuplot`；Windows 从 https://gnuplot.sourceforge.io 下载安装包。
-```
-
-安装命令：
-
-| 平台 | 命令 |
-| --- | --- |
-| macOS | `brew install gnuplot` |
-| Debian / Ubuntu | `sudo apt install gnuplot` |
-| Fedora | `sudo dnf install gnuplot` |
-| Windows | 从 <https://gnuplot.sourceforge.io> 下载安装包，确保 `gnuplot` 在 `PATH` 里 |
-
-官方站点：<https://gnuplot.sourceforge.io>（下载页、文档与 `svg` 终端说明）。
-
-本技能在 gnuplot 6.0.6（Homebrew，含 `svg` 终端）上验证。更老的版本如果 `terminal svg` 不支持 `textcolor` 或输出格式不同，渲染会报错；升级 gnuplot 即可。
+只在页面含 `plot` 时执行：先跑 `gnuplot --version`。有版本号就直接写块，不读安装文档；缺失再读 `references/install/gnuplot.md`，里面有各系统安装命令与报错对照。
 
 ## 数据契约
 
@@ -192,7 +168,7 @@ atan2(sin(x), cos(x))
 
 | 报错 | 原因 | 处理 |
 | --- | --- | --- |
-| `未找到 gnuplot` | 构建机没装 | 按「安装与检测」安装后重跑 |
+| `未找到 gnuplot` | 构建机没装 | 按 `references/install/gnuplot.md` 安装后重跑 |
 | `表达式只能包含数字、x、函数名…` | 有引号、分号、中文或其它符号 | 去掉字符串与命令，只留数学表达式 |
 | `^ 是按位异或` | 幂写成了 `x^2` | 改成 `x**2` |
 | `不支持「rand」` | 函数不在白名单 | 换白名单函数；确实要新函数时按「扩展」流程改 `tools/plot.mjs` |

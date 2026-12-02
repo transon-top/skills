@@ -6,27 +6,7 @@
 
 ## 安装与检测
 
-只在页面含 `tikz` 块时调用，其它页面不需要安装。
-
-```bash
-latex --version              # TeX Live
-dvisvgm --version            # 3.2.1 以上
-kpsewhich circuitikz.sty     # 应输出路径
-```
-
-三个都要有。`tikz` 块直接用 LaTeX 排版正文，再由 dvisvgm 把 DVI 转成 SVG。
-
-| 平台 | 命令 |
-| --- | --- |
-| macOS | `brew install texlive dvisvgm` |
-| Debian / Ubuntu | `sudo apt install texlive-latex-base texlive-pictures dvisvgm` |
-| Fedora | `sudo dnf install texlive-scheme-full dvisvgm` |
-| Windows | 从 <https://tug.org/texlive/acquire-netinstall.html> 下载 `install-tl-windows.exe` 安装 TeX Live；dvisvgm 随发行版附带 |
-| 已有 TeX Live | `tlmgr install pgf circuitikz` |
-
-TeX Live 完整发行版自带 pgf、circuitikz 与 dvisvgm；Debian 的精简安装要补 `texlive-pictures`。
-
-官方站点：TeX Live <https://tug.org/texlive/>；dvisvgm <https://dvisvgm.de/>；CircuiTikZ <https://circuitikz.github.io/>。
+只在页面含 `tikz` 块时执行：先跑 `latex --version`、`dvisvgm --version`、`kpsewhich circuitikz.sty`，三个都有输出就直接写块，不读安装文档；缺任何一个再读 `references/install/tex.md`。
 
 ## 数据契约
 
@@ -232,7 +212,7 @@ preamble 固定，模型不写：
 
 | 报错 | 原因 | 处理 |
 | --- | --- | --- |
-| `未找到 latex/dvisvgm` | 构建机缺 TeX 链 | 按「安装与检测」安装后重跑 |
+| `未找到 latex/dvisvgm` | 构建机缺 TeX 链 | 按 `references/install/tex.md` 安装后重跑 |
 | `未找到 TeX 宏包 circuitikz` | 精简 TeX 缺包 | `tlmgr install circuitikz` 或装 `texlive-pictures` |
 | `body.tex:N: Undefined control sequence` | 命令或库未预载、拼写错误 | 按行号改；库只能从固定 preamble 里选 |
 | `body.tex:N: Missing $ inserted` | 文本模式里写了数学命令 | 给标签补 `$...$` |

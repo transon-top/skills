@@ -10,10 +10,10 @@ description: 把 Mermaid 图源(.mmd)渲染为离线自包含 SVG,或渲染为�
 
 ## 渲染脚本(技能自带)
 
-首次使用在本技能目录执行(`beautiful-mermaid` 是唯一依赖):
+先查依赖:在 `tools` 目录跑 `npm ls --depth=0`,列出 `beautiful-mermaid` 就直接渲染;`missing` / `UNMET DEPENDENCY` 才执行 `npm install`(`beautiful-mermaid` 是唯一依赖)。
 
 ```sh
-cd tools && npm install
+cd tools && npm ls --depth=0                    # 已装好就不用再装
 node tools/render-diagrams.mjs <srcDir> [outDir] [theme]     # 目录批量:*.mmd -> *.svg
 node tools/render-diagrams.mjs <file.mmd> [out.svg] [theme]  # 单文件
 node tools/render-diagrams.mjs - [theme]                     # stdin -> stdout

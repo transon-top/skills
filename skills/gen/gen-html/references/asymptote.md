@@ -8,26 +8,7 @@
 
 ## 安装与检测
 
-只在页面含 `asy` 块时调用，其它页面不需要安装。
-
-```bash
-asy --version         # Asymptote 3.16
-latex --version       # TeX Live / MacTeX
-dvisvgm --version     # 3.2.1 以上
-```
-
-三个都要有。Asymptote 的标签由 LaTeX 排版，SVG 由 dvisvgm 从 DVI 转出；缺 latex 时 asy 会报 `Cannot execute latex`，缺 dvisvgm 时转换阶段失败。
-
-| 平台 | 命令 |
-| --- | --- |
-| macOS | `brew install asymptote texlive dvisvgm` |
-| Debian / Ubuntu | `sudo apt install asymptote texlive-latex-base dvisvgm` |
-| Fedora | `sudo dnf install asymptote texlive-latex dvisvgm` |
-| Windows | 从 <https://asymptote.sourceforge.io/> 下载 Windows 安装包；TeX Live 与 dvisvgm 另按 <https://tug.org/texlive/acquire-netinstall.html> 安装 |
-
-官方站点：Asymptote <https://asymptote.sourceforge.io/>；TeX Live <https://tug.org/texlive/>；dvisvgm <https://dvisvgm.de/>。
-
-TeX Live 是完整发行版，体积以 GB 计；只在要生成物理矢量图时装。本技能在 Asymptote 3.16 + TeX Live 2026 + dvisvgm 3.6 上验证。更老的 Asymptote 或 dvisvgm 若输出格式不同，渲染会报错；升级即可。
+只在页面含 `asy` 块时执行：先跑 `asy --version`、`latex --version`、`dvisvgm --version`，三个都有版本号就直接写块，不读安装文档；缺任何一个再读 `references/install/asymptote.md`。
 
 ## 数据契约
 
@@ -208,8 +189,8 @@ assert(abs((B.x-A.x)*(C.y-A.y) - (B.y-A.y)*(C.x-A.x)) < 1e-6, "points not collin
 
 | 报错 | 原因 | 处理 |
 | --- | --- | --- |
-| `未找到 asy/latex/dvisvgm` | 构建机缺依赖 | 按「安装与检测」安装后重跑 |
-| `Cannot execute latex` | 有 asy 没 TeX | 安装 TeX Live / MacTeX，确认 `latex` 在 `PATH` |
+| `未找到 asy/latex/dvisvgm` | 构建机缺依赖 | 按 `references/install/asymptote.md` 安装后重跑 |
+| `Cannot execute latex` | 有 asy 没 TeX | 安装 TeX Live / MacTeX，确认 `latex` 在 `PATH`，见 `references/install/asymptote.md` |
 | `asy 渲染失败` + `line N` | 源码语法或类型错误 | 按行号改；先 `asy -p figure.asy` 只解析检查 |
 | `assert FAILED` | 几何自检没通过 | 按提示检查共线、交点或公式 |
 | `asy 超时（30 秒）` | 循环过多或路径太复杂 | 减少循环次数、简化曲线 |

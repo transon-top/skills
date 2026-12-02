@@ -70,7 +70,7 @@ mkdir -p .claude/skills && for f in skills/*/*/SKILL.md; do cp -r "$(dirname "$f
 
 | 技能 | 说明 |
 | ---- | ---- |
-| [`/image-convert`](skills/tool/image-convert/SKILL.md) | 图片格式转换：libvips 批量互转 JPG/PNG/WebP/AVIF/TIFF/BMP/HEIC，支持质量档位、输出目录与 dry-run，动图与同名文件自动跳过 |
+| [`/image-convert`](skills/tool/image-convert/SKILL.md) | 图片格式转换：libvips 批量互转 JPG/PNG/WebP/AVIF/TIFF/BMP，可读取 HEIC/HEIF 输入，支持质量档位、输出目录与 dry-run，动图与同名文件自动跳过 |
 | [`/png-compress`](skills/tool/png-compress/SKILL.md) | PNG 压缩：pngquant 有损量化 + oxipng 无损收尾，本地复刻 TinyPNG 效果，支持 dry-run 预览、原图备份与 APNG 防护 |
 
 ## 开发

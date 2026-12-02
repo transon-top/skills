@@ -35,12 +35,37 @@ done
 
 [ $# -gt 0 ] || { echo "缺少目标文件或目录" >&2; usage 1; }
 
+missing=""
 for tool in pngquant oxipng; do
-  command -v "$tool" >/dev/null 2>&1 || {
-    echo "缺少 $tool。安装：brew install pngquant oxipng" >&2
-    exit 1
-  }
+  command -v "$tool" >/dev/null 2>&1 || missing="$missing $tool"
 done
+if [ -n "$missing" ]; then
+  echo "缺少:$missing" >&2
+  case "$(uname -s)" in
+    Darwin) echo "安装：brew install pngquant oxipng" >&2 ;;
+    Linux)
+      if command -v apt >/dev/null 2>&1; then
+        echo "安装 pngquant：sudo apt install pngquant" >&2
+        echo "安装 oxipng：Debian/Ubuntu 稳定版仓库没有此包，用 https://github.com/oxipng/oxipng/releases 的 linux-musl 或 cargo install oxipng" >&2
+      elif command -v dnf >/dev/null 2>&1; then
+        echo "安装：sudo dnf install pngquant oxipng" >&2
+      elif command -v pacman >/dev/null 2>&1; then
+        echo "安装：sudo pacman -S pngquant oxipng" >&2
+      elif command -v apk >/dev/null 2>&1; then
+        echo "安装：sudo apk add pngquant oxipng" >&2
+      else
+        echo "用系统包管理器安装，或见 https://pngquant.org/ 与 https://github.com/oxipng/oxipng" >&2
+      fi
+      ;;
+    MINGW*|MSYS*|CYGWIN*)
+      echo "Windows：scoop install pngquant oxipng；或从 https://pngquant.org/ 与 https://github.com/oxipng/oxipng/releases 下载二进制并加入 PATH" >&2
+      ;;
+    *)
+      echo "见 https://pngquant.org/ 与 https://github.com/oxipng/oxipng" >&2
+      ;;
+  esac
+  exit 1
+fi
 
 total_before=0
 total_after=0
@@ -67,13 +92,20 @@ while IFS= read -r -d '' f; do
     :
   else
     rc=$?
-    if [ "$rc" -eq 99 ]; then
-      echo "[skip] $f (压缩不划算或质量不达标)"
-      count_skip=$((count_skip + 1))
-    else
-      echo "[error] $f: $(tr '\n' ' ' <"$errfile")" >&2
-      count_err=$((count_err + 1))
-    fi
+    case "$rc" in
+      98)
+        echo "[skip] $f (压缩后更大，不划算)"
+        count_skip=$((count_skip + 1))
+        ;;
+      99)
+        echo "[skip] $f (质量低于下限)"
+        count_skip=$((count_skip + 1))
+        ;;
+      *)
+        echo "[error] $f: $(tr '\n' ' ' <"$errfile")" >&2
+        count_err=$((count_err + 1))
+        ;;
+    esac
     rm -f "$errfile" "$tmp"
     continue
   fi
@@ -96,7 +128,11 @@ while IFS= read -r -d '' f; do
     rm -f "$tmp"
   else
     if [ "$backup" -eq 1 ]; then
-      cp -p "$f" "$f.bak"
+      if [ -e "$f.bak" ]; then
+        echo "[keep] $f.bak 已存在，不覆盖" >&2
+      else
+        cp -p "$f" "$f.bak"
+      fi
     fi
     mv "$tmp" "$f"
     echo "[ok] $f: $before -> $after bytes"

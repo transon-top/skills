@@ -55,7 +55,7 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 
 构建期渲染的块除了上面四处，还要在 `tools/` 加渲染器并在 `tools/render.mjs` 按块类型调用；`plot`、`tikz`、`asy` 是这样，`formula`、`diagram` 也是。
 
-函数图走 `tools/plot.mjs`：gnuplot 在构建期出 SVG，表达式白名单是安全边界；图例由 `tools/math.mjs` 用 MathJax 排在 SVG 外，与 `formula` 共用字形缓存。扩展曲线样式、坐标类型或函数白名单时，先读 `references/plotting.md`，并补一个拒绝用例。gallery 的 plot 示例会顺带回归这条管线，构建机需要安装 gnuplot。
+函数图走 `tools/plot.mjs`：gnuplot 在构建期出 SVG，表达式白名单是安全边界；图例由 `tools/math.mjs` 用 MathJax 排在 SVG 外，与 `formula` 共用字形缓存。扩展曲线样式、坐标类型或函数白名单时，先读 `references/plotting.md`，并补一个拒绝用例。gallery 的 plot 示例会顺带回归这条管线，构建机需要安装 gnuplot（见 `references/install/gnuplot.md`）。
 
 矢量图走 `tools/asy.mjs`：Asymptote 在构建期出 SVG，标签由 LaTeX 排版、dvisvgm 转格式。Asymptote 是完整语言，安全边界是 `-safe`、`-noglobalread`、临时目录、精简环境与 SVG 标签白名单，不是表达式白名单；扩展参数、后处理或白名单前先读 `references/asymptote.md`，并补一个拒绝用例。gallery 的 asy 示例会顺带回归这条管线，构建机需要 asy、latex、dvisvgm。
 
