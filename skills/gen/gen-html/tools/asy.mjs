@@ -20,8 +20,10 @@ const run = promisify(execFile);
 const INSTALL_HINT =
   '安装 Asymptote 与 TeX 排版链：macOS 用 `brew install asymptote texlive dvisvgm`；' +
   'Debian/Ubuntu 用 `sudo apt install asymptote texlive-latex-base dvisvgm`；' +
-  'Fedora 用 `sudo dnf install asymptote texlive-latex dvisvgm`。' +
-  'asy 的标签由 LaTeX 排版，缺 asy、latex 或 dvisvgm 都画不出带文字的图。';
+  'Fedora 用 `sudo dnf install asymptote texlive-latex dvisvgm`；' +
+  'Windows 从 https://asymptote.sourceforge.io/ 装 Asymptote，TeX Live 从 https://tug.org/texlive/acquire-netinstall.html 装。' +
+  'asy 的标签由 LaTeX 排版，缺 asy、latex 或 dvisvgm 都画不出带文字的图。' +
+  '官方站点：Asymptote https://asymptote.sourceforge.io/、TeX Live https://tug.org/texlive/、dvisvgm https://dvisvgm.de/。';
 
 // Asymptote is a full language, so unlike gnuplot expressions there is no
 // safe whitelist. The real boundary is asy's own -safe mode plus a temp cwd

@@ -28,6 +28,8 @@ gnuplot --version
 | Fedora | `sudo dnf install gnuplot` |
 | Windows | 从 <https://gnuplot.sourceforge.io> 下载安装包，确保 `gnuplot` 在 `PATH` 里 |
 
+官方站点：<https://gnuplot.sourceforge.io>（下载页、文档与 `svg` 终端说明）。
+
 本技能在 gnuplot 6.0.6（Homebrew，含 `svg` 终端）上验证。更老的版本如果 `terminal svg` 不支持 `textcolor` 或输出格式不同，渲染会报错；升级 gnuplot 即可。
 
 ## 数据契约

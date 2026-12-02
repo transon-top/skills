@@ -21,8 +21,10 @@ const run = promisify(execFile);
 const INSTALL_HINT =
   '安装 TeX 排版链：macOS 用 `brew install texlive dvisvgm`；' +
   'Debian/Ubuntu 用 `sudo apt install texlive-latex-base texlive-pictures dvisvgm`；' +
-  'Fedora 用 `sudo dnf install texlive-scheme-full dvisvgm`。' +
-  '已有 TeX Live 时用 `tlmgr install pgf circuitikz`。';
+  'Fedora 用 `sudo dnf install texlive-scheme-full dvisvgm`；' +
+  'Windows 从 https://tug.org/texlive/acquire-netinstall.html 装 TeX Live（含 dvisvgm）。' +
+  '已有 TeX Live 时用 `tlmgr install pgf circuitikz`。' +
+  '官方站点：TeX Live https://tug.org/texlive/、dvisvgm https://dvisvgm.de/、CircuiTikZ https://circuitikz.github.io/。';
 
 // Only the obvious I/O and preamble escapes are rejected before TeX runs.
 // TeX is Turing-complete, so the real boundary stays sandbox-exec plus the

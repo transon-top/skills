@@ -6,6 +6,8 @@
 
 `formula` 块只接收 TeX，渲染器在构建期用 MathJax 排成内联 SVG：产物不带数学字体、不加载脚本，断网可看；颜色随正文，亮暗一致。宽公式横向滚动、手机不撑破页面，打印时缩到页宽、不裁切。
 
+依赖安装：MathJax（npm 包 `mathjax` 与 `@mathjax/mathjax-mhchem-font-extension`）随 `cd <本技能目录>/tools && npm install` 一次装好，macOS / Linux / Windows 命令相同；`npm install` 需要 Node.js 20+（<https://nodejs.org/en/download>）。MathJax 官方站点：<https://www.mathjax.org/>。
+
 ```json
 {"type": "formula", "tex": "x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}", "caption": "求根公式"}
 ```
@@ -24,6 +26,8 @@
 ## diagram（Mermaid 图）
 
 `diagram` 块只接收 Mermaid 文本，渲染器在构建期用 pele 排成内联 SVG：产物不带脚本、不带字体、不发外部请求，颜色取自主题 token，亮暗与打印自动跟随。
+
+依赖安装：pele（npm 包）随 `cd <本技能目录>/tools && npm install` 一次装好，macOS / Linux / Windows 命令相同；共用前面公式一节的 Node.js 20+ 要求。pele 官方站点：<https://pele.run/>。
 
 ```json
 {"type": "diagram", "source": "flowchart TD\n  A[请求] --> B{校验}\n  B -->|通过| C[渲染]", "caption": "构建流程"}

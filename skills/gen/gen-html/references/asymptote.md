@@ -23,6 +23,9 @@ dvisvgm --version     # 3.2.1 以上
 | macOS | `brew install asymptote texlive dvisvgm` |
 | Debian / Ubuntu | `sudo apt install asymptote texlive-latex-base dvisvgm` |
 | Fedora | `sudo dnf install asymptote texlive-latex dvisvgm` |
+| Windows | 从 <https://asymptote.sourceforge.io/> 下载 Windows 安装包；TeX Live 与 dvisvgm 另按 <https://tug.org/texlive/acquire-netinstall.html> 安装 |
+
+官方站点：Asymptote <https://asymptote.sourceforge.io/>；TeX Live <https://tug.org/texlive/>；dvisvgm <https://dvisvgm.de/>。
 
 TeX Live 是完整发行版，体积以 GB 计；只在要生成物理矢量图时装。本技能在 Asymptote 3.16 + TeX Live 2026 + dvisvgm 3.6 上验证。更老的 Asymptote 或 dvisvgm 若输出格式不同，渲染会报错；升级即可。
 

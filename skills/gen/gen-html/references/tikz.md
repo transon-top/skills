@@ -21,9 +21,12 @@ kpsewhich circuitikz.sty     # 应输出路径
 | macOS | `brew install texlive dvisvgm` |
 | Debian / Ubuntu | `sudo apt install texlive-latex-base texlive-pictures dvisvgm` |
 | Fedora | `sudo dnf install texlive-scheme-full dvisvgm` |
+| Windows | 从 <https://tug.org/texlive/acquire-netinstall.html> 下载 `install-tl-windows.exe` 安装 TeX Live；dvisvgm 随发行版附带 |
 | 已有 TeX Live | `tlmgr install pgf circuitikz` |
 
-TeX Live 完整发行版自带 pgf 与 circuitikz；Debian 的精简安装要补 `texlive-pictures`。
+TeX Live 完整发行版自带 pgf、circuitikz 与 dvisvgm；Debian 的精简安装要补 `texlive-pictures`。
+
+官方站点：TeX Live <https://tug.org/texlive/>；dvisvgm <https://dvisvgm.de/>；CircuiTikZ <https://circuitikz.github.io/>。
 
 ## 数据契约
 

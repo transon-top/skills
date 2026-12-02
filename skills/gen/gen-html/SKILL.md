@@ -54,6 +54,8 @@ cd <本技能目录>/tools && npm install   # 仅首次，依赖 eta / ajv / ajv
 node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <name|file>] [--schema <file>]
 ```
 
+`npm install` 需要 Node.js 20+，官方下载与各系统安装方式见 <https://nodejs.org/en/download>；不含 `plot` / `tikz` / `asy` 的页面装好 npm 依赖即可渲染。
+
 默认用技能自带 `assets/scaffold/` 的 schema、模板与样式，不需要复制 scaffold 或初始化工作区。`--out` 省略时写 `<data 所在目录>/dist/<data 名>.html`，并在同目录产出同名 `.json`。退出码 0 即渲染完成。
 
 `--theme`：选 `assets/scaffold/themes/<name>.css`（名字可带可不带 `.css`），也可给文件路径；省略时用 `theme-emerald`。主题是构建期选择，产物里没有切换脚本。用户用自然语言说主题时（如「用翡翠主题」），按这张表换成文件名再传，不要把描述原样传进去：
