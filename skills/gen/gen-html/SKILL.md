@@ -54,7 +54,7 @@ cd <本技能目录>/tools && npm install   # 仅首次，依赖 eta / ajv / ajv
 node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <name|file>] [--schema <file>]
 ```
 
-`npm install` 需要 Node.js 20+，官方下载与各系统安装方式见 <https://nodejs.org/en/download>；不含 `plot` / `tikz` / `asy` 的页面装好 npm 依赖即可渲染。
+`npm install` 需要 Node.js 24+（`tools/.node-version` 钉在 24），官方下载与各系统安装方式见 <https://nodejs.org/en/download>；不含 `plot` / `tikz` / `asy` 的页面装好 npm 依赖即可渲染。
 
 默认用技能自带 `assets/scaffold/` 的 schema、模板与样式，不需要复制 scaffold 或初始化工作区。`--out` 省略时写 `<data 所在目录>/dist/<data 名>.html`，并在同目录产出同名 `.json`。退出码 0 即渲染完成。
 
