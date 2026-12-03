@@ -323,6 +323,35 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Scrollbars take the theme: track is the page background, thumb takes
+   --radius. Chromium and Safari get ::-webkit-scrollbar, which honours the
+   radius; Firefox has no such selector and gets scrollbar-color instead (it
+   cannot round the thumb). A non-auto scrollbar-color makes browsers drop the
+   -webkit- rules, which would flatten --radius to the native pill, so it
+   stays behind the feature query. */
+@media screen {
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-color: var(--line) var(--bg);
+    }
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+    background: var(--bg);
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--bg);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border-radius: var(--radius);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--muted);
+  }
+}
+
 .layout {
   max-width: var(--maxw);
   margin: 0 auto;
