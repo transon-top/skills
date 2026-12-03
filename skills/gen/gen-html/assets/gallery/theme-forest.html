@@ -10,38 +10,37 @@
 <meta property="og:title" content="组件列表">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2320242c'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h9' stroke='%23b8c0cc' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
-<style>/* theme-emerald — off-black ground, one emerald accent, mono micro-labels:
-   a status-report look for data pages. Fonts fall back to system stacks
-   (Archivo / JetBrains Mono are not loaded; no CDN allowed).
-   Dark mode is the reference palette (#121417 / #3ecf8e); the light palette
-   is its counterpart, with the accent deepened to hold ≥ 4.5:1 on paper. */
+<style>/* theme-forest — 参考苔原 · 温室主题：苔绿纸面、单一森林绿强调色，
+   衬线标题配柔和正文，图表色板从共享七色基线中轮转，以绿打头。
+   深色为参考配色（#0e1611 / #5fb58a），浅色是它的对版，强调色加深到
+   纸面 ≥ 4.5:1。字体只用系统栈（宋体 / Avenir Next），不加载 CDN。 */
 :root {
   color-scheme: light;
-  --bg: #f7f9f8;
-  --surface: #ffffff;
-  --text: #121417;
-  --muted: #5b625d;
-  --line: #e2e6e3;
-  --accent: #0b7048;
-  --accent-soft: #e3f4ea;
-  --info: #3f5d86;
-  --warn: #7a5c0e;
-  --danger: #b23a2c;
-  --ok: #167a52;
-  --tint-info: #eef2f8;
-  --tint-warn: #f8f2e0;
-  --tint-danger: #fbecea;
-  --tint-ok: #e7f4ed;
-  --chart-1: #0b7048;
-  --chart-2: #2f6fa8;
-  --chart-3: #6f5ea8;
-  --chart-4: #a87a1f;
-  --chart-5: #b04a3f;
-  --chart-6: #6b716c;
-  --font: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --font-display: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --bg: #f1f4ed;
+  --surface: #fbfcf8;
+  --text: #1b2a20;
+  --muted: #4f6156;
+  --line: #d8e2d2;
+  --accent: #2f6b4f;
+  --accent-soft: #dfede3;
+  --info: #2a5aa8;
+  --warn: #7e5a10;
+  --danger: #a64b3a;
+  --ok: #2f6b4f;
+  --tint-info: #e6edf5;
+  --tint-warn: #f1e8d2;
+  --tint-danger: #f5e4df;
+  --tint-ok: #dfede3;
+  --chart-1: #2f6b4f;
+  --chart-2: #0f7285;
+  --chart-3: #2a5aa8;
+  --chart-4: #7a3fa0;
+  --chart-5: #c8342b;
+  --chart-6: #c9641a;
+  --font: "Avenir Next", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-display: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-  --radius: 3px;
+  --radius: 12px;
   --maxw: 860px;
 }
 
@@ -50,27 +49,36 @@
 @media screen and (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --bg: #121417;
-    --surface: #181b1f;
-    --text: #edefe9;
-    --muted: #a3aaa1;
-    --line: #2b2e32;
-    --accent: #3ecf8e;
-    --accent-soft: #15211b;
-    --info: #93a9c9;
-    --warn: #d9b34a;
-    --danger: #e0857d;
-    --ok: #6fbf95;
-    --tint-info: #171c23;
-    --tint-warn: #241f14;
-    --tint-danger: #2a1a18;
-    --tint-ok: #14241c;
-    --chart-1: #3ecf8e;
-    --chart-2: #7cb8e8;
-    --chart-3: #a99be0;
-    --chart-4: #d9b34a;
-    --chart-5: #e0857d;
-    --chart-6: #a3aaa1;
+    --bg: #0e1611;
+    --surface: #141f18;
+    --text: #ecf3e9;
+    --muted: #b2c4b5;
+    --line: #293a2f;
+    --accent: #5fb58a;
+    --accent-soft: #1d3428;
+    --info: #93b8ff;
+    --warn: #deb86a;
+    --danger: #e98e7b;
+    --ok: #7dd3a6;
+    --tint-info: #16202b;
+    --tint-warn: #342a15;
+    --tint-danger: #37201b;
+    --tint-ok: #173026;
+    --chart-1: #8ed8a8;
+    --chart-2: #6fe0f0;
+    --chart-3: #93b8ff;
+    --chart-4: #d8b6f5;
+    --chart-5: #ff8a7a;
+    --chart-6: #f2a45c;
+  }
+}
+
+@media screen {
+  /* 目录高亮：左侧强调色竖线保留，再加一块更醒目的浅绿底；
+     右侧上下圆角跟随主题 --radius，左侧保持方角让竖线全直。 */
+  .toc a.is-active {
+    background: var(--accent-soft);
+    border-radius: 0 var(--radius) var(--radius) 0;
   }
 }
 

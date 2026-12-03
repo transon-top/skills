@@ -202,7 +202,7 @@ themes/theme-throughline.css；workspace 没有 themes/ 时退回只读 theme.cs
   page.schema.json   JSON Schema 契约（$defs.Block 即组件白名单）
   components/        Eta 模板（page.eta + blocks.eta + b-<type>.eta）
   theme.css          组件样式 + 固定 code 色板（不随主题变）
-  themes/            主题文件（theme-throughline.css 默认、theme-emerald.css）
+  themes/            主题文件（theme-throughline.css 默认、theme-forest.css）
   data.json          默认数据文件`;
 
 function parseArgs(argv) {

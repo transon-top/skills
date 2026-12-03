@@ -4,12 +4,12 @@
 
 ## 组件列表页
 
-`assets/gallery/` 下的预览页按主题命名：`theme-throughline.html`（默认）、`theme-emerald.html`。同一份数据各生成一份，内容相同，只差 token 与版式。改组件或 token 前后打开对比最直观。
+`assets/gallery/` 下的预览页按主题命名：`theme-throughline.html`（默认）、`theme-forest.html`。同一份数据各生成一份，内容相同，只差 token 与版式。改组件或 token 前后打开对比最直观。
 
 它们和正式页面走同一条管线，workspace 指向 `assets/scaffold`，所以不会出现「文档说一套、实际样式另一套」：
 
 ```bash
-for theme in theme-throughline theme-emerald; do
+for theme in theme-throughline theme-forest; do
   node <本技能目录>/tools/render.mjs <本技能目录>/assets/scaffold \
     --data <本技能目录>/assets/gallery/data.json \
     --theme "$theme" \
