@@ -152,7 +152,7 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 | `heading` | `text`、`level` 2–6 | 页面标题用 h1，正文最多到 h6 |
 | `text` | `text`、`lead`、`notes` | 纯文本，不解析 markdown；`notes` 可选 1–3 条批注，桌面挂右侧留白，窄屏与打印落段后 |
 | `list` | `items`、`ordered` | |
-| `table` | `head`、`rows`、`caption` | 每行单元格数需与表头一致，渲染器不补位 |
+| `table` | `head`、`rows`、`caption` | 每行单元格数需与表头一致，渲染器不补位；序号（A/B、1/2）单独成第一列，不写进内容格 |
 | `card` | `title`、`text`、`blocks`、`links` | `blocks` 可嵌套任意组件，最多 12 个 |
 | `code` | `code`、`language`、`filename` | 构建期语法高亮（bash、css、diff、go、java、js/ts、json、markdown、python、rust、sql、html/xml、yaml）；未注册语言按纯文本转义，颜色跟随明暗主题 |
 | `callout` | `tone`、`title`、`text` | `tone`：info / warn / danger / success |

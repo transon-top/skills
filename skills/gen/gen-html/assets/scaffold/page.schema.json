@@ -132,6 +132,7 @@
     },
     "TableBlock": {
       "type": "object",
+      "description": "One row per object, one column per dimension. Sequence marks (A/B, 1/2) belong in their own first column with head # or 编号; never prefix content cells (A 生成代码). Do not pack two dimensions into one column.",
       "additionalProperties": false,
       "required": ["type", "head", "rows"],
       "properties": {
