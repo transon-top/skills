@@ -47,6 +47,15 @@
         ],
         "createdAt": "2026-12-01T02:42:26.846Z",
         "reason": "print-only compact spacing: paper stats sit on a rule and diagrams use the full A4 measure; screen keeps 20px inset"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "skills/gen/gen-html/assets/scaffold/themes/theme-blue.css"
+        ],
+        "createdAt": "2026-12-03T09:10:23.552Z",
+        "reason": "user confirmed: L100/L137 are full-width 6px pixel sea stripes, not side-tab borders; matching 主题.html footer stripe"
       }
     ]
   }

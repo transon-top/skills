@@ -1,0 +1,188 @@
+/* theme-blue — 晴海 · 像素：蓝天纸面、白色面板、墨色硬边与错位硬阴影，
+   等宽字体标题，横条与海纹用重复渐变画成像素块。深色为夜海配色
+   （#0a1830 / #6fb8ff），浅色是它的对版；正文与链接在蓝底上保持
+   ≥ 4.5:1，图表色板从共享七色基线中轮转，以蓝打头。
+   字体只用系统栈（PingFang SC / SF Mono），不加载 CDN。 */
+:root {
+  color-scheme: light;
+  --bg: #8fc8f7;
+  --surface: #ffffff;
+  --text: #101b2b;
+  --muted: #29415c;
+  --line: #b4d6f2;
+  --frame: #101b2b;
+  --frame-w: 2px;
+  --accent: #16488f;
+  --accent-soft: #d9e9ff;
+  --info: #1d5fb4;
+  --warn: #8a5a00;
+  --danger: #b23b2a;
+  --ok: #1f7a57;
+  --tint-info: #e3f1ff;
+  --tint-warn: #f7ebd2;
+  --tint-danger: #f7e1dc;
+  --tint-ok: #dff1e8;
+  --chart-1: #16488f;
+  --chart-2: #0f7285;
+  --chart-3: #2f6b4f;
+  --chart-4: #9c7a00;
+  --chart-5: #c9641a;
+  --chart-6: #7a3fa0;
+  --font: "PingFang SC", "Hiragino Sans GB", system-ui, -apple-system, "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  --font-display: ui-monospace, "SF Mono", Menlo, Consolas, "PingFang SC", monospace;
+  --mono: "SF Mono", Menlo, Consolas, "PingFang SC", monospace;
+  --radius: 10px;
+  --maxw: 860px;
+  --px-shadow: #101b2b;
+  --px-title-ink: #06101e;
+  --px-sea-1: #2f8fd0;
+  --px-sea-2: #1c6fb0;
+}
+
+/* Screen-only: print always uses the light palette, so dark tokens never
+   reach paper. */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0a1830;
+    --surface: #0f223c;
+    --text: #eaf4ff;
+    --muted: #b5cce3;
+    --line: #25446a;
+    --frame: #a9c8e6;
+    --accent: #6fb8ff;
+    --accent-soft: #17395c;
+    --info: #8fc8f7;
+    --warn: #f0c066;
+    --danger: #f08c7c;
+    --ok: #74d6a6;
+    --tint-info: #173352;
+    --tint-warn: #362814;
+    --tint-danger: #3a201c;
+    --tint-ok: #143226;
+    --chart-1: #93b8ff;
+    --chart-2: #6fe0f0;
+    --chart-3: #8ed8a8;
+    --chart-4: #ead66e;
+    --chart-5: #f2a45c;
+    --chart-6: #d8b6f5;
+    --px-shadow: #2e5a87;
+    --px-title-ink: #2e5a87;
+    --px-sea-1: #0e4570;
+    --px-sea-2: #0a3456;
+  }
+}
+
+@media screen {
+  /* 像素字：等宽标题加粗；主标题白字描墨边、错位硬阴影，像像素游戏封面。 */
+  .layout h1 {
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    color: #ffffff;
+    -webkit-text-stroke: 2px var(--px-title-ink);
+    paint-order: stroke fill;
+    text-shadow: 4px 4px 0 var(--px-title-ink);
+  }
+  .page > h2 {
+    font-weight: 800;
+    letter-spacing: 0.01em;
+  }
+  .layout .card-title {
+    font-weight: 700;
+  }
+
+  /* 页眉收尾改成参考页页脚那样的一条像素海面：两档蓝交替，不留缝。 */
+  .page-head {
+    position: relative;
+    padding-bottom: 24px;
+    border-bottom: 0;
+  }
+  .page-head::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 6px;
+    background: repeating-linear-gradient(90deg, var(--px-sea-1) 0 14px, var(--px-sea-2) 14px 28px);
+    pointer-events: none;
+  }
+
+  /* 带框块统一墨边 + 错位硬阴影；间距 28px 留得下阴影，不会压到下一块。
+     image 与 diagram 的题注在框外，阴影要落在真正的框上（img、diagram-scroll），
+     否则会在题注外露出一圈游离的直角阴影。 */
+  :is(.card, .table-wrap, .code, .callout, .chart-figure, .plot, .asy, .tikz, .flow, .compare-option, .stats > div),
+  .image img,
+  .diagram-scroll {
+    box-shadow: 4px 4px 0 var(--px-shadow);
+  }
+
+  /* 分节线：页级分隔用同一条像素海面，其余细线换成墨色，免得浅蓝底上看不见。 */
+  hr {
+    border-top-color: var(--frame);
+  }
+  .page > hr {
+    height: 6px;
+    margin: 44px 0;
+    border: 0;
+    background: repeating-linear-gradient(90deg, var(--px-sea-1) 0 14px, var(--px-sea-2) 14px 28px);
+  }
+
+  /* 页脚海面：参考页页脚的做法，墨色上沿压一条像素浪纹。 */
+  .page-foot {
+    position: relative;
+    padding-top: 30px;
+    border-top: 3px solid var(--frame);
+  }
+  .page-foot::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: repeating-linear-gradient(90deg, var(--px-sea-1) 0 14px, var(--px-sea-2) 14px 28px);
+    pointer-events: none;
+  }
+
+  /* 目录高亮改成小卡片：浅蓝高亮底、1px 墨边、2px 错位硬阴影，去掉左侧竖线。
+     边框用 outline 而不是 inset 阴影：inset 被 2px 透明左边框挤得左窄右宽，
+     outline 贴着边框盒走，四边等宽。目录滚动容器会裁掉向右的阴影，留 3px 余量。 */
+  .toc-scroll .toc ol {
+    padding-right: 3px;
+  }
+  .toc ol a.is-active {
+    background: var(--accent-soft);
+    border-color: transparent;
+    border-radius: var(--radius);
+    outline: 1px solid var(--frame);
+    outline-offset: -1px;
+    box-shadow: 2px 2px 0 var(--px-shadow);
+    color: var(--accent);
+  }
+  /* 键盘聚焦时盖回焦点环；目录里的强调色环仍在 1px 墨边之上。 */
+  .toc ol a.is-active:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+
+  /* 移动端抽屉跟着页面底色走，别再用 surface；滚动渐隐也换成同一底色。
+     右侧边框换成和页眉页脚一致的分隔线样式：6px 宽的像素海面竖条。
+     theme.css 的 .toc-drawer 在后面拼接，加一级选择器才能盖过它。 */
+  body .toc-drawer {
+    border-right: 0;
+    background-color: var(--bg);
+    background-image: repeating-linear-gradient(180deg, var(--px-sea-1) 0 14px, var(--px-sea-2) 14px 28px);
+    background-size: 6px 100%;
+    background-position: right top;
+    background-repeat: no-repeat;
+  }
+  body .toc-drawer .toc-inner {
+    --toc-fade: var(--bg);
+  }
+  /* 上下滚动渐隐只盖列表区，留出右侧 6px 海面分隔线，别把竖条截断。 */
+  body .toc-drawer .toc-inner::before,
+  body .toc-drawer .toc-inner::after {
+    right: 6px;
+  }
+}

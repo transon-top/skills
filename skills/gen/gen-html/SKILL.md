@@ -8,7 +8,7 @@ description: 生成单文件静态 HTML 报告页：模型只写 JSON，技能�
 
 模型只产出 JSON：schema 校验通过后，Eta 模板把它渲染成**自包含页**——CSS、图片、图表、图与公式全部在构建期内联，零外链；运行时 JS 只有目录高亮/推挤抽屉与打印页眉取域名两段固定脚本。每次渲染产出 HTML 和同名 `.json`（校验快照，图片保留原始路径）。schema、模板、样式都在技能自带 `assets/scaffold/` 里，直接拿来用，不复制、不初始化。
 
-看组件与当前样式：打开 `assets/gallery/theme-throughline.html`（默认主题；同目录另有 `theme-forest.html`，同一份内容换主题与版式）。
+看组件与当前样式：打开 `assets/gallery/theme-throughline.html`（默认主题；同目录另有 `theme-forest.html`、`theme-blue.html`，同一份内容换主题与版式）。
 
 ## 何时用 / 何时不用
 
@@ -86,8 +86,9 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 | --- | --- |
 | 贯穿、线条、版式、大胆、社论、throughline | `theme-throughline`（默认） |
 | 森林绿、苔原、温室、苔绿、墨黑、深色、黑底绿、emerald、翡翠 | `theme-forest` |
+| 蓝、蓝海、晴海、蓝天、天空、像素、blue、sky | `theme-blue` |
 
-两套基础主题：`theme-throughline`（默认）同时改版式——带框块去掉间距、紧贴共享一条边线（stats 与 compare 的并列框格同样无缝拼接），分节线与页眉页脚线从内容列左缘贯穿到视口右缘，目录右侧有一条贯穿视口高度的竖线，当前小节用强调色块和高亮刻度标出；`theme-forest` 保持原有版式。描述对不上任何一套时，选最接近的并在交付时说明；不要为一次需求新建主题，除非用户要求。新增主题时把这一行补上。
+三套基础主题：`theme-throughline`（默认）同时改版式——带框块去掉间距、紧贴共享一条边线（stats 与 compare 的并列框格同样无缝拼接），分节线与页眉页脚线从内容列左缘贯穿到视口右缘，目录右侧有一条贯穿视口高度的竖线，当前小节用强调色块和高亮刻度标出；`theme-forest` 保持原有版式；`theme-blue` 也是 token 加屏幕装饰——蓝天纸面、白色面板、墨边与错位硬阴影、等宽标题，页眉页脚用像素横条，深色是夜海配色。描述对不上任何一套时，选最接近的并在交付时说明；不要为一次需求新建主题，除非用户要求。新增主题时把这一行补上。
 
 渲染器另外做三件事：
 
