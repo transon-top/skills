@@ -81,7 +81,7 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 
 ## 安全边界
 
-页面承诺**自包含**：CSS、图片、SVG、字体全部构建期内联；外链和模型注入的 HTML 进不来。运行时 JS 只有两段固定代码：`toc-script.eta` 的目录高亮，以及 `page.eta` 里打印页眉读取 `location.hostname` 的脚本。
+页面承诺**自包含**：CSS、图片、SVG、字体全部构建期内联；外链和模型注入的 HTML 进不来。运行时 JS 只有两段固定代码：`toc-script.eta` 的目录高亮与推挤抽屉，以及 `page.eta` 里打印页眉读取 `location.hostname` 的脚本。
 
 - 模型数据只用 `<%= %>`，由 Eta 自动转义；`<%~ %>` 仅用于 `theme.css`、charts、diagrams 生成的 SVG——这三处由技能自身掌控
 - `Href` 限协议（http/https/mailto/#/相对路径），`ImageSrc` 限字符集；要支持更多链接形态时扩这两个 `$defs`，保持白名单写法

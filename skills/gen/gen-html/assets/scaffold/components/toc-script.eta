@@ -1,12 +1,13 @@
 <script>
 (() => {
-  // Fade the rail's top/bottom edge only when the list overflows that side.
-  const scroller = document.querySelector('.toc-scroll');
-  const rail = scroller && scroller.closest('.toc-inner');
-  if (rail) {
+  // Fade each list's top/bottom edge only while it overflows that side.
+  // The rail and the push drawer share this frame + scroller structure.
+  for (const scroller of document.querySelectorAll('.toc-scroll')) {
+    const frame = scroller.closest('.toc-inner');
+    if (!frame) continue;
     const edges = () => {
-      rail.classList.toggle('can-scroll-up', scroller.scrollTop > 1);
-      rail.classList.toggle('can-scroll-down',
+      frame.classList.toggle('can-scroll-up', scroller.scrollTop > 1);
+      frame.classList.toggle('can-scroll-down',
         scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1);
     };
     scroller.addEventListener('scroll', edges, {passive: true});
@@ -19,6 +20,7 @@
 
   const ids = new Set(links.map((a) => a.hash.slice(1)));
   const heads = [...document.querySelectorAll('h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]')].filter((h) => ids.has(h.id));
+  const ticks = [...document.querySelectorAll('.toc-spine-tick')];
   let current = '';
 
   const setActive = (id) => {
@@ -30,6 +32,7 @@
       if (on) a.setAttribute('aria-current', 'location');
       else a.removeAttribute('aria-current');
     }
+    for (const t of ticks) t.classList.toggle('is-active', t.dataset.id === id);
   };
 
   const update = () => {
@@ -55,5 +58,182 @@
   addEventListener('scroll', schedule, {passive: true});
   addEventListener('resize', schedule, {passive: true});
   update();
+
+  // Below 1360px the spine pushes the page aside and reveals the drawer.
+  const spine = document.querySelector('.toc-spine');
+  const drawer = document.getElementById('toc-drawer');
+  const page = document.querySelector('.page');
+  const layout = document.querySelector('.layout');
+  if (!spine || !drawer || !page || !layout) return;
+  drawer.inert = true;
+
+  const root = document.documentElement;
+  const desktop = matchMedia('(min-width: 1360px)');
+  let open = false;
+  let suppressUntil = 0;
+
+  const width = () => drawer.offsetWidth;
+  const setPush = (px) => {
+    const w = width();
+    // Keep the page flush with the drawer on tablets, where the centered
+    // layout has a left margin of its own.
+    const factor = w ? Math.max(0, Math.min(1, 1 - layout.offsetLeft / w)) : 1;
+    root.style.setProperty('--toc-push', px + 'px');
+    root.style.setProperty('--toc-shift', (px * factor).toFixed(2) + 'px');
+  };
+
+  const openDrawer = (focusPanel) => {
+    if (desktop.matches) return;
+    open = true;
+    setPush(width());
+    drawer.inert = false;
+    spine.setAttribute('aria-expanded', 'true');
+    spine.setAttribute('aria-label', '收起目录');
+    const a = drawer.querySelector('.toc a.is-active') || drawer.querySelector('.toc a');
+    const panel = drawer.querySelector('.toc-scroll');
+    if (a && panel) {
+      const dr = panel.getBoundingClientRect();
+      const ar = a.getBoundingClientRect();
+      panel.scrollTop += ar.top - dr.top - panel.clientHeight / 2 + ar.height / 2;
+      if (focusPanel) setTimeout(() => a.focus({preventScroll: true}), 250);
+    }
+  };
+
+  const closeDrawer = (focusSpine) => {
+    open = false;
+    setPush(0);
+    drawer.inert = true;
+    spine.setAttribute('aria-expanded', 'false');
+    spine.setAttribute('aria-label', '展开目录');
+    if (focusSpine) spine.focus({preventScroll: true});
+  };
+
+  spine.addEventListener('click', (e) => {
+    if (open) closeDrawer(false);
+    else openDrawer(e.detail === 0);
+  });
+
+  // Clicking the visible sliver of the page dismisses the drawer.
+  page.addEventListener('click', (e) => {
+    if (!open || e.target.closest('a, button')) return;
+    closeDrawer(false);
+  });
+
+  drawer.addEventListener('click', (e) => {
+    if (e.target.closest('a')) closeDrawer(false);
+  });
+
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && open) closeDrawer(true);
+  });
+
+  // Swipe right anywhere in the page to open; swipe left on the drawer or the
+  // visible page sliver to close. Touch only: mouse users click the spine.
+  let startX = 0;
+  let startY = 0;
+  let startT = 0;
+  let startOpen = false;
+  let dragging = false;
+  let touchId = null;
+
+  const scrollerAt = (el) => el.closest('pre, .table-wrap, .chart-figure, .plot-scroll, .asy-scroll, .tikz-scroll, .plot-formula, .diagram-scroll, .formula, [data-no-swipe]');
+  const resetDrag = () => {
+    touchId = null;
+    dragging = false;
+    document.body.classList.remove('toc-dragging');
+  };
+
+  const onTouchStart = (e) => {
+    if (desktop.matches || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    // Leave the left edge to the system back gesture.
+    if (t.clientX < 16) return;
+    if (e.target.closest('button, input, select, textarea') || scrollerAt(e.target)) return;
+    touchId = t.identifier;
+    startX = t.clientX;
+    startY = t.clientY;
+    startT = performance.now();
+    startOpen = open;
+    dragging = false;
+  };
+
+  const onTouchMove = (e) => {
+    if (touchId === null) return;
+    const t = e.touches[0];
+    if (!t || e.touches.length !== 1) { resetDrag(); return; }
+    const dx = t.clientX - startX;
+    const dy = t.clientY - startY;
+    if (!dragging) {
+      if (Math.abs(dy) > 12 && Math.abs(dy) >= Math.abs(dx)) { resetDrag(); return; }
+      if (startOpen) {
+        if (dx > -10 || -dx < Math.abs(dy) * 1.2) return;
+      } else if (dx < 10 || dx < Math.abs(dy) * 1.2) {
+        return;
+      }
+      dragging = true;
+      document.body.classList.add('toc-dragging');
+    }
+    e.preventDefault();
+    const w = width();
+    setPush(startOpen
+      ? Math.max(0, Math.min(w, w + dx))
+      : Math.max(0, Math.min(w, dx)));
+  };
+
+  const onTouchEnd = (e) => {
+    if (touchId === null) return;
+    const t = e.changedTouches[0];
+    const dx = t ? t.clientX - startX : 0;
+    const w = width();
+    if (dragging) {
+      const velocity = t ? dx / Math.max(1, performance.now() - startT) : 0;
+      document.body.classList.remove('toc-dragging');
+      if (startOpen) {
+        const push = Math.max(0, Math.min(w, w + dx));
+        if (push < w * 0.65 || velocity < -0.35) closeDrawer(false);
+        else openDrawer(false);
+      } else {
+        const push = Math.max(0, Math.min(w, dx));
+        if (push > w * 0.35 || velocity > 0.35) openDrawer(false);
+        else closeDrawer(false);
+      }
+      // The click that follows a drag must not hit a link underneath.
+      suppressUntil = performance.now() + 350;
+    }
+    resetDrag();
+  };
+
+  for (const el of [page, drawer]) {
+    el.addEventListener('touchstart', onTouchStart, {passive: true});
+    el.addEventListener('touchmove', onTouchMove, {passive: false});
+    el.addEventListener('touchend', onTouchEnd);
+    el.addEventListener('touchcancel', onTouchEnd);
+  }
+
+  document.addEventListener('click', (e) => {
+    if (performance.now() < suppressUntil) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+
+  // Resizing past the rail breakpoint closes the drawer; otherwise keep its
+  // width in sync.
+  const onLayoutChange = () => {
+    if (desktop.matches) {
+      if (!open) return;
+      open = false;
+      root.style.setProperty('--toc-push', '0px');
+      root.style.setProperty('--toc-shift', '0px');
+      drawer.inert = true;
+      spine.setAttribute('aria-expanded', 'false');
+      spine.setAttribute('aria-label', '展开目录');
+    } else if (open) {
+      setPush(width());
+    }
+  };
+  if (desktop.addEventListener) desktop.addEventListener('change', onLayoutChange);
+  else desktop.addListener(onLayoutChange);
+  addEventListener('resize', onLayoutChange, {passive: true});
 })();
 </script>

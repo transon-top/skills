@@ -54,6 +54,13 @@
 
 * { box-sizing: border-box; }
 
+/* The mobile TOC translates the page sideways; clip the horizontal overflow
+   on screen only. Print lays the page out on paper, untouched. */
+@media screen {
+  html,
+  body { overflow-x: clip; }
+}
+
 /* Root size is the rem base for every size below; body inherits it. */
 html { font-size: 14px; }
 
@@ -140,51 +147,12 @@ h1 {
   overflow-wrap: anywhere;
 }
 
-/* Table of contents: collapsed list on narrow screens (a hairline row, not a
-   card); on wide ones the rail hangs in the left margin so the content column
-   stays centered in the viewport. */
-.toc-mobile {
-  margin: 0 0 32px;
-  padding: 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-.toc-mobile summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 0;
-  cursor: pointer;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  color: var(--muted);
-  list-style: none;
-}
-.toc-mobile summary::-webkit-details-marker {
+/* Table of contents: wide screens hang the rail in the left margin; below
+   1360px a compact spine on the left edge pushes the page aside to reveal a
+   full-height drawer (styles in the responsive block near the end). */
+.toc-spine,
+.toc-drawer {
   display: none;
-}
-/* Chevron flips on open; the only affordance once the card chrome is gone. */
-.toc-mobile summary::after {
-  content: "";
-  width: 7px;
-  height: 7px;
-  margin-left: auto;
-  margin-right: 2px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg) translate(-2px);
-  transition: transform 0.15s ease;
-}
-.toc-mobile[open] summary::after {
-  transform: rotate(-135deg) translate(-2px);
-}
-.toc-mobile[open] summary {
-  margin-bottom: 10px;
-}
-/* Room above the bottom rule; the last link's own padding is not enough. */
-.toc-mobile[open] {
-  padding-bottom: 10px;
 }
 
 .toc-rail {
@@ -194,6 +162,8 @@ h1 {
   /* Frame for the scroll edges: positioned so the gradients pin to its exact
      box, not to the padding box of the scroller. */
   position: relative;
+  /* Fade color follows whatever the list sits on (page or drawer). */
+  --toc-fade: var(--bg);
 }
 .toc-scroll {
   max-height: calc(100vh - 64px);
@@ -226,12 +196,12 @@ h1 {
 .toc-inner::before {
   top: -2px;
   background: linear-gradient(
-    var(--bg) 0,
-    color-mix(in srgb, var(--bg) 96%, transparent) 4px,
-    color-mix(in srgb, var(--bg) 82%, transparent) 9px,
-    color-mix(in srgb, var(--bg) 60%, transparent) 14px,
-    color-mix(in srgb, var(--bg) 36%, transparent) 18px,
-    color-mix(in srgb, var(--bg) 16%, transparent) 21px,
+    var(--toc-fade) 0,
+    color-mix(in srgb, var(--toc-fade) 96%, transparent) 4px,
+    color-mix(in srgb, var(--toc-fade) 82%, transparent) 9px,
+    color-mix(in srgb, var(--toc-fade) 60%, transparent) 14px,
+    color-mix(in srgb, var(--toc-fade) 36%, transparent) 18px,
+    color-mix(in srgb, var(--toc-fade) 16%, transparent) 21px,
     transparent 24px
   );
 }
@@ -239,12 +209,12 @@ h1 {
   bottom: -2px;
   background: linear-gradient(
     transparent 0,
-    color-mix(in srgb, var(--bg) 16%, transparent) 3px,
-    color-mix(in srgb, var(--bg) 36%, transparent) 6px,
-    color-mix(in srgb, var(--bg) 60%, transparent) 10px,
-    color-mix(in srgb, var(--bg) 82%, transparent) 15px,
-    color-mix(in srgb, var(--bg) 96%, transparent) 20px,
-    var(--bg) 24px
+    color-mix(in srgb, var(--toc-fade) 16%, transparent) 3px,
+    color-mix(in srgb, var(--toc-fade) 36%, transparent) 6px,
+    color-mix(in srgb, var(--toc-fade) 60%, transparent) 10px,
+    color-mix(in srgb, var(--toc-fade) 82%, transparent) 15px,
+    color-mix(in srgb, var(--toc-fade) 96%, transparent) 20px,
+    var(--toc-fade) 24px
   );
 }
 .toc-inner.can-scroll-up::before,
@@ -1327,19 +1297,128 @@ hr {
   .table-wrap table { min-width: 520px; }
 }
 
-/* With an inline TOC the head rule would sit right above the TOC's own top
-   rule, so it only stays when the TOC hangs in the side margin. */
+/* Below the rail breakpoint: a compact spine on the left edge pushes the page
+   aside and reveals the full-height drawer. `--toc-push` is the drawer width;
+   `--toc-shift` is what the page moves, discounted by the centered layout's
+   left margin so the page meets the drawer's right edge on wide tablets. */
 @media screen and (max-width: 1359.98px) {
-  .layout.with-toc .page-head { border-bottom: 0; }
+  .layout.with-toc {
+    /* Spine band: 4px + 13px longest tick + 4px, so the dashes sit centered
+       and the text edge stays close to the right margin. */
+    padding-left: 21px;
+    transform: translateX(var(--toc-shift, 0px));
+    transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .toc-spine {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    position: fixed;
+    left: 0;
+    top: 50%;
+    z-index: 70;
+    width: 21px;
+    padding: 7px 4px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    transform: translate(var(--toc-push, 0px), -50%);
+    transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .toc-spine:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .toc-spine-tick {
+    display: block;
+    width: 8px;
+    height: 1px;
+    border-radius: 2px;
+    background: var(--muted);
+    opacity: 0.3;
+    pointer-events: none;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+  }
+  .toc-spine-tick.toc-level-1 { width: 12px; opacity: 0.42; }
+  .toc-spine-tick.toc-level-2 { width: 10px; opacity: 0.36; }
+  .toc-spine-tick.toc-level-3 { width: 7px; opacity: 0.28; }
+  .toc-spine-tick.toc-level-4,
+  .toc-spine-tick.toc-level-5,
+  .toc-spine-tick.toc-level-6 { width: 5px; opacity: 0.2; }
+  .toc-spine-tick.toc-level-2:not(:first-child) { margin-top: 4px; }
+  .toc-spine-tick.is-active {
+    width: 13px;
+    height: 1.5px;
+    background: var(--accent);
+    opacity: 0.85;
+  }
+  .toc-spine:hover .toc-spine-tick {
+    background: var(--text);
+    opacity: 0.68;
+  }
+  .toc-spine:hover .toc-spine-tick.is-active {
+    background: var(--accent);
+    opacity: 1;
+  }
+  .toc-drawer {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 60;
+    width: min(300px, 82vw);
+    /* No side insets: the active rule sits on the viewport edge and the row
+       tint reaches the frame line. */
+    padding: 24px 0;
+    background: var(--surface);
+    border-right: var(--frame-w, 1px) solid var(--frame, var(--line));
+    transform: translateX(calc(var(--toc-push, 0px) - 100%));
+    transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  /* Same frame + scroller pair as the wide-screen rail, so the drawer inherits
+     its edge fades and hidden scrollbar. */
+  .toc-drawer .toc-inner {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    --toc-fade: var(--surface);
+  }
+  .toc-drawer .toc-scroll {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    overscroll-behavior: contain;
+  }
+  .toc-drawer .toc a {
+    padding: 8px 10px;
+    font-size: 0.9rem;
+  }
+  /* Ring would be half clipped at the viewport edge. */
+  .toc-drawer .toc a:focus-visible { outline-offset: -2px; }
+  .toc-drawer .toc-title { padding-left: 12px; }
+  .toc-dragging .layout.with-toc,
+  .toc-dragging .toc-drawer,
+  .toc-dragging .toc-spine { transition: none; }
+}
+
+@media screen and (prefers-reduced-motion: reduce) {
+  .layout.with-toc,
+  .toc-drawer,
+  .toc-spine { transition: none; }
 }
 
 /* Wide enough for the centered content column plus a rail in the left margin.
-   Below this the rail would overlap the text, so use the card. The rail takes
-   the margin the viewport actually leaves, up to 260px; 40px covers the
-   rail-to-text gap plus classic scrollbars. */
+   Below this the rail would overlap the text. The rail takes the margin the
+   viewport actually leaves, up to 260px; 40px covers the rail-to-text gap
+   plus classic scrollbars. */
 @media (min-width: 1360px) {
   .layout.with-toc { position: relative; }
-  .toc-mobile { display: none; }
+  .toc-spine,
+  .toc-drawer { display: none; }
   .toc-rail {
     display: block;
     position: absolute;
@@ -1452,7 +1531,8 @@ hr {
   body { line-height: 1.7; }
   .layout { max-width: none; margin: 0; padding: 0; }
   .toc-rail,
-  .toc-mobile { display: none; }
+  .toc-drawer,
+  .toc-spine { display: none; }
 
   /* Title block: centred, closed by a full rule, like a paper first page. */
   .page-head {
