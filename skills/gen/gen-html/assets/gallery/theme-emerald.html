@@ -598,8 +598,16 @@ tbody tr:hover {
 .table-wrap table:has(th:nth-child(3)) td {
   min-width: 12.5rem;
 }
-.table-wrap table:has(th:nth-child(3)) td:first-child {
+.table-wrap table:not(.is-index):has(th:nth-child(3)) td:first-child {
   min-width: 7.5rem;
+}
+/* A sequence column (序号 / # / No.) holds digits, so it opts out of the
+   first-column floor and hugs its content; the prose columns keep the room.
+   The header needs the same nowrap, or a two-character label stacks. */
+.table-wrap table.is-index :is(th, td):first-child {
+  min-width: 0;
+  width: 1%;
+  white-space: nowrap;
 }
 .table-wrap figcaption {
   margin: 0;
@@ -2274,15 +2282,15 @@ hr {
 </ol>
 <h3 id="section-10">table</h3>
 <figure class="table-wrap">
-<table>
-<thead><tr><th scope="col">项目</th><th scope="col">状态</th><th scope="col">说明</th></tr></thead>
+<table class="is-index">
+<thead><tr><th scope="col">序号</th><th scope="col">项目</th><th scope="col">状态</th><th scope="col">说明</th></tr></thead>
 <tbody>
-<tr><td>schema</td><td>完成</td><td>additionalProperties 保持 false</td></tr>
-<tr><td>模板</td><td>完成</td><td>组件白名单内渲染</td></tr>
-<tr><td>样式</td><td>进行中</td><td>只改 token</td></tr>
+<tr><td>1</td><td>schema</td><td>完成</td><td>additionalProperties 保持 false</td></tr>
+<tr><td>2</td><td>模板</td><td>完成</td><td>组件白名单内渲染</td></tr>
+<tr><td>3</td><td>样式</td><td>进行中</td><td>只改 token</td></tr>
 </tbody>
 </table>
-<figcaption>表格支持 caption，窄屏下横向滚动</figcaption></figure>
+<figcaption>表格支持 caption，窄屏下横向滚动；序号列设 index: true 后收窄</figcaption></figure>
 <hr>
 <h2 id="section-11">块与提示</h2>
 <h3 id="section-12">card</h3>

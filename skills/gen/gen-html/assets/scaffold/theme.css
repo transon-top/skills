@@ -522,8 +522,16 @@ tbody tr:hover {
 .table-wrap table:has(th:nth-child(3)) td {
   min-width: 12.5rem;
 }
-.table-wrap table:has(th:nth-child(3)) td:first-child {
+.table-wrap table:not(.is-index):has(th:nth-child(3)) td:first-child {
   min-width: 7.5rem;
+}
+/* A sequence column (序号 / # / No.) holds digits, so it opts out of the
+   first-column floor and hugs its content; the prose columns keep the room.
+   The header needs the same nowrap, or a two-character label stacks. */
+.table-wrap table.is-index :is(th, td):first-child {
+  min-width: 0;
+  width: 1%;
+  white-space: nowrap;
 }
 .table-wrap figcaption {
   margin: 0;

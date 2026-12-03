@@ -130,13 +130,14 @@
     },
     {
       "type": "table",
-      "head": ["项目", "状态", "说明"],
+      "index": true,
+      "head": ["序号", "项目", "状态", "说明"],
       "rows": [
-        ["schema", "完成", "additionalProperties 保持 false"],
-        ["模板", "完成", "组件白名单内渲染"],
-        ["样式", "进行中", "只改 token"]
+        ["1", "schema", "完成", "additionalProperties 保持 false"],
+        ["2", "模板", "完成", "组件白名单内渲染"],
+        ["3", "样式", "进行中", "只改 token"]
       ],
-      "caption": "表格支持 caption，窄屏下横向滚动"
+      "caption": "表格支持 caption，窄屏下横向滚动；序号列设 index: true 后收窄"
     },
     {
       "type": "divider"

@@ -1,5 +1,5 @@
 <figure class="table-wrap">
-<table>
+<table<% if (it.block.index ?? it.isIndexColumn(it.block.head[0])) { %> class="is-index"<% } %>>
 <thead><tr><% for (const cell of it.block.head) { %><th scope="col"><%= cell %></th><% } %></tr></thead>
 <tbody>
 <% for (const row of it.block.rows) { %><tr><% for (const cell of row) { %><td><%= cell %></td><% } %></tr>

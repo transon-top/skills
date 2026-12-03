@@ -39,6 +39,11 @@ const highlightCode = (code, language) => {
     : escapeHtml(code);
 };
 
+// A sequence column holds a few digits, so the table drops its width floor
+// for that cell; the header list is the only signal the JSON carries.
+const INDEX_HEAD = /^(#|序|序号|编号|no\.?|num(ber)?|idx|index)$/i;
+const isIndexColumn = (head) => INDEX_HEAD.test(String(head ?? '').trim());
+
 // Formulas and diagrams are rendered at build time; pages without them never
 // load MathJax or pele.
 const hasBlockType = (blocks, type) =>
@@ -341,10 +346,10 @@ function prepareAnnotations(page) {
 
 // Give every heading a stable anchor, then collect the ones the TOC lists.
 // IDs are positional (`section-1`), so Chinese or duplicate titles cannot collide.
-// The page title is the document's H1 entry; `depth` (1-6, default all) caps it.
+// The page title is the document's H1 entry; every heading level is always
+// collected, so there is no depth option to configure.
 function collectToc(page) {
   const items = [];
-  const depth = page.toc?.depth ?? 6;
   let index = 0;
 
   const walk = (blocks) => {
@@ -353,7 +358,7 @@ function collectToc(page) {
         index += 1;
         block.id = `section-${index}`;
         const level = block.level ?? 2;
-        if (page.toc && level <= depth) items.push({id: block.id, text: block.text, level});
+        if (page.toc) items.push({id: block.id, text: block.text, level});
       }
       if (Array.isArray(block.blocks)) walk(block.blocks);
     }
@@ -517,7 +522,7 @@ async function main() {
   }
 
   const eta = new Eta({views: componentsDir, autoEscape: true, cache: false});
-  const html = eta.render('page', {page, css, chart: renderChart, highlight: highlightCode, toc, mathDefs, printDate});
+  const html = eta.render('page', {page, css, chart: renderChart, highlight: highlightCode, isIndexColumn, toc, mathDefs, printDate});
 
   const external = html.match(/<(?:script|link|img)\b[^>]*(?:src|href)="(?:https?:)?\/\/[^"]*"|url\(\s*["']?(?:https?:)?\/\//gi);
   if (external) {

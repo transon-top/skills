@@ -28,11 +28,10 @@
     "footer": {"type": "string", "maxLength": 300},
     "toc": {
       "type": "object",
-      "description": "Enables the table of contents. Headings are collected automatically; there is no toc block.",
+      "description": "Enables the table of contents. Headings are collected automatically at every level; there is no toc block and no depth option.",
       "additionalProperties": false,
       "properties": {
-        "title": {"type": "string", "maxLength": 40},
-        "depth": {"enum": [1, 2, 3, 4, 5, 6], "default": 6}
+        "title": {"type": "string", "maxLength": 40}
       }
     },
     "blocks": {"type": "array", "items": {"$ref": "#/$defs/Block"}, "maxItems": 200}
@@ -132,12 +131,16 @@
     },
     "TableBlock": {
       "type": "object",
-      "description": "One row per object, one column per dimension. Sequence marks (A/B, 1/2) belong in their own first column with head # or 编号; never prefix content cells (A 生成代码). Do not pack two dimensions into one column.",
+      "description": "One row per object, one column per dimension. Sequence marks (A/B, 1/2) belong in their own first column with head # or 编号 and index: true; never prefix content cells (A 生成代码). Do not pack two dimensions into one column.",
       "additionalProperties": false,
       "required": ["type", "head", "rows"],
       "properties": {
         "type": {"const": "table"},
         "head": {"type": "array", "items": {"$ref": "#/$defs/Label"}, "minItems": 1, "maxItems": 8},
+        "index": {
+          "type": "boolean",
+          "description": "The first column is a sequence column (1/2/3 or A/B). Set true so the column hugs its content instead of taking the first-column width floor; the head keeps its readable label (#, 序号, 编号)."
+        },
         "rows": {
           "type": "array",
           "description": "Each row should have the same cell count as head; the renderer does not pad missing cells.",
