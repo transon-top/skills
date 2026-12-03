@@ -456,6 +456,8 @@ async function main() {
     : namedTheme && existsSync(namedTheme)
       ? namedTheme
       : path.resolve(opts.theme);
+  // 彩蛋 logo 按主题文件名选图；不认识的主题回退贯穿线版画。
+  const themeName = path.basename(themePath).replace(/^theme-/, '').replace(/\.css$/i, '');
 
   const [schema, page, styles] = await Promise.all([
     readFile(schemaPath, 'utf8').then(JSON.parse),
@@ -522,7 +524,7 @@ async function main() {
   }
 
   const eta = new Eta({views: componentsDir, autoEscape: true, cache: false});
-  const html = eta.render('page', {page, css, chart: renderChart, highlight: highlightCode, isIndexColumn, toc, mathDefs, printDate});
+  const html = eta.render('page', {page, css, chart: renderChart, highlight: highlightCode, isIndexColumn, toc, mathDefs, printDate, theme: themeName});
 
   const external = html.match(/<(?:script|link|img)\b[^>]*(?:src|href)="(?:https?:)?\/\/[^"]*"|url\(\s*["']?(?:https?:)?\/\//gi);
   if (external) {

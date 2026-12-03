@@ -61,6 +61,7 @@
 <%~ include('toc-list', {items: it.toc}) %>
 </div>
 </div>
+<%~ include('logo', {theme: it.theme}) %>
 </aside>
 <% } %></div>
 <% if (it.toc.length) { %><%~ include('toc-script') %>

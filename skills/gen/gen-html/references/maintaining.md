@@ -52,6 +52,8 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 
 新增主题至少给一套亮色 token 和 `@media screen and (prefers-color-scheme: dark)` 里的暗色 token；打印色板钉在 `theme.css` 的 `@media print`，主题不要碰。贯穿式全幅线条、目录竖线这类屏幕装饰放在主题文件的 `@media screen` 内，纸面不生效。
 
+主题彩蛋 logo 在 `components/logo.eta`，按 `--theme` 文件名（去掉 `theme-` 前缀）选图：贯穿线是左下、右上格填强调色的田字格，森林是松树与草地，蓝天是像素云与海面；不认识的主题回退贯穿线。logo 只在宽屏目录栏出现，定位在 `theme.css` 的 `.theme-logo`，随目录一起隐藏（移动端与打印不显示）。新增主题时给 `logo.eta` 补一个分支，优先复用该主题已有的 token。
+
 ## 扩展组件
 
 改技能本身时直接编辑 `assets/scaffold`——默认渲染都走它。只给自己的项目用一份定制模板时，把 `assets/scaffold` 复制成 workspace，作为 `render.mjs` 的第一个参数传入；省略时用自带 scaffold。

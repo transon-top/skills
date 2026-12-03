@@ -187,6 +187,17 @@ h1 {
 .toc-rail {
   display: none;
 }
+/* 主题彩蛋 logo：钉在视口右下角，只在 PC 目录出现（rail 隐藏时一起隐藏，
+   打印同理）。压成背景水印：大尺寸、低透明度，不挡点击。 */
+.theme-logo {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: 64px;
+  height: 64px;
+  opacity: 0.3;
+  pointer-events: none;
+}
 .toc-inner {
   /* Frame for the scroll edges: positioned so the gradients pin to its exact
      box, not to the padding box of the scroller. */

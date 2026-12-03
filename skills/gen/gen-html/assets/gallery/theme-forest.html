@@ -271,6 +271,17 @@ h1 {
 .toc-rail {
   display: none;
 }
+/* 主题彩蛋 logo：钉在视口右下角，只在 PC 目录出现（rail 隐藏时一起隐藏，
+   打印同理）。压成背景水印：大尺寸、低透明度，不挡点击。 */
+.theme-logo {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: 64px;
+  height: 64px;
+  opacity: 0.3;
+  pointer-events: none;
+}
 .toc-inner {
   /* Frame for the scroll edges: positioned so the gradients pin to its exact
      box, not to the padding box of the scroller. */
@@ -4241,6 +4252,13 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 </nav>
 </div>
 </div>
+<svg class="theme-logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+<path d="M2 54c10-6 20-6 30-1s20 5 30-1v12H2z" fill="var(--accent-soft)"/>
+<path d="M32 6 22 24h20z" fill="var(--accent)" stroke="var(--accent)" stroke-width="6" stroke-linejoin="round"/>
+<path d="M32 16 17 38h30z" fill="var(--accent)" stroke="var(--accent)" stroke-width="6" stroke-linejoin="round"/>
+<path d="M32 27 12 51h40z" fill="var(--accent)" stroke="var(--accent)" stroke-width="6" stroke-linejoin="round"/>
+<path d="M29 51h6v7h-6z" fill="var(--muted)" stroke="var(--muted)" stroke-width="3" stroke-linejoin="round"/>
+</svg>
 </aside>
 </div>
 <script>

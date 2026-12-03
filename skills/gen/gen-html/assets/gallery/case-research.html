@@ -436,6 +436,17 @@ h1 {
 .toc-rail {
   display: none;
 }
+/* 主题彩蛋 logo：钉在视口右下角，只在 PC 目录出现（rail 隐藏时一起隐藏，
+   打印同理）。压成背景水印：大尺寸、低透明度，不挡点击。 */
+.theme-logo {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: 64px;
+  height: 64px;
+  opacity: 0.3;
+  pointer-events: none;
+}
 .toc-inner {
   /* Frame for the scroll edges: positioned so the gradients pin to its exact
      box, not to the padding box of the scroller. */
@@ -2426,6 +2437,11 @@ hr {
 </nav>
 </div>
 </div>
+<svg class="theme-logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+<rect x="32" y="10" width="22" height="22" fill="var(--accent)"/>
+<rect x="10" y="32" width="22" height="22" fill="var(--accent)"/>
+<path d="M10 10h44v44H10zM10 32h44M32 10v44" fill="none" stroke="var(--frame)" stroke-width="2"/>
+</svg>
 </aside>
 </div>
 <script>
