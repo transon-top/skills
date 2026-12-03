@@ -1350,6 +1350,16 @@ mjx-assistive-mml {
   .compare-grid + .callout {
     margin-top: calc(var(--block-gap, 28px) - var(--frame-w, 1px));
   }
+  /* Prose after a frame keeps the paragraph gap. Only adjacent frames share
+     the hairline; without this a theme with --block-gap: 0 lets text touch
+     the bottom border of a table, chart, plot, code block or card. The gap
+     goes on the frame so a larger margin on the next block (heading, hr,
+     formula) still wins the collapse. */
+  :is(.card, .table-wrap, .code, .callout, .image, .chart-figure, .plot, .asy, .tikz, .diagram, .stats, .compare, .flow):has(
+      + :not(:is(.card, .table-wrap, .code, .callout, .image, .chart-figure, .plot, .asy, .tikz, .diagram, .stats, .compare, .flow))
+    ) {
+    margin-bottom: max(16px, var(--block-gap, 28px));
+  }
 }
 
 hr {
