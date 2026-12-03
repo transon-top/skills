@@ -15,7 +15,7 @@
   --muted: #5e574b;
   --line: #c8c0b0;
   --frame: #1a160f;
-  --frame-w: 2px;
+  --frame-w: 1px;
   --block-gap: 0px;
   --accent: #c22e12;
   --accent-soft: #f5dbd1;
@@ -184,7 +184,7 @@
 
   /* Multi-column framed groups drop their gutters too. The grid paints the
      frame color through a --frame-w gap, so neighbouring cells share one
-     rule instead of stacking two borders; the group frame stays 2px. */
+     rule instead of stacking two borders; the group frame stays 1px. */
   .layout .stats,
   .layout .compare-grid {
     gap: var(--frame-w);
