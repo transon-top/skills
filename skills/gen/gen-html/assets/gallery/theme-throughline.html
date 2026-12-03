@@ -1646,6 +1646,11 @@ hr {
     padding: 8px 10px;
     font-size: 0.9rem;
   }
+  /* Hierarchy indent at half the rail's 12px step. */
+  .toc-drawer .toc .toc-level-3 > a { padding-left: 16px; }
+  .toc-drawer .toc .toc-level-4 > a { padding-left: 22px; }
+  .toc-drawer .toc .toc-level-5 > a { padding-left: 28px; }
+  .toc-drawer .toc .toc-level-6 > a { padding-left: 34px; }
   /* Ring would be half clipped at the viewport edge. */
   .toc-drawer .toc a:focus-visible { outline-offset: -2px; }
   .toc-drawer .toc-title { padding-left: 12px; }
@@ -2348,7 +2353,7 @@ hr {
 <h2 id="section-1">内容设计案例</h2>
 <section class="card">
 <h3 class="card-title">按体裁骨架生成的两份页面</h3>
-<p>调研报告与学习笔记，完整走 JSON → 模板管线；案例页用默认翡翠主题。</p>
+<p>调研报告与学习笔记，完整走 JSON → 模板管线；案例页用默认贯穿主题。</p>
 <p class="links"><a href="./case-research.html">调研报告：日志选型</a><a href="./case-study-notes.html">学习笔记：B+ 树</a></p>
 </section>
 <figure class="table-wrap">

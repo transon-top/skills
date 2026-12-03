@@ -10,38 +10,45 @@
 <meta property="og:title" content="B+ 树学习笔记：磁盘索引为什么选它">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2320242c'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h9' stroke='%23b8c0cc' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
-<style>/* theme-emerald — off-black ground, one emerald accent, mono micro-labels:
-   a status-report look for data pages. Fonts fall back to system stacks
-   (Archivo / JetBrains Mono are not loaded; no CDN allowed).
-   Dark mode is the reference palette (#121417 / #3ecf8e); the light palette
-   is its counterpart, with the accent deepened to hold ≥ 4.5:1 on paper. */
+<style>/* theme-throughline — bold ruled editorial: framed blocks stack flush and
+   share one hairline (--block-gap: 0), section rules run full-bleed across
+   the viewport, and the TOC hangs beside a viewport-height rule with an
+   accent tick on the active item. Square corners, heavy display type,
+   one vermilion accent on warm paper.
+   Layout overrides come after the tokens and use a more specific selector
+   than theme.css, which is concatenated after this file. Screen-only
+   decoration is inside @media screen, so paper keeps the print block's
+   palette and rhythm. */
 :root {
   color-scheme: light;
-  --bg: #f7f9f8;
-  --surface: #ffffff;
-  --text: #121417;
-  --muted: #5b625d;
-  --line: #e2e6e3;
-  --accent: #0b7048;
-  --accent-soft: #e3f4ea;
-  --info: #3f5d86;
+  --bg: #f2efe7;
+  --surface: #fbf9f3;
+  --text: #16130d;
+  --muted: #5e574b;
+  --line: #c8c0b0;
+  --frame: #1a160f;
+  --frame-w: 2px;
+  --block-gap: 0px;
+  --accent: #c22e12;
+  --accent-soft: #f5dbd1;
+  --info: #34527a;
   --warn: #7a5c0e;
-  --danger: #b23a2c;
-  --ok: #167a52;
-  --tint-info: #eef2f8;
-  --tint-warn: #f8f2e0;
-  --tint-danger: #fbecea;
-  --tint-ok: #e7f4ed;
-  --chart-1: #0b7048;
-  --chart-2: #2f6fa8;
-  --chart-3: #6f5ea8;
-  --chart-4: #a87a1f;
-  --chart-5: #b04a3f;
-  --chart-6: #6b716c;
-  --font: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --font-display: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --danger: #a52f22;
+  --ok: #2f6f4f;
+  --tint-info: #e9eef5;
+  --tint-warn: #f7eeda;
+  --tint-danger: #f8e3dd;
+  --tint-ok: #e5efe6;
+  --chart-1: #c22e12;
+  --chart-2: #1f5f8b;
+  --chart-3: #2e7d5b;
+  --chart-4: #9a6a00;
+  --chart-5: #5b4a8a;
+  --chart-6: #6b6459;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-  --radius: 3px;
+  --radius: 0;
   --maxw: 860px;
 }
 
@@ -50,28 +57,194 @@
 @media screen and (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --bg: #121417;
-    --surface: #181b1f;
-    --text: #edefe9;
-    --muted: #a3aaa1;
-    --line: #2b2e32;
-    --accent: #3ecf8e;
-    --accent-soft: #15211b;
+    --bg: #12100d;
+    --surface: #1a1713;
+    --text: #f3efe5;
+    --muted: #a69e8f;
+    --line: #3c362d;
+    --frame: #c9c0ae;
+    --accent: #ff7a54;
+    --accent-soft: #372019;
     --info: #93a9c9;
     --warn: #d9b34a;
     --danger: #e0857d;
     --ok: #6fbf95;
-    --tint-info: #171c23;
-    --tint-warn: #241f14;
-    --tint-danger: #2a1a18;
-    --tint-ok: #14241c;
-    --chart-1: #3ecf8e;
+    --tint-info: #161b22;
+    --tint-warn: #262012;
+    --tint-danger: #2b1814;
+    --tint-ok: #15221b;
+    --chart-1: #ff7a54;
     --chart-2: #7cb8e8;
-    --chart-3: #a99be0;
+    --chart-3: #6fbf95;
     --chart-4: #d9b34a;
-    --chart-5: #e0857d;
-    --chart-6: #a3aaa1;
+    --chart-5: #a99be0;
+    --chart-6: #a8a194;
   }
+}
+
+@media screen {
+  /* The full-bleed rules below run to the viewport edge (100vw includes the
+     scrollbar, so they spill a few pixels). Clip on the root as well, so no
+     horizontal scroll is possible; clip keeps position: sticky working,
+     unlike hidden. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  /* Heavy display type: theme.css sets 600, this drops the ink weight in. */
+  .layout h1 {
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .page > h2 {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .layout .card-title {
+    font-weight: 700;
+  }
+
+  /* Horizontal rules start at the content column's left edge and run off the
+     right edge of the viewport. left: 100vw tricks would cross the TOC rail
+     in the left margin; this keeps the directory clean while still reading
+     as a line that leaves the page. */
+  .page-head {
+    position: relative;
+  }
+  .page-head::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: calc(50vw + var(--maxw) / 2 - 24px);
+    height: var(--frame-w);
+    background: var(--frame);
+    pointer-events: none;
+  }
+
+  /* Section rule above every top-level h2, with an accent tab on its left
+     end. */
+  .page > h2 {
+    position: relative;
+  }
+  .page > h2::before {
+    content: "";
+    position: absolute;
+    top: -26px;
+    left: 0;
+    width: calc(50vw + var(--maxw) / 2 - 24px);
+    border-top: var(--frame-w) solid var(--frame);
+    pointer-events: none;
+  }
+  .page > h2::after {
+    content: "";
+    position: absolute;
+    top: -28px;
+    left: 0;
+    width: 64px;
+    height: 6px;
+    background: var(--accent);
+    pointer-events: none;
+  }
+
+  /* Divider block: one hairline running off the page. */
+  .page > hr {
+    position: relative;
+    height: 0;
+    margin: 44px 0;
+    border: 0;
+  }
+  .page > hr::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(50vw + var(--maxw) / 2 - 24px);
+    border-top: 1px solid var(--frame);
+    pointer-events: none;
+  }
+
+  /* Footer rule mirrors the masthead bar. */
+  .page-foot {
+    position: relative;
+  }
+  .page-foot::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: calc(50vw + var(--maxw) / 2 - 24px);
+    height: var(--frame-w);
+    background: var(--frame);
+    pointer-events: none;
+  }
+
+  /* TOC rail: a rule pinned to the viewport, running beside the directory
+     for the full height of the screen. It sits on the rail's right edge,
+     which is 24px left of the centered layout column. */
+  .toc-rail::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    right: calc(50% + var(--maxw) / 2 + 24px);
+    width: var(--frame-w);
+    background: var(--frame);
+    pointer-events: none;
+  }
+
+  /* Multi-column framed groups drop their gutters too. The grid paints the
+     frame color through a --frame-w gap, so neighbouring cells share one
+     rule instead of stacking two borders; the group frame stays 2px. */
+  .layout .stats,
+  .layout .compare-grid {
+    gap: var(--frame-w);
+    background: var(--frame);
+    border: var(--frame-w) solid var(--frame);
+  }
+  .layout .stats > div,
+  .layout .compare-option {
+    border: 0;
+  }
+
+  /* Active section: tinted row plus an accent tick reaching the viewport
+     rule, so the highlight reads as part of the line. */
+  .toc a {
+    position: relative;
+  }
+  .toc a.is-active {
+    background: var(--accent-soft);
+  }
+  .toc a.is-active::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: 10px;
+    height: var(--frame-w);
+    transform: translateY(-50%);
+    background: var(--accent);
+    pointer-events: none;
+  }
+}
+
+/* Square corners: theme.css pins a few literal radii outside --radius. */
+.layout .callout,
+.layout .callout-icon,
+.layout .stats > div,
+.layout .flow-node,
+.layout .compare-best span,
+.layout .todo-mark {
+  border-radius: 0;
+}
+.layout p code,
+.layout li code,
+.layout td code {
+  border-radius: 0;
+}
+.layout .steps li::before {
+  border-radius: 0;
 }
 
 /* Component styles only. Colors, type and spacing come from
@@ -1473,6 +1646,11 @@ hr {
     padding: 8px 10px;
     font-size: 0.9rem;
   }
+  /* Hierarchy indent at half the rail's 12px step. */
+  .toc-drawer .toc .toc-level-3 > a { padding-left: 16px; }
+  .toc-drawer .toc .toc-level-4 > a { padding-left: 22px; }
+  .toc-drawer .toc .toc-level-5 > a { padding-left: 28px; }
+  .toc-drawer .toc .toc-level-6 > a { padding-left: 34px; }
   /* Ring would be half clipped at the viewport edge. */
   .toc-drawer .toc a:focus-visible { outline-offset: -2px; }
   .toc-drawer .toc-title { padding-left: 12px; }

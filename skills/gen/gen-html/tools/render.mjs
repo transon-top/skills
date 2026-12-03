@@ -188,7 +188,7 @@ const USAGE = `用法: node render.mjs [<workspace>] --data <file> [--out <file>
 
 --theme 选主题 token：给名字时读 <workspace>/themes/<name>.css，找不到再按
 当前目录找同名文件；给路径时按当前目录解析（绝对路径直接用）。省略时用
-themes/theme-emerald.css；workspace 没有 themes/ 时退回只读 theme.css
+themes/theme-throughline.css；workspace 没有 themes/ 时退回只读 theme.css
 （旧 workspace 的 token 仍在里面）。
 
 --schema 换一份数据契约，默认 <workspace>/page.schema.json。
@@ -197,7 +197,7 @@ themes/theme-emerald.css；workspace 没有 themes/ 时退回只读 theme.css
   page.schema.json   JSON Schema 契约（$defs.Block 即组件白名单）
   components/        Eta 模板（page.eta + blocks.eta + b-<type>.eta）
   theme.css          组件样式 + 固定 code 色板（不随主题变）
-  themes/            主题文件（theme-emerald.css 默认、theme-throughline.css）
+  themes/            主题文件（theme-throughline.css 默认、theme-emerald.css）
   data.json          默认数据文件`;
 
 function parseArgs(argv) {
@@ -447,7 +447,7 @@ async function main() {
     ? path.join(root, 'themes', opts.theme.endsWith('.css') ? opts.theme : `${opts.theme}.css`)
     : null;
   const themePath = !opts.theme
-    ? path.join(root, 'themes', 'theme-emerald.css')
+    ? path.join(root, 'themes', 'theme-throughline.css')
     : namedTheme && existsSync(namedTheme)
       ? namedTheme
       : path.resolve(opts.theme);

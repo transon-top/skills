@@ -1397,6 +1397,11 @@ hr {
     padding: 8px 10px;
     font-size: 0.9rem;
   }
+  /* Hierarchy indent at half the rail's 12px step. */
+  .toc-drawer .toc .toc-level-3 > a { padding-left: 16px; }
+  .toc-drawer .toc .toc-level-4 > a { padding-left: 22px; }
+  .toc-drawer .toc .toc-level-5 > a { padding-left: 28px; }
+  .toc-drawer .toc .toc-level-6 > a { padding-left: 34px; }
   /* Ring would be half clipped at the viewport edge. */
   .toc-drawer .toc a:focus-visible { outline-offset: -2px; }
   .toc-drawer .toc-title { padding-left: 12px; }
