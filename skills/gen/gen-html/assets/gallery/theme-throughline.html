@@ -4415,14 +4415,32 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
   const ticks = [...document.querySelectorAll('.toc-spine-tick')];
   let current = '';
 
+  // A long list outgrows its scroller (rail or drawer). Nudge the list only
+  // as far as the active link needs to clear the edge it crossed, so the
+  // item never jumps to the middle while the page is still moving.
+  const reveal = (a) => {
+    const scroller = a.closest('.toc-scroll');
+    if (!scroller) return;
+    const sr = scroller.getBoundingClientRect();
+    const ar = a.getBoundingClientRect();
+    const pad = 8;
+    if (ar.bottom > sr.bottom - pad) {
+      scroller.scrollTop += ar.bottom - (sr.bottom - pad);
+    } else if (ar.top < sr.top + pad) {
+      scroller.scrollTop -= (sr.top + pad) - ar.top;
+    }
+  };
+
   const setActive = (id) => {
     if (id === current) return;
     current = id;
     for (const a of links) {
       const on = a.hash === '#' + id;
       a.classList.toggle('is-active', on);
-      if (on) a.setAttribute('aria-current', 'location');
-      else a.removeAttribute('aria-current');
+      if (on) {
+        a.setAttribute('aria-current', 'location');
+        reveal(a);
+      } else a.removeAttribute('aria-current');
     }
     for (const t of ticks) t.classList.toggle('is-active', t.dataset.id === id);
   };
