@@ -538,17 +538,26 @@ async function main() {
   }
 
   const eta = new Eta({views: componentsDir, autoEscape: true, cache: false});
-  // Theme logo becomes the favicon. The icon document has no page CSS, so each
-  // var(--token) is replaced by the theme's literal color; the first match wins,
-  // which keeps the light palette when the dark block redefines a token.
-  const tokenValues = new Map();
-  for (const [, name, value] of css.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) {
-    if (!tokenValues.has(name)) tokenValues.set(name, value.trim());
-  }
-  const logo = eta
-    .render('logo', {theme: themeName})
-    .replace(/var\(--([\w-]+)\)/g, (_, name) => tokenValues.get(name) ?? '#1a160f');
-  const favicon = `data:image/svg+xml,${encodeURIComponent(logo)}`;
+  // Theme logo becomes the favicon. The icon document has no page CSS, so the
+  // tokens its shapes use are declared inside it: light values by default, dark
+  // values under the OS color scheme. Browsers that ignore media queries in SVG
+  // favicons (Safari) keep the light version.
+  const tokensOf = (text) => {
+    const map = new Map();
+    for (const [, name, value] of text.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) {
+      if (!map.has(name)) map.set(name, value.trim());
+    }
+    return map;
+  };
+  const lightTokens = tokensOf(css);
+  const darkAt = css.search(/@media[^{]*prefers-color-scheme:\s*dark/);
+  const darkTokens = darkAt < 0 ? new Map() : tokensOf(css.slice(darkAt));
+  const logo = eta.render('logo', {theme: themeName});
+  const usedTokens = [...new Set([...logo.matchAll(/var\(--([\w-]+)\)/g)].map(([, name]) => name))];
+  const declare = (map) =>
+    usedTokens.map((name) => `--${name}:${map.get(name) ?? lightTokens.get(name) ?? '#1a160f'}`).join(';');
+  const iconStyle = `<style>:root{${declare(lightTokens)}}@media(prefers-color-scheme:dark){:root{${declare(darkTokens)}}}</style>`;
+  const favicon = `data:image/svg+xml,${encodeURIComponent(logo.replace(/^(<svg[^>]*>)/, `$1${iconStyle}`))}`;
   const html = eta.render('page', {page, css, chart: renderChart, highlight: highlightCode, isIndexColumn, toc, mathDefs, printDate, theme: themeName, favicon, created, buildDate, dataHash});
 
   const external = html.match(/<(?:script|link|img)\b[^>]*(?:src|href)="(?:https?:)?\/\/[^"]*"|url\(\s*["']?(?:https?:)?\/\//gi);

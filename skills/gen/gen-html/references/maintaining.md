@@ -52,7 +52,7 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 
 新增主题至少给一套亮色 token 和 `@media screen and (prefers-color-scheme: dark)` 里的暗色 token；打印色板钉在 `theme.css` 的 `@media print`，主题不要碰。贯穿式全幅线条、目录竖线这类屏幕装饰放在主题文件的 `@media screen` 内，纸面不生效。
 
-主题 logo 在 `components/logo.eta`，只用作页面 favicon，不进页面正文。按 `--theme` 文件名（去掉 `theme-` 前缀）选图：贯穿线是左下、右上格填强调色的田字格，森林是松树与草地，蓝天是像素云与海面；不认识的主题回退贯穿线。`tools/render.mjs` 从主题 CSS 解析 token，把 SVG 里的 `var(--token)` 换成亮色字面值，再编码成 `data:image/svg+xml` 写进 `<link rel="icon">`（图标文档读不到页面变量，暗色分支不参与）。新增主题时给 `logo.eta` 补一个分支，优先复用该主题已有的 token。
+主题 logo 在 `components/logo.eta`，只用作页面 favicon，不进页面正文。按 `--theme` 文件名（去掉 `theme-` 前缀）选图：贯穿线是左下、右上格填强调色的田字格，森林是松树与草地，蓝天是像素云与海面；不认识的主题回退贯穿线。`tools/render.mjs` 从主题 CSS 解析 token，把图案用到的 `var(--token)` 声明嵌进 SVG 自己的 `<style>`：默认亮色值，`@media (prefers-color-scheme: dark)` 下换主题的暗色值，再编码成 `data:image/svg+xml` 写进 `<link rel="icon">`（图标文档读不到页面变量，所以变量要在图标内声明）。Chromium 与 Firefox 会按系统配色切图标；Safari 等忽略图标内媒体查询的浏览器保持亮色版。新增主题时给 `logo.eta` 补一个分支，优先复用该主题已有的 token。
 
 ## 扩展组件
 
