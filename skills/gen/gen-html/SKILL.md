@@ -6,7 +6,7 @@ description: 生成单文件静态 HTML 报告页：模型只写 JSON，技能�
 
 # Gen HTML
 
-模型只产出 JSON：schema 校验通过后，Eta 模板把它渲染成**自包含页**——CSS、图片、图表、图与公式全部在构建期内联，零外链；运行时 JS 只有目录高亮/推挤抽屉与打印页眉取域名两段固定脚本。每次渲染产出 HTML 和同名 `.json`（校验快照，图片保留原始路径）。schema、模板、样式都在技能自带 `assets/scaffold/` 里，直接拿来用，不复制、不初始化。
+模型只产出 JSON：schema 校验通过后，Eta 模板把它渲染成**自包含页**——CSS、图片、图表、图与公式全部在构建期内联，零外链；运行时 JS 只有目录高亮/推挤抽屉与打印页眉/站点徽标取域名两段固定脚本（徽标仅 HTTP(S) 显示，file:// 单文件查看隐藏）。每次渲染产出 HTML 和同名 `.json`（校验快照，图片保留原始路径）。schema、模板、样式都在技能自带 `assets/scaffold/` 里，直接拿来用，不复制、不初始化。
 
 看组件与当前样式：打开 `assets/gallery/theme-throughline.html`（默认主题；同目录另有 `theme-forest.html`、`theme-blue.html`，同一份内容换主题与版式）。
 
@@ -61,7 +61,7 @@ cd <本技能目录>/tools && npm ls --depth=0
 | `lang` | 中文页可省略（默认 `zh-CN`）；其它语言必须写，如 `en`、`zh-TW` |
 | `image.alt` | 必填，一句话描述图里是什么（schema 已要求） |
 
-模板固定输出 og:type/title/description、twitter:card、随主题换图、并在支持的浏览器里跟随系统深浅色的内联 SVG favicon，以及隐藏的来源标记 `html-created`（数据文件创建日）与 `html-updated`（本次渲染日）；页面没有外链，发布后控制台不会有 favicon 404，Lighthouse SEO 一项应保持 100。页面没有固定 URL，也没有稳定的发布日期，所以不输出 canonical 与 JSON-LD；要进搜索引擎索引时由发布方在站点侧补。链接只来自 `card.links` 和自动目录，协议限 http/https/mailto/#/相对路径，label 写清点开是什么。
+模板固定输出 og:type/title/description、og:site_name（`labs.ggbun.com`）、twitter:card、随主题换图、并在支持的浏览器里跟随系统深浅色的内联 SVG favicon，以及隐藏的来源标记 `html-created`（数据文件创建日）与 `html-updated`（本次渲染日）；页面没有外链，发布后控制台不会有 favicon 404，Lighthouse SEO 一项应保持 100。页面没有固定 URL，也没有稳定的发布日期，所以不输出 canonical 与 JSON-LD；要进搜索引擎索引时由发布方在站点侧补。链接只来自 `card.links` 和自动目录，协议限 http/https/mailto/#/相对路径，label 写清点开是什么。
 
 接线方式按场景选：
 

@@ -133,6 +133,39 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
+/* Site badge: the hosting domain when the page is served over HTTP(S); the
+   inline script keeps it hidden for file:// single-file viewing. */
+.site-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 20px;
+  padding: 4px 10px 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.site-badge[hidden] { display: none; }
+.site-badge:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.site-badge:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.site-badge-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
 .page-head {
   margin-bottom: 36px;
   padding-bottom: 28px;
@@ -1595,7 +1628,8 @@ hr {
   .layout { max-width: none; margin: 0; padding: 0; }
   .toc-rail,
   .toc-drawer,
-  .toc-spine { display: none; }
+  .toc-spine,
+  .site-badge { display: none; }
 
   /* Title block: centred, closed by a full rule, like a paper first page. */
   .page-head {

@@ -8,6 +8,7 @@
 <meta property="og:description" content="gen-html 全部组件的渲染总览：基于 assets/scaffold 的模板与主题 token，覆盖标题、表格、图表、函数图、公式、流程图与对比卡片，改样式后重新生成即可对比。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="组件列表">
+<meta property="og:site_name" content="labs.ggbun.com">
 <meta name="twitter:card" content="summary">
 <meta name="html-created" content="2026-12-04">
 <meta name="html-updated" content="2026-12-04">
@@ -218,6 +219,39 @@ a:hover {
 a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* Site badge: the hosting domain when the page is served over HTTP(S); the
+   inline script keeps it hidden for file:// single-file viewing. */
+.site-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 20px;
+  padding: 4px 10px 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.site-badge[hidden] { display: none; }
+.site-badge:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.site-badge:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.site-badge-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
 }
 
 .page-head {
@@ -1682,7 +1716,8 @@ hr {
   .layout { max-width: none; margin: 0; padding: 0; }
   .toc-rail,
   .toc-drawer,
-  .toc-spine { display: none; }
+  .toc-spine,
+  .site-badge { display: none; }
 
   /* Title block: centred, closed by a full rule, like a paper first page. */
   .page-head {
@@ -2227,6 +2262,7 @@ hr {
 </div>
 <div class="layout with-toc">
 <main class="page">
+<a class="site-badge" hidden><span class="site-badge-host"></span></a>
 <header class="page-head">
 <h1 id="page-title">组件列表</h1>
 <p class="subtitle">gen-html 当前样式下的全部组件</p>
@@ -4521,6 +4557,23 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
   root.style.setProperty('--print-title', css(root.dataset.printTitle));
   root.style.setProperty('--print-date', css(root.dataset.printDate));
   root.style.setProperty('--print-domain', css(location.hostname));
+  // 站点徽标只在 HTTP(S) 下显示，file:// 单文件查看保持隐藏。
+  // favicon 默认取站点根 /favicon.ico；取不到时只留域名。
+  const badge = document.querySelector('.site-badge');
+  if (badge && /^https?:$/.test(location.protocol)) {
+    const icon = document.createElement('img');
+    icon.className = 'site-badge-icon';
+    icon.alt = '';
+    icon.width = 16;
+    icon.height = 16;
+    icon.decoding = 'async';
+    icon.addEventListener('error', () => icon.remove());
+    icon.src = '/favicon.ico';
+    badge.prepend(icon);
+    badge.querySelector('.site-badge-host').textContent = location.hostname;
+    badge.href = `${location.origin}/`;
+    badge.hidden = false;
+  }
 })();
 </script>
 </body>
