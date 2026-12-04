@@ -1,12 +1,12 @@
-<% /* 主题彩蛋 logo：按主题文件名（去掉 theme- 前缀）选图；未知主题沿用贯穿线（默认主题）的版画。只在 PC 目录栏出现。 */ %>
-<% if (it.theme === 'forest') { %><svg class="theme-logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+<% /* 主题 logo，用作页面 favicon：按主题文件名（去掉 theme- 前缀）选图；未知主题沿用贯穿线（默认主题）的版画。颜色 token 由 render.mjs 从主题 CSS 解析后替换成字面值，图标文档里没有页面 CSS 变量。 */ %>
+<% if (it.theme === 'forest') { %><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 <path d="M2 54c10-6 20-6 30-1s20 5 30-1v12H2z" fill="var(--accent-soft)"/>
 <path d="M32 6 22 24h20z" fill="var(--accent)" stroke="var(--accent)" stroke-width="6" stroke-linejoin="round"/>
 <path d="M32 16 17 38h30z" fill="var(--accent)" stroke="var(--accent)" stroke-width="6" stroke-linejoin="round"/>
 <path d="M32 27 12 51h40z" fill="var(--accent)" stroke="var(--accent)" stroke-width="6" stroke-linejoin="round"/>
 <path d="M29 51h6v7h-6z" fill="var(--muted)" stroke="var(--muted)" stroke-width="3" stroke-linejoin="round"/>
 </svg>
-<% } else if (it.theme === 'blue') { %><svg class="theme-logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+<% } else if (it.theme === 'blue') { %><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 <path d="M8 44V32h4v-8h4v-4h8v4h4v-8h16v8h4v8h4v12z" transform="translate(4 4)" fill="var(--px-shadow)"/>
 <path d="M8 44V32h4v-8h4v-4h8v4h4v-8h16v8h4v8h4v12z" fill="#ffffff" stroke="var(--frame)" stroke-width="2" stroke-linejoin="miter"/>
 <rect x="16" y="52" width="16" height="6" fill="var(--px-sea-2)"/>
@@ -19,7 +19,7 @@
 <rect x="40" y="58" width="16" height="6" fill="var(--px-sea-1)"/>
 <rect x="56" y="58" width="8" height="6" fill="var(--px-sea-2)"/>
 </svg>
-<% } else { %><svg class="theme-logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+<% } else { %><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 <rect x="32" y="10" width="22" height="22" fill="var(--accent)"/>
 <rect x="10" y="32" width="22" height="22" fill="var(--accent)"/>
 <path d="M10 10h44v44H10zM10 32h44M32 10v44" fill="none" stroke="var(--frame)" stroke-width="2"/>

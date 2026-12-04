@@ -61,7 +61,7 @@ cd <本技能目录>/tools && npm ls --depth=0
 | `lang` | 中文页可省略（默认 `zh-CN`）；其它语言必须写，如 `en`、`zh-TW` |
 | `image.alt` | 必填，一句话描述图里是什么（schema 已要求） |
 
-模板固定输出 og:type/title/description、twitter:card 和内联 SVG favicon；页面没有外链，发布后控制台不会有 favicon 404，Lighthouse SEO 一项应保持 100。页面没有固定 URL，也没有稳定的发布日期，所以不输出 canonical 与 JSON-LD；要进搜索引擎索引时由发布方在站点侧补。链接只来自 `card.links` 和自动目录，协议限 http/https/mailto/#/相对路径，label 写清点开是什么。
+模板固定输出 og:type/title/description、twitter:card 和随主题换图的内联 SVG favicon；页面没有外链，发布后控制台不会有 favicon 404，Lighthouse SEO 一项应保持 100。页面没有固定 URL，也没有稳定的发布日期，所以不输出 canonical 与 JSON-LD；要进搜索引擎索引时由发布方在站点侧补。链接只来自 `card.links` 和自动目录，协议限 http/https/mailto/#/相对路径，label 写清点开是什么。
 
 接线方式按场景选：
 

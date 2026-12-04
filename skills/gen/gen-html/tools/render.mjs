@@ -456,7 +456,7 @@ async function main() {
     : namedTheme && existsSync(namedTheme)
       ? namedTheme
       : path.resolve(opts.theme);
-  // 彩蛋 logo 按主题文件名选图；不认识的主题回退贯穿线版画。
+  // 主题 logo（用作 favicon）按主题文件名选图；不认识的主题回退贯穿线版画。
   const themeName = path.basename(themePath).replace(/^theme-/, '').replace(/\.css$/i, '');
 
   const [schema, page, styles] = await Promise.all([
@@ -524,7 +524,18 @@ async function main() {
   }
 
   const eta = new Eta({views: componentsDir, autoEscape: true, cache: false});
-  const html = eta.render('page', {page, css, chart: renderChart, highlight: highlightCode, isIndexColumn, toc, mathDefs, printDate, theme: themeName});
+  // Theme logo becomes the favicon. The icon document has no page CSS, so each
+  // var(--token) is replaced by the theme's literal color; the first match wins,
+  // which keeps the light palette when the dark block redefines a token.
+  const tokenValues = new Map();
+  for (const [, name, value] of css.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) {
+    if (!tokenValues.has(name)) tokenValues.set(name, value.trim());
+  }
+  const logo = eta
+    .render('logo', {theme: themeName})
+    .replace(/var\(--([\w-]+)\)/g, (_, name) => tokenValues.get(name) ?? '#1a160f');
+  const favicon = `data:image/svg+xml,${encodeURIComponent(logo)}`;
+  const html = eta.render('page', {page, css, chart: renderChart, highlight: highlightCode, isIndexColumn, toc, mathDefs, printDate, theme: themeName, favicon});
 
   const external = html.match(/<(?:script|link|img)\b[^>]*(?:src|href)="(?:https?:)?\/\/[^"]*"|url\(\s*["']?(?:https?:)?\/\//gi);
   if (external) {
