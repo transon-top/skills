@@ -78,7 +78,7 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 
 依赖按「安装与检测」先查：基础 npm 依赖齐全，页面用到的 `plot` / `tikz` / `asy` 工具都在，就直接渲染；缺了才读对应的安装文档。
 
-默认用技能自带 `assets/scaffold/` 的 schema、模板与样式，不需要复制 scaffold 或初始化工作区。`--out` 省略时写 `<data 所在目录>/dist/<data 名>.html`，并在同目录产出同名 `.json`。退出码 0 即渲染完成。
+默认用技能自带 `assets/scaffold/` 的 schema、模板与样式，不需要复制 scaffold 或初始化工作区。`--out` 省略时写 `<data 所在目录>/<data 名>.html`，同名 `.json` 跟 HTML 放同一目录；`.json` 就是源数据文件本身时跳过，不改动源文件。给了 `<workspace>` 时默认写 `<workspace>/page.html`。退出码 0 即渲染完成。
 
 `--theme`：选 `assets/scaffold/themes/<name>.css`（名字可带可不带 `.css`），也可给文件路径；省略时用 `theme-throughline`。主题是构建期选择，产物里没有切换脚本。用户用自然语言说主题时（如「用森林绿主题」），按这张表换成文件名再传，不要把描述原样传进去：
 

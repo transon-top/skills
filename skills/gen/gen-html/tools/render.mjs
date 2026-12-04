@@ -187,10 +187,11 @@ const USAGE = `用法: node render.mjs [<workspace>] --data <file> [--out <file>
 
 省略 <workspace> 时直接用技能自带的 assets/scaffold（schema、模板、样式、主题）：
   node render.mjs --data report.json
-  → 产物写到 report.json 同目录的 dist/report.html
+  → 产物写到 report.json 同目录的 report.html
 
---out 省略时写 <data 所在目录>/dist/<data 名>.html；给了 <workspace> 时
-写 <workspace>/dist/page.html。
+--out 省略时写 <data 所在目录>/<data 名>.html；给了 <workspace> 时
+写 <workspace>/page.html。同名 .json 跟 HTML 同目录；它就是要写的
+数据文件本身时跳过，不改动源文件。
 
 --theme 选主题 token：给名字时读 <workspace>/themes/<name>.css，找不到再按
 当前目录找同名文件；给路径时按当前目录解析（绝对路径直接用）。省略时用
@@ -440,8 +441,8 @@ async function main() {
   const imageRootLabel = opts.workspace ? 'workspace' : 'data.json 所在目录';
   const outPath = path.resolve(
     opts.out ?? (opts.workspace
-      ? path.join(root, 'dist', 'page.html')
-      : path.join(imageRoot, 'dist', `${path.parse(dataPath).name}.html`)),
+      ? path.join(root, 'page.html')
+      : path.join(imageRoot, `${path.parse(dataPath).name}.html`)),
   );
   const schemaPath = path.resolve(opts.schema ?? path.join(root, 'page.schema.json'));
   const componentsDir = path.join(root, 'components');
@@ -572,9 +573,12 @@ async function main() {
   console.log(`已生成 ${outPath}（${sizeKb} KB，${countBlocks(page.blocks)} 个块）`);
 
   const dataOut = path.join(path.dirname(outPath), `${path.parse(outPath).name}.json`);
-  await mkdir(path.dirname(dataOut), {recursive: true});
-  await writeFile(dataOut, JSON.stringify(pageForData, null, 2) + '\n');
-  console.log(`已输出数据 ${dataOut}`);
+  if (dataOut === dataPath) {
+    console.log(`数据即 ${dataOut}，跳过写出`);
+  } else {
+    await writeFile(dataOut, JSON.stringify(pageForData, null, 2) + '\n');
+    console.log(`已输出数据 ${dataOut}`);
+  }
 }
 
 main().catch((error) => {

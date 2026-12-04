@@ -209,7 +209,7 @@
       "type": "code",
       "filename": "render.sh",
       "language": "bash",
-      "code": "# 产出 dist/page.html 和 dist/page.json\nnode tools/render.mjs ./workspace\n\n# 指定产物路径，JSON 跟随同名\nnode tools/render.mjs ./workspace --out ./dist/report.html"
+      "code": "# 产出 page.html 和 page.json\nnode tools/render.mjs ./workspace\n\n# 指定产物路径，JSON 跟随同名\nnode tools/render.mjs ./workspace --out ./report.html"
     },
     {
       "type": "code",
@@ -504,7 +504,7 @@
     },
     {
       "type": "diagram",
-      "source": "sequenceDiagram\n    participant M as 模型\n    participant R as render.mjs\n    M->>R: page.json\n    R-->>M: 校验错误（/blocks/3/type）\n    M->>R: 修正后的 page.json\n    R-->>M: dist/page.html",
+      "source": "sequenceDiagram\n    participant M as 模型\n    participant R as render.mjs\n    M->>R: page.json\n    R-->>M: 校验错误（/blocks/3/type）\n    M->>R: 修正后的 page.json\n    R-->>M: page.html",
       "caption": "sequence：参与者名字建议同时给英文标识与中文别名"
     },
     {
@@ -681,7 +681,7 @@
           {"title": "内联", "points": ["CSS", "图片", "SVG"]},
           {"title": "自检", "points": ["外链扫描", "体积与块数"]}
         ],
-        [{"title": "单文件交付", "points": ["dist/page.html + page.json"]}]
+        [{"title": "单文件交付", "points": ["page.html + page.json"]}]
       ],
       "caption": "flow：行内 1–4 张卡并排，行间箭头；单卡行文字居中"
     }
