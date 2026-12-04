@@ -504,8 +504,8 @@ async function main() {
   // it (some filesystems report 0, hence mtime, then today).
   const dataHash = createHash('sha256').update(dataRaw).digest('hex').slice(0, 16);
   const previousOut = existsSync(outPath) ? await readFile(outPath, 'utf8') : '';
-  const previousHash = previousOut.match(/<meta name="gen-html-hash" content="([^"]+)">/)?.[1];
-  const previousCreated = previousOut.match(/<meta name="gen-html-created" content="([^"]+)">/)?.[1];
+  const previousHash = previousOut.match(/<meta name="content-hash" content="([^"]+)">/)?.[1];
+  const previousCreated = previousOut.match(/<meta name="html-created" content="([^"]+)">/)?.[1];
   const dataStat = await stat(dataPath).catch(() => null);
   const born = dataStat ? (dataStat.birthtimeMs > 0 ? dataStat.birthtime : dataStat.mtime) : now;
   const created = previousHash === dataHash && previousCreated ? previousCreated : localDate(born);
