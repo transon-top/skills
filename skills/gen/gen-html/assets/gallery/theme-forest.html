@@ -161,6 +161,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* 鼠标拖选的字用主题强调色做底色；文字取 --bg，浅色和深色模式下都能保持对比度。 */
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
 /* Scrollbars take the theme: thumb takes --line and --radius, track stays
    transparent so an inner scroller (table cards, code panels) shows the
    surface it sits on instead of painting the page background over the card
