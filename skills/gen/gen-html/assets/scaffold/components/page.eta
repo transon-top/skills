@@ -9,6 +9,9 @@
 <% } %><meta property="og:type" content="article">
 <meta property="og:title" content="<%= it.page.title %>">
 <meta name="twitter:card" content="summary">
+<meta name="gen-html-created" content="<%= it.created %>">
+<meta name="gen-html-updated" content="<%= it.buildDate %>">
+<meta name="gen-html-hash" content="<%= it.dataHash %>">
 <link rel="icon" href="<%= it.favicon %>">
 <style><%~ it.css %></style>
 <noscript><style>

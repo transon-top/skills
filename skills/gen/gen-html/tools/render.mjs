@@ -2,6 +2,7 @@
 // Render validated page JSON into one self-contained HTML file.
 import {readFile, writeFile, mkdir, stat} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Eta} from 'eta';
@@ -459,15 +460,14 @@ async function main() {
   // 主题 logo（用作 favicon）按主题文件名选图；不认识的主题回退贯穿线版画。
   const themeName = path.basename(themePath).replace(/^theme-/, '').replace(/\.css$/i, '');
 
-  const [schema, page, styles] = await Promise.all([
+  const [schema, dataRaw, styles] = await Promise.all([
     readFile(schemaPath, 'utf8').then(JSON.parse),
-    readFile(dataPath, 'utf8')
-      .catch((error) => {
-        throw new Error(`数据不可读: ${dataPath}（${error.code ?? error.message}）；用 --data 指定数据文件`);
-      })
-      .then(JSON.parse),
+    readFile(dataPath, 'utf8').catch((error) => {
+      throw new Error(`数据不可读: ${dataPath}（${error.code ?? error.message}）；用 --data 指定数据文件`);
+    }),
     readFile(cssPath, 'utf8'),
   ]);
+  const page = JSON.parse(dataRaw);
   const themeCss = await readFile(themePath, 'utf8').catch((error) => {
     if (opts.theme) throw new Error(`主题不可读: ${themePath}（${error.code ?? error.message}）`);
     return null; // legacy workspace: tokens still live inside theme.css
@@ -492,9 +492,23 @@ async function main() {
   // any time part stripped; pages without one fall back to the build date.
   const dateMeta = (page.meta ?? []).find((item) => /日期|date/i.test(item.label));
   const now = new Date();
-  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const localDate = (date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  const buildDate = localDate(now);
   const metaDate = dateMeta ? String(dateMeta.value).split(/[T\s]/)[0] : '';
-  const printDate = metaDate || today;
+  const printDate = metaDate || buildDate;
+
+  // Hidden provenance markers. Unchanged data keeps the creation date recorded
+  // by a previous render of the same output, so a rebuild after checkout stays
+  // stable; file birthtime is only the fallback because copies and clones reset
+  // it (some filesystems report 0, hence mtime, then today).
+  const dataHash = createHash('sha256').update(dataRaw).digest('hex').slice(0, 16);
+  const previousOut = existsSync(outPath) ? await readFile(outPath, 'utf8') : '';
+  const previousHash = previousOut.match(/<meta name="gen-html-hash" content="([^"]+)">/)?.[1];
+  const previousCreated = previousOut.match(/<meta name="gen-html-created" content="([^"]+)">/)?.[1];
+  const dataStat = await stat(dataPath).catch(() => null);
+  const born = dataStat ? (dataStat.birthtimeMs > 0 ? dataStat.birthtime : dataStat.mtime) : now;
+  const created = previousHash === dataHash && previousCreated ? previousCreated : localDate(born);
 
   // Snapshot before any render-time mutation (heading ids, inlined images), so
   // the exported JSON stays portable and identical to what was validated.
@@ -535,7 +549,7 @@ async function main() {
     .render('logo', {theme: themeName})
     .replace(/var\(--([\w-]+)\)/g, (_, name) => tokenValues.get(name) ?? '#1a160f');
   const favicon = `data:image/svg+xml,${encodeURIComponent(logo)}`;
-  const html = eta.render('page', {page, css, chart: renderChart, highlight: highlightCode, isIndexColumn, toc, mathDefs, printDate, theme: themeName, favicon});
+  const html = eta.render('page', {page, css, chart: renderChart, highlight: highlightCode, isIndexColumn, toc, mathDefs, printDate, theme: themeName, favicon, created, buildDate, dataHash});
 
   const external = html.match(/<(?:script|link|img)\b[^>]*(?:src|href)="(?:https?:)?\/\/[^"]*"|url\(\s*["']?(?:https?:)?\/\//gi);
   if (external) {

@@ -34,7 +34,7 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 
 案例页用默认主题；组件列表页的「内容设计案例」卡片链接到它们。
 
-`assets/gallery/*.html` 入库，重新生成后 diff 应只有预期改动；这也是模板改动的回归检查。gallery 含 `plot`、`tikz` 与 `asy` 示例，构建机需要 gnuplot，以及 asy、latex、dvisvgm、circuitikz。
+`assets/gallery/*.html` 入库，重新生成后 diff 应只有预期改动（`gen-html-updated` 每次重建都会变，属正常）；这也是模板改动的回归检查。gallery 含 `plot`、`tikz` 与 `asy` 示例，构建机需要 gnuplot，以及 asy、latex、dvisvgm、circuitikz。
 
 ## 主题
 
