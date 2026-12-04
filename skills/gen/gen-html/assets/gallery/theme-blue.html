@@ -278,8 +278,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Scrollbars take the theme: track is the page background, thumb takes
-   --radius. Chromium and Safari get ::-webkit-scrollbar, which honours the
+/* Scrollbars take the theme: thumb takes --line and --radius, track stays
+   transparent so an inner scroller (table cards, code panels) shows the
+   surface it sits on instead of painting the page background over the card
+   edge. Chromium and Safari get ::-webkit-scrollbar, which honours the
    radius; Firefox has no such selector and gets scrollbar-color instead (it
    cannot round the thumb). A non-auto scrollbar-color makes browsers drop the
    -webkit- rules, which would flatten --radius to the native pill, so it
@@ -287,16 +289,16 @@ body {
 @media screen {
   @supports not selector(::-webkit-scrollbar) {
     html {
-      scrollbar-color: var(--line) var(--bg);
+      scrollbar-color: var(--line) transparent;
     }
   }
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
-    background: var(--bg);
+    background: transparent;
   }
   ::-webkit-scrollbar-track {
-    background: var(--bg);
+    background: transparent;
   }
   ::-webkit-scrollbar-thumb {
     background: var(--line);
@@ -1574,6 +1576,9 @@ hr {
     border: 0;
     background: transparent;
     cursor: pointer;
+    /* No tap flash on touch: the spine is a bare button, so mobile browsers
+       paint their default highlight across it. */
+    -webkit-tap-highlight-color: transparent;
     transform: translate(var(--toc-push, 0px), -50%);
     transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
