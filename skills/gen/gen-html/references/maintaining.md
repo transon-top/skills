@@ -73,6 +73,8 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 
 块的对外规则（字段、行为、验收）按块分家：`references/blocks.md`（formula / diagram / flow / toc）、`references/plotting.md`、`references/tikz.md`、`references/asymptote.md`。改这些块的字段或验收时，同步对应文件。
 
+编排规则按层分家：家族与节拍在 `references/genres.md` 与 `references/genres/`，块语用、节奏常量与 lint 修法在 `references/page-grammar.md`。新增块必须同时进 `page-grammar.md` 的语用表与 `tools/lint.mjs` 的 `VISUAL` 集合，否则它不会被当作视觉锚，节奏检查失真。
+
 构建期渲染的块除了上面四处，还要在 `tools/` 加渲染器并在 `tools/render.mjs` 按块类型调用；`plot`、`tikz`、`asy` 是这样，`formula`、`diagram` 也是。
 
 函数图走 `tools/plot.mjs`：gnuplot 在构建期出 SVG，表达式白名单是安全边界；图例由 `tools/math.mjs` 用 MathJax 排在 SVG 外，与 `formula` 共用字形缓存。扩展曲线样式、坐标类型或函数白名单时，先读 `references/plotting.md`，并补一个拒绝用例。gallery 的 plot 示例会顺带回归这条管线，构建机需要安装 gnuplot（见 `references/install/gnuplot.md`）。

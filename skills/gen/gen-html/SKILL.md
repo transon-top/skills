@@ -1,7 +1,7 @@
 ---
 name: gen-html
 argument-hint: '[数据文件 / 页面需求] [--out <file>] [--theme <theme>]'
-description: 生成单文件静态 HTML 报告页：模型只写 JSON，技能用固定 Eta 模板和 schema 白名单渲染成自包含页面（CSS 内联、构建期 SVG，零外链、零运行时依赖）。用于静态报告、说明页、数据页、学习笔记、调研/对比报告（工具选型、方案优缺点、知识对比），需要 TeX 公式（数学/化学/物理）、Mermaid 图（流程图/时序图/ER/时间线/思维导图）、函数曲线图（y=f(x)，gnuplot 采样）、电路图（串并联/交流/电表，CircuiTikZ 渲染）、教材式受力/滑轮/弹簧图（TikZ 渲染）、复杂物理矢量图（受力/光路/电磁场，Asymptote 渲染），或要让模型输出稳定变成可发布页面、避免模型直接写 HTML 导致结构飘/样式乱/体积大，或页面文案空泛读起来像 AI 写的场合，或要打印/导出成 A4 纸质文档风格 PDF。
+description: 生成单文件静态 HTML 报告页：模型只写 JSON，技能用固定 Eta 模板和 schema 白名单渲染成自包含页面（CSS 内联、构建期 SVG，零外链、零运行时依赖）。用于静态报告、说明页、数据页、学习笔记、技术博客、技术史、科普、落地页、调研/对比报告（工具选型、方案优缺点、知识对比），需要 TeX 公式（数学/化学/物理）、Mermaid 图（流程图/时序图/ER/时间线/思维导图）、函数曲线图（y=f(x)，gnuplot 采样）、电路图（串并联/交流/电表，CircuiTikZ 渲染）、教材式受力/滑轮/弹簧图（TikZ 渲染）、复杂物理矢量图（受力/光路/电磁场，Asymptote 渲染），或要让模型输出稳定变成可发布页面、避免模型直接写 HTML 导致结构飘/样式乱/体积大，或页面文案空泛读起来像 AI 写的场合，或要打印/导出成 A4 纸质文档风格 PDF。
 ---
 
 # Gen HTML
@@ -18,7 +18,7 @@ description: 生成单文件静态 HTML 报告页：模型只写 JSON，技能�
 
 ## 只写 JSON
 
-结构由组件模板定（`assets/scaffold/components/`，白名单），数据由 `page.schema.json` 校验，样式由主题 token 定，三层互不越界。模型只写 `data.json`；HTML、模板与样式都由技能生成，输出才稳定、可批量复用。分层理由与安全边界见 `references/maintaining.md`。
+结构由组件模板定（`assets/scaffold/components/`，白名单），数据由 `page.schema.json` 校验，样式由主题 token 定，三层互不越界。模型只写 `data.json`；长文严格模式多一份中间产物 `outline.json`（见工作流），HTML、模板与样式都由技能生成，输出才稳定、可批量复用。分层理由与安全边界见 `references/maintaining.md`。
 
 ## 安装与检测
 
@@ -45,9 +45,21 @@ cd <本技能目录>/tools && npm ls --depth=0
 
 ## 工作流
 
-### 1. 写 data.json
+### 1. 判体裁
 
-模型输出必须满足 `assets/scaffold/page.schema.json`（或用 `--schema` 传入的那份）。动笔前读两份 reference：`references/content-design.md` 判体裁（调研、对比、学习、操作、参考、决策、复盘）、定主排序、写标题；`references/anti-ai-writing.md` 管句级文案。schema 只保证结构，不保证可读。页面用到 `text.notes`、`formula`、`diagram`、`flow`、`toc`、`plot`、`tikz`、`asy` 时，先读「组件目录」选块表指向的 reference，再写那个块。
+读 `references/genres.md`，用一个问句判家族：读者挂着的问句是「选哪个 / 怎么学会 / 后来呢」。产出 `family`、`genre`、`promise` 三项。判断型与学习型的骨架见 `references/content-design.md`；叙事型与 `tutorial` 只读 `genres.md` 索引里命中的那一份节拍表。
+
+完成标准：三项写定；`promise` 以「能说出 / 能判断 / 能复述 / 能做出」开头。
+
+### 2. 定节拍与块计划
+
+按节拍表给每一拍写 `purpose`（读者的反应）和主块。块怎么排按 `references/page-grammar.md`：语用表、节奏常量、相邻规则。超过 2000 字先把 `outline.json` 落盘（契约见 `genres.md`），再逐拍写 blocks；800–2000 字只落 `beats`。
+
+完成标准：每拍主块在 schema 里；相邻同型块不超限；块计划定稿后，写文案阶段不增删块。
+
+### 3. 写 data.json
+
+模型输出必须满足 `assets/scaffold/page.schema.json`（或用 `--schema` 传入的那份）。文案按 `references/anti-ai-writing.md` 管句级；schema 只保证结构，不保证可读。页面用到 `text.notes`、`formula`、`diagram`、`flow`、`toc`、`plot`、`tikz`、`asy` 时，先读「组件目录」选块表指向的 reference，再写那个块。
 
 数据文件放哪都行；`image.src` 的相对路径按 data.json 所在目录解析。
 
@@ -70,7 +82,17 @@ cd <本技能目录>/tools && npm ls --depth=0
 
 校验失败时把 `render.mjs` 的报错原文回给模型重试一次。报错已定位到 `/blocks/<i>`，能直接指出是哪个块、哪个字段。
 
-### 2. 渲染
+### 4. 编排检查
+
+```bash
+node <本技能目录>/tools/lint.mjs <data.json> --genre=<narrative|report>
+```
+
+`--genre` 填家族：叙事型用 `narrative`，判断型与学习型用 `report`；也接受 `tech-blog` 等具体叙事体裁名。有 warn 即退出 1，视为生成失败；按 `/blocks/<i>` 定点修，不重写整页。规则与修法见 `page-grammar.md` 的「结构检查」。
+
+完成标准：退出码 0。info 项按提示确认或调整。
+
+### 5. 渲染
 
 ```bash
 node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <name|file>] [--schema <file>]
@@ -96,8 +118,10 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 - 扫描产物里的 `<script src>`、`<link rel="stylesheet">`、`url(http`，发现外链就告警
 - 打印产物大小与块数
 
-### 3. 完成校验
+### 6. 完成校验
 
+- 体裁：按 `references/genres.md` 的「判定失败的表现」过；`promise` 能复述
+- 编排：`tools/lint.mjs` 退出码 0
 - 内容：按 `references/content-design.md` 的「交付前自检」过：体裁唯一、主排序唯一、标题串联、首屏结论、每节自包含
 - 文案：按 `references/anti-ai-writing.md` 的「交付前自检」逐条过，硬配额零命中；标题逐个对照模板词清单
 - 交付 HTML + 同名 JSON 两份
