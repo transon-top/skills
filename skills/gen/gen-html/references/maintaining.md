@@ -61,7 +61,7 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 
 新增主题至少给一套亮色 token 和 `@media screen and (prefers-color-scheme: dark)` 里的暗色 token；打印色板钉在 `theme.css` 的 `@media print`，主题不要碰。贯穿式全幅线条、目录竖线这类屏幕装饰放在主题文件的 `@media screen` 内，纸面不生效。
 
-落地页的版式也归主题，但单独成文件：`assets/landing/themes/theme-<name>.css`，按主题文件同名匹配，只在 `layout = landing` 时拼接（报告页不加载，产物里没有无效的 `.layout-landing` 规则）。`landing.css` 只给中性骨架（section 宽度、节奏、居中），框线、节标记、面板写在落地页主题文件里。贯穿主题把 section 画成全幅横线加左右竖线，森林不用线（留白分节，首屏一层强调色光晕），蓝海让正文各节直接浮在海面上、hero 底部压像素浪纹收边，只有收尾 CTA 是一张墨边白面板；新主题不给落地页文件时，落地页就是无框线的留白版式。
+落地页的版式也归主题，但单独成文件：`assets/landing/themes/theme-<name>.css`，按主题文件同名匹配，只在 `layout = landing` 时拼接（报告页不加载，产物里没有无效的 `.layout-landing` 规则）。`landing.css` 只给中性骨架（section 宽度、节奏、居中，页头吸顶与断行，锚点落位），框线、节标记、面板与页头外观写在落地页主题文件里。贯穿主题把 section 画成全幅横线加左右竖线，页头沿用同样的左右竖线与底线；森林不用线（留白分节，首屏一层强调色光晕），页头是半透明模糊底、无框线；蓝海让正文各节直接浮在海面上、hero 底部压像素浪纹收边，页头是一张墨边圆角白面板、硬阴影，只有收尾 CTA 是一张墨边白面板；新主题不给落地页文件时，落地页就是无框线的留白版式，页头用中性骨架。
 
 主题 logo 在 `components/logo.eta`，只用作页面 favicon，不进页面正文。按 `--theme` 文件名（去掉 `theme-` 前缀）选图：贯穿线是左下、右上格填强调色的田字格，森林是松树与草地，蓝天是像素云与海面；不认识的主题回退贯穿线。`tools/render.mjs` 从主题 CSS 解析 token，把图案用到的 `var(--token)` 声明嵌进 SVG 自己的 `<style>`：默认亮色值，`@media (prefers-color-scheme: dark)` 下换主题的暗色值，再编码成 `data:image/svg+xml` 写进 `<link rel="icon">`（图标文档读不到页面变量，所以变量要在图标内声明）。Chromium 与 Firefox 会按系统配色切图标；Safari 等忽略图标内媒体查询的浏览器保持亮色版。新增主题时给 `logo.eta` 补一个分支，优先复用该主题已有的 token。
 
@@ -78,11 +78,11 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 
 落地页是独立资产，不和报告页共用契约：
 
-- `assets/landing/page.schema.json`：落地页 schema，`LandingBlock.oneOf` 定义 `section` / `proof` / `quote` / `faq` / `cta`；通用块通过 `$ref` 引用 `scaffold/page.schema.json` 的 `Block`，不复制定义
-- `assets/landing/landing.css`：section 骨架、hero、CTA、FAQ 与打印降级；框线与节标记在主题文件里；`render.mjs` 只在 `layout: "landing"` 时拼接
-- `assets/landing/themes/`：落地页版式，按主题文件同名（`theme-<name>.css`）；落地页渲染时拼接，报告页不加载
+- `assets/landing/page.schema.json`：落地页 schema，顶层 `header`（品牌、页内导航、小动作）可选，`LandingBlock.oneOf` 定义 `section` / `proof` / `quote` / `faq` / `cta`；通用块通过 `$ref` 引用 `scaffold/page.schema.json` 的 `Block`，不复制定义
+- `assets/landing/landing.css`：section 骨架、页头骨架、hero、CTA、FAQ 与打印降级；页头外观、框线与节标记在主题文件里；`render.mjs` 只在 `layout: "landing"` 时拼接
+- `assets/landing/themes/`：落地页版式，按主题文件同名（`theme-<name>.css`）；页头装饰也在这里；落地页渲染时拼接，报告页不加载
 - `assets/landing/sample.json`：回归数据
-- `assets/landing/components/`：`landing-page.eta` 是完整页面（head、hero、blocks、footer、打印脚本），`b-section.eta` 等是落地页块；通用块模板仍在 `scaffold/components/`
+- `assets/landing/components/`：`landing-page.eta` 是完整页面（head、页头、hero、blocks、footer、打印脚本），`b-section.eta` 等是落地页块；通用块模板仍在 `scaffold/components/`
 - `scaffold/components/page.eta` 保持报告页原样，不 include 任何 landing 模板；渲染器按 `layout` 直接选 `page` 或 `landing-page`，两套页面模板互不引用
 
 `tools/render.mjs` 不再依赖 Eta 的单一 `views` 目录：它先把 scaffold 与 landing 的 `.eta` 按文件名预加载进同一个模板表，include 因此能跨两个目录解析，且不复制通用块。新增落地页块时改 `assets/landing/page.schema.json` 与 `LandingBlock.oneOf`，模板放 `assets/landing/components/`，样式写 `landing.css`。报告页的 gallery 数据装不下落地页块，回归用 landing sample 单独渲染：

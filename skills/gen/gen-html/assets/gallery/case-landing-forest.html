@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="html-created" content="2026-12-07">
 <meta name="html-updated" content="2026-12-07">
-<meta name="content-hash" content="91655f0a9acea97d">
+<meta name="content-hash" content="b4e28af059761be8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cstyle%3E%3Aroot%7B--accent-soft%3A%23dfede3%3B--accent%3A%232f6b4f%3B--muted%3A%234f6156%7D%40media(prefers-color-scheme%3Adark)%7B%3Aroot%7B--accent-soft%3A%231d3428%3B--accent%3A%235fb58a%3B--muted%3A%23b2c4b5%7D%7D%3C%2Fstyle%3E%0A%3Cpath%20d%3D%22M2%2054c10-6%2020-6%2030-1s20%205%2030-1v12H2z%22%20fill%3D%22var(--accent-soft)%22%2F%3E%0A%3Cpath%20d%3D%22M32%206%2022%2024h20z%22%20fill%3D%22var(--accent)%22%20stroke%3D%22var(--accent)%22%20stroke-width%3D%226%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M32%2016%2017%2038h30z%22%20fill%3D%22var(--accent)%22%20stroke%3D%22var(--accent)%22%20stroke-width%3D%226%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M32%2027%2012%2051h40z%22%20fill%3D%22var(--accent)%22%20stroke%3D%22var(--accent)%22%20stroke-width%3D%226%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M29%2051h6v7h-6z%22%20fill%3D%22var(--muted)%22%20stroke%3D%22var(--muted)%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3C%2Fsvg%3E%0A">
 <style>/* theme-forest — 参考苔原 · 温室主题：苔绿纸面、单一森林绿强调色，
    衬线标题配柔和正文，图表色板从共享七色基线中轮转，以绿打头。
@@ -90,6 +90,32 @@
    首屏铺一层很淡的强调色光晕，按钮与证明条用主题圆角。只在
    layout = landing 时拼接，颜色 token 来自 theme-forest.css。 */
 @media screen {
+  :root {
+    --head-h: 78px;
+    --head-h-m: 110px;
+  }
+  /* The header sinks into the paper: a translucent warm wash with a light
+     blur, no rule, the brand in serif. Scrolled sections soften underneath
+     instead of meeting a hard edge. */
+  .layout-landing .site-head {
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-bottom: 0;
+  }
+  .layout-landing .site-head-inner {
+    padding-top: 18px;
+    padding-bottom: 18px;
+  }
+  .layout-landing .site-brand {
+    font-family: var(--font-display);
+    font-size: 1.12rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .layout-landing .site-head-cta {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  }
   .layout-landing .sec-hero {
     background: radial-gradient(115% 85% at 50% 0%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%);
   }
@@ -2237,6 +2263,97 @@ hr {
   margin: 0;
 }
 
+/* ---------- site header ----------
+   Optional brand bar above the hero. Neutral skeleton only: stickiness,
+   width, alignment. Each landing theme file restyles it (rules, pixels,
+   type), so selectors here stay at one class — the theme files use
+   `.layout-landing ...`, which is more specific and wins. */
+.site-head {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--head-bg, var(--bg));
+  border-bottom: 1px solid var(--line);
+}
+.site-head-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 28px;
+  width: 100%;
+  max-width: calc(var(--landing-content, 1120px) + 2 * 24px);
+  margin: 0 auto;
+  padding: 14px 24px;
+}
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+/* Same theme logo as the favicon, drawn inline so it follows the page tokens. */
+.site-logo {
+  display: inline-flex;
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+.site-logo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.site-brand:hover,
+.site-nav a:hover,
+.site-head-cta:hover {
+  text-decoration: none;
+}
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-size: 0.88rem;
+}
+.site-nav a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.site-nav a:hover {
+  color: var(--accent);
+}
+.site-head-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  color: var(--accent);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.site-head-cta:hover {
+  background: var(--accent);
+  color: var(--surface);
+}
+/* Anchor jumps land below the sticky bar; themes tune --head-h to their
+   own header height, and the mobile value covers the two-row wrap. */
+html:has(.site-head) {
+  scroll-padding-top: var(--head-h, 5.5rem);
+}
+@media (max-width: 640px) {
+  html:has(.site-head) {
+    scroll-padding-top: var(--head-h-m, 8.5rem);
+  }
+}
+
 /* ---------- hero ---------- */
 .layout-landing .sec-hero h1 {
   max-width: 14em;
@@ -2438,6 +2555,17 @@ hr {
   .layout-landing .sec {
     --sec-gutter: 18px;
   }
+  .site-head-inner {
+    padding: 12px 18px;
+  }
+  /* Brand and action share the first row; the nav drops to its own row and
+     scrolls sideways instead of disappearing. */
+  .site-nav {
+    order: 3;
+    width: 100%;
+    gap: 8px 20px;
+    overflow-x: auto;
+  }
   .layout-landing .stats {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2501,6 +2629,9 @@ hr {
     max-width: none;
     padding: 0;
   }
+  .site-head {
+    display: none;
+  }
   .layout-landing .sec {
     display: block;
     min-height: 0;
@@ -2550,7 +2681,25 @@ hr {
 </style>
 </head>
 <body>
-<main class="layout layout-landing">
+<main class="layout layout-landing" style="--landing-content: 1120px">
+<header class="site-head">
+<div class="site-head-inner">
+<a class="site-brand" href="#page-title"><span class="site-logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M2 54c10-6 20-6 30-1s20 5 30-1v12H2z" fill="var(--accent-soft)"/>
+<path d="M32 6 22 24h20z" fill="var(--accent)" stroke="var(--accent)" stroke-width="6" stroke-linejoin="round"/>
+<path d="M32 16 17 38h30z" fill="var(--accent)" stroke="var(--accent)" stroke-width="6" stroke-linejoin="round"/>
+<path d="M32 27 12 51h40z" fill="var(--accent)" stroke="var(--accent)" stroke-width="6" stroke-linejoin="round"/>
+<path d="M29 51h6v7h-6z" fill="var(--muted)" stroke="var(--muted)" stroke-width="3" stroke-linejoin="round"/>
+</svg>
+</span><span>gen-html</span></a>
+<nav class="site-nav">
+<a href="#why">它替掉了什么</a>
+<a href="#start">上手三步</a>
+<a href="#json">一份 JSON</a>
+</nav>
+<a class="site-head-cta" href="#start">看示例</a>
+</div>
+</header>
 <header class="sec sec-hero" style="--sec-content: 1120px">
 <div class="sec-inner">
 <h1 id="page-title">一份 JSON，出一个能直接发的页面</h1>

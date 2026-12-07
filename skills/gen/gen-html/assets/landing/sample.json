@@ -4,6 +4,15 @@
   "title": "一份 JSON，出一个能直接发的页面",
   "subtitle": "模型只写 JSON；结构、样式、图与公式在构建期定死，不碰 HTML。",
   "description": "用一份 JSON 生成可发布的单文件落地页：首屏、证据、异议与行动按大区块组织，零外链、零运行时依赖。",
+  "header": {
+    "brand": "gen-html",
+    "nav": [
+      {"label": "它替掉了什么", "href": "#why"},
+      {"label": "上手三步", "href": "#start"},
+      {"label": "一份 JSON", "href": "#json"}
+    ],
+    "cta": {"label": "看示例", "href": "#start"}
+  },
   "hero": {
     "width": 1120,
     "cta": {"label": "看 30 秒示例", "href": "#start"},

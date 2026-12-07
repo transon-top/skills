@@ -16,12 +16,15 @@
 
 | 块 | 作用 | 关键字段 |
 | --- | --- | --- |
+| 页面 `header` | 可选页头：品牌、页内导航、小动作 | `brand`（必填）、`href`、`nav`（≤4 条）、`cta` |
 | 页面 `hero` | 首屏承诺 | `cta`（唯一主按钮）、`secondary`（可选文字链）、`proof`、`width` |
 | `proof` | 证据条，恰好 3 项 | `items`：`label` / `value` / `note` |
 | `section` | 一节一个主张 | `title`、`lead`、`width`、`blocks`（通用块） |
 | `quote` | 客户证言 | `text`、`author`、`role`、`source` |
 | `faq` | 异议，4–6 条 | `title`、`lead`、`items`：`q` / `a` |
 | `cta` | 收尾动作，只能一个 | `title`、`text`、`action`、`note` |
+
+`header` 可选。有品牌名要露时写 `brand`，品牌前会自动放当前主题的 logo（与 favicon 同一枚）；`nav` 放 2–4 个页内锚点（`#why`、`#start`），不放站外链接；`cta` 是页头的小动作，通常与 `hero.cta` 指向同一处。没有品牌就不写 header，页面直接从首屏开始。页头在屏幕上吸顶，点锚点会停在页头下方；打印时隐藏。
 
 `section.blocks` 里放通用块：`list`、`compare`、`steps`、`code`、`table`、`image` 等。落地页顶层不要直接放通用块，schema 也不接受。
 
@@ -61,6 +64,14 @@
   "title": "线上查日志，不用再开一整套平台",
   "subtitle": "接上现有存储，8 分钟出第一张看板。",
   "description": "单文件落地页，按大区块组织；零外链、零运行时依赖。",
+  "header": {
+    "brand": "tailwise",
+    "nav": [
+      {"label": "它替掉了什么", "href": "#why"},
+      {"label": "上手三步", "href": "#start"}
+    ],
+    "cta": {"label": "看示例", "href": "#start"}
+  },
   "hero": {
     "cta": {"label": "看 30 秒示例", "href": "#start"},
     "secondary": {"label": "它替掉了什么", "href": "#why"},

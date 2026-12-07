@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="html-created" content="2026-12-07">
 <meta name="html-updated" content="2026-12-07">
-<meta name="content-hash" content="91655f0a9acea97d">
+<meta name="content-hash" content="b4e28af059761be8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cstyle%3E%3Aroot%7B--px-shadow%3A%23101b2b%3B--frame%3A%23101b2b%3B--px-sea-2%3A%231c6fb0%3B--px-sea-1%3A%232f8fd0%7D%40media(prefers-color-scheme%3Adark)%7B%3Aroot%7B--px-shadow%3A%232e5a87%3B--frame%3A%23a9c8e6%3B--px-sea-2%3A%230a3456%3B--px-sea-1%3A%230e4570%7D%7D%3C%2Fstyle%3E%0A%3Cpath%20d%3D%22M8%2044V32h4v-8h4v-4h8v4h4v-8h16v8h4v8h4v12z%22%20transform%3D%22translate(4%204)%22%20fill%3D%22var(--px-shadow)%22%2F%3E%0A%3Cpath%20d%3D%22M8%2044V32h4v-8h4v-4h8v4h4v-8h16v8h4v8h4v12z%22%20fill%3D%22%23ffffff%22%20stroke%3D%22var(--frame)%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22miter%22%2F%3E%0A%3Crect%20x%3D%2216%22%20y%3D%2252%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22var(--px-sea-2)%22%2F%3E%0A%3Crect%20x%3D%2248%22%20y%3D%2252%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22var(--px-sea-2)%22%2F%3E%0A%3Crect%20x%3D%220%22%20y%3D%2252%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22var(--px-sea-1)%22%2F%3E%0A%3Crect%20x%3D%2232%22%20y%3D%2252%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22var(--px-sea-1)%22%2F%3E%0A%3Crect%20x%3D%220%22%20y%3D%2258%22%20width%3D%228%22%20height%3D%226%22%20fill%3D%22var(--px-sea-2)%22%2F%3E%0A%3Crect%20x%3D%228%22%20y%3D%2258%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22var(--px-sea-1)%22%2F%3E%0A%3Crect%20x%3D%2224%22%20y%3D%2258%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22var(--px-sea-2)%22%2F%3E%0A%3Crect%20x%3D%2240%22%20y%3D%2258%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22var(--px-sea-1)%22%2F%3E%0A%3Crect%20x%3D%2256%22%20y%3D%2258%22%20width%3D%228%22%20height%3D%226%22%20fill%3D%22var(--px-sea-2)%22%2F%3E%0A%3C%2Fsvg%3E%0A">
 <style>/* theme-blue — 晴海 · 像素：蓝天纸面、白色面板、墨色硬边与错位硬阴影，
    等宽字体标题，横条与海纹用重复渐变画成像素块。深色为夜海配色
@@ -209,6 +209,66 @@
    留 14px 海面，视口再窄也不会裁掉墨边和阴影。只在 layout = landing
    时拼接，颜色 token 来自 theme-blue.css。 */
 @media screen {
+  :root {
+    --head-h: 84px;
+    --head-h-m: 112px;
+  }
+  /* The header is a floating game HUD card: a rounded, ink-edged white panel
+     with a hard offset shadow, inset from the sea like the content rails.
+     The theme logo sits before the brand; the action keeps the theme radius. */
+  .layout-landing .site-head {
+    background: transparent;
+    border-bottom: 0;
+    padding: 12px 14px 0;
+  }
+  .layout-landing .site-head-inner {
+    max-width: calc(var(--landing-content, 1120px) + 48px);
+    padding: 12px 22px;
+    background: var(--surface);
+    border: var(--frame-w) solid var(--frame);
+    border-radius: var(--radius);
+    box-shadow: 4px 4px 0 var(--px-shadow);
+  }
+  .layout-landing .site-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-weight: 800;
+  }
+  .layout-landing .site-nav a {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+  }
+  .layout-landing .site-nav a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  /* Buttons sit on a hard pixel shadow and press flush into the page when
+     activated: the shadow disappears and the chip moves down by its offset. */
+  .layout-landing .btn {
+    box-shadow: 4px 4px 0 var(--px-shadow);
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.06s ease, box-shadow 0.06s ease;
+  }
+  .layout-landing .btn:active {
+    transform: translate(4px, 4px);
+    box-shadow: none;
+  }
+  /* Header action is secondary: an ink-edged surface chip that fills with
+     the accent on hover, so the primary filled button stays the loudest. */
+  .layout-landing .site-head-cta {
+    border: var(--frame-w) solid var(--frame);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 3px 3px 0 var(--px-shadow);
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.06s ease, box-shadow 0.06s ease;
+  }
+  .layout-landing .site-head-cta:active {
+    transform: translate(3px, 3px);
+    box-shadow: none;
+  }
   .layout-landing .sec {
     padding: 0 14px;
   }
@@ -237,6 +297,17 @@
   .layout-landing .sec h2 {
     font-weight: 800;
     letter-spacing: 0.01em;
+  }
+}
+
+/* Below the desktop column the sections keep their 14px sea margin and drop
+   to an 18px gutter; the HUD follows. */
+@media screen and (max-width: 640px) {
+  .layout-landing .site-head {
+    padding: 10px 14px 0;
+  }
+  .layout-landing .site-head-inner {
+    padding: 10px 16px;
   }
 }
 
@@ -2379,6 +2450,101 @@ hr {
   margin: 0;
 }
 
+/* ---------- site header ----------
+   Optional brand bar above the hero. Neutral skeleton only: stickiness,
+   width, alignment. Each landing theme file restyles it (rules, pixels,
+   type), so selectors here stay at one class — the theme files use
+   `.layout-landing ...`, which is more specific and wins. */
+.site-head {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--head-bg, var(--bg));
+  border-bottom: 1px solid var(--line);
+}
+.site-head-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 28px;
+  width: 100%;
+  max-width: calc(var(--landing-content, 1120px) + 2 * 24px);
+  margin: 0 auto;
+  padding: 14px 24px;
+}
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+/* Same theme logo as the favicon, drawn inline so it follows the page tokens. */
+.site-logo {
+  display: inline-flex;
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+.site-logo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.site-brand:hover,
+.site-nav a:hover,
+.site-head-cta:hover {
+  text-decoration: none;
+}
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-size: 0.88rem;
+}
+.site-nav a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.site-nav a:hover {
+  color: var(--accent);
+}
+.site-head-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  color: var(--accent);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.site-head-cta:hover {
+  background: var(--accent);
+  color: var(--surface);
+}
+.site-head-cta:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+/* Anchor jumps land below the sticky bar; themes tune --head-h to their
+   own header height, and the mobile value covers the two-row wrap. */
+html:has(.site-head) {
+  scroll-padding-top: var(--head-h, 5.5rem);
+}
+@media (max-width: 640px) {
+  html:has(.site-head) {
+    scroll-padding-top: var(--head-h-m, 8.5rem);
+  }
+}
+
 /* ---------- hero ---------- */
 .layout-landing .sec-hero h1 {
   max-width: 14em;
@@ -2580,6 +2746,17 @@ hr {
   .layout-landing .sec {
     --sec-gutter: 18px;
   }
+  .site-head-inner {
+    padding: 12px 18px;
+  }
+  /* Brand and action share the first row; the nav drops to its own row and
+     scrolls sideways instead of disappearing. */
+  .site-nav {
+    order: 3;
+    width: 100%;
+    gap: 8px 20px;
+    overflow-x: auto;
+  }
   .layout-landing .stats {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2643,6 +2820,9 @@ hr {
     max-width: none;
     padding: 0;
   }
+  .site-head {
+    display: none;
+  }
   .layout-landing .sec {
     display: block;
     min-height: 0;
@@ -2692,7 +2872,31 @@ hr {
 </style>
 </head>
 <body>
-<main class="layout layout-landing">
+<main class="layout layout-landing" style="--landing-content: 1120px">
+<header class="site-head">
+<div class="site-head-inner">
+<a class="site-brand" href="#page-title"><span class="site-logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M8 44V32h4v-8h4v-4h8v4h4v-8h16v8h4v8h4v12z" transform="translate(4 4)" fill="var(--px-shadow)"/>
+<path d="M8 44V32h4v-8h4v-4h8v4h4v-8h16v8h4v8h4v12z" fill="#ffffff" stroke="var(--frame)" stroke-width="2" stroke-linejoin="miter"/>
+<rect x="16" y="52" width="16" height="6" fill="var(--px-sea-2)"/>
+<rect x="48" y="52" width="16" height="6" fill="var(--px-sea-2)"/>
+<rect x="0" y="52" width="16" height="6" fill="var(--px-sea-1)"/>
+<rect x="32" y="52" width="16" height="6" fill="var(--px-sea-1)"/>
+<rect x="0" y="58" width="8" height="6" fill="var(--px-sea-2)"/>
+<rect x="8" y="58" width="16" height="6" fill="var(--px-sea-1)"/>
+<rect x="24" y="58" width="16" height="6" fill="var(--px-sea-2)"/>
+<rect x="40" y="58" width="16" height="6" fill="var(--px-sea-1)"/>
+<rect x="56" y="58" width="8" height="6" fill="var(--px-sea-2)"/>
+</svg>
+</span><span>gen-html</span></a>
+<nav class="site-nav">
+<a href="#why">它替掉了什么</a>
+<a href="#start">上手三步</a>
+<a href="#json">一份 JSON</a>
+</nav>
+<a class="site-head-cta" href="#start">看示例</a>
+</div>
+</header>
 <header class="sec sec-hero" style="--sec-content: 1120px">
 <div class="sec-inner">
 <h1 id="page-title">一份 JSON，出一个能直接发的页面</h1>

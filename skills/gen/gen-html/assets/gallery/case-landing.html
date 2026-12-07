@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="html-created" content="2026-12-07">
 <meta name="html-updated" content="2026-12-07">
-<meta name="content-hash" content="91655f0a9acea97d">
+<meta name="content-hash" content="b4e28af059761be8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cstyle%3E%3Aroot%7B--accent%3A%23c22e12%3B--frame%3A%231a160f%7D%40media(prefers-color-scheme%3Adark)%7B%3Aroot%7B--accent%3A%23ff7a54%3B--frame%3A%23c9c0ae%7D%7D%3C%2Fstyle%3E%0A%3Crect%20x%3D%2232%22%20y%3D%2210%22%20width%3D%2222%22%20height%3D%2222%22%20fill%3D%22var(--accent)%22%2F%3E%0A%3Crect%20x%3D%2210%22%20y%3D%2232%22%20width%3D%2222%22%20height%3D%2222%22%20fill%3D%22var(--accent)%22%2F%3E%0A%3Cpath%20d%3D%22M10%2010h44v44H10zM10%2032h44M32%2010v44%22%20fill%3D%22none%22%20stroke%3D%22var(--frame)%22%20stroke-width%3D%222%22%2F%3E%0A%3C%2Fsvg%3E%0A">
 <style>/* theme-throughline — bold ruled editorial: framed blocks stack flush and
    share one hairline (--block-gap: 0), section rules run full-bleed across
@@ -257,6 +257,48 @@
    Loaded only when layout = landing, right after the theme tokens; colours
    and rhythm tokens come from theme-throughline.css. */
 @media screen {
+  :root {
+    --head-h: 88px;
+    --head-h-m: 114px;
+  }
+  /* Masthead: the same side rails as every section, the theme logo in heavy
+     type, nav set in spaced monospace caps. The hero's own top rule and the
+     header's bottom rule are the same line, so the hero drops its border
+     when a header sits above it. */
+  .layout-landing .site-head {
+    background: var(--bg);
+    border-bottom: var(--frame-w) solid var(--frame);
+  }
+  .layout-landing .site-head-inner {
+    border-left: var(--frame-w) solid var(--frame);
+    border-right: var(--frame-w) solid var(--frame);
+    padding-top: 22px;
+    padding-bottom: 22px;
+  }
+  .layout-landing .site-head + .sec-hero {
+    border-top: 0;
+  }
+  .layout-landing .site-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.08rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+  }
+  .layout-landing .site-nav a {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .layout-landing .site-head-cta {
+    border-radius: 0;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
   .layout-landing .sec {
     border-top: var(--frame-w) solid var(--frame);
     border-bottom: var(--frame-w) solid var(--frame);
@@ -303,7 +345,8 @@
 /* Landing rails drop their side rules below the desktop column, and the
    accent tick keeps clear of the mobile gutter. */
 @media screen and (max-width: 959.98px) {
-  .layout-landing .sec-inner {
+  .layout-landing .sec-inner,
+  .layout-landing .site-head-inner {
     border-left: 0;
     border-right: 0;
   }
@@ -2457,6 +2500,97 @@ hr {
   margin: 0;
 }
 
+/* ---------- site header ----------
+   Optional brand bar above the hero. Neutral skeleton only: stickiness,
+   width, alignment. Each landing theme file restyles it (rules, pixels,
+   type), so selectors here stay at one class — the theme files use
+   `.layout-landing ...`, which is more specific and wins. */
+.site-head {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--head-bg, var(--bg));
+  border-bottom: 1px solid var(--line);
+}
+.site-head-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 28px;
+  width: 100%;
+  max-width: calc(var(--landing-content, 1120px) + 2 * 24px);
+  margin: 0 auto;
+  padding: 14px 24px;
+}
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+/* Same theme logo as the favicon, drawn inline so it follows the page tokens. */
+.site-logo {
+  display: inline-flex;
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+.site-logo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.site-brand:hover,
+.site-nav a:hover,
+.site-head-cta:hover {
+  text-decoration: none;
+}
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-size: 0.88rem;
+}
+.site-nav a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.site-nav a:hover {
+  color: var(--accent);
+}
+.site-head-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  color: var(--accent);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.site-head-cta:hover {
+  background: var(--accent);
+  color: var(--surface);
+}
+/* Anchor jumps land below the sticky bar; themes tune --head-h to their
+   own header height, and the mobile value covers the two-row wrap. */
+html:has(.site-head) {
+  scroll-padding-top: var(--head-h, 5.5rem);
+}
+@media (max-width: 640px) {
+  html:has(.site-head) {
+    scroll-padding-top: var(--head-h-m, 8.5rem);
+  }
+}
+
 /* ---------- hero ---------- */
 .layout-landing .sec-hero h1 {
   max-width: 14em;
@@ -2658,6 +2792,17 @@ hr {
   .layout-landing .sec {
     --sec-gutter: 18px;
   }
+  .site-head-inner {
+    padding: 12px 18px;
+  }
+  /* Brand and action share the first row; the nav drops to its own row and
+     scrolls sideways instead of disappearing. */
+  .site-nav {
+    order: 3;
+    width: 100%;
+    gap: 8px 20px;
+    overflow-x: auto;
+  }
   .layout-landing .stats {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2721,6 +2866,9 @@ hr {
     max-width: none;
     padding: 0;
   }
+  .site-head {
+    display: none;
+  }
   .layout-landing .sec {
     display: block;
     min-height: 0;
@@ -2770,7 +2918,23 @@ hr {
 </style>
 </head>
 <body>
-<main class="layout layout-landing">
+<main class="layout layout-landing" style="--landing-content: 1120px">
+<header class="site-head">
+<div class="site-head-inner">
+<a class="site-brand" href="#page-title"><span class="site-logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<rect x="32" y="10" width="22" height="22" fill="var(--accent)"/>
+<rect x="10" y="32" width="22" height="22" fill="var(--accent)"/>
+<path d="M10 10h44v44H10zM10 32h44M32 10v44" fill="none" stroke="var(--frame)" stroke-width="2"/>
+</svg>
+</span><span>gen-html</span></a>
+<nav class="site-nav">
+<a href="#why">它替掉了什么</a>
+<a href="#start">上手三步</a>
+<a href="#json">一份 JSON</a>
+</nav>
+<a class="site-head-cta" href="#start">看示例</a>
+</div>
+</header>
 <header class="sec sec-hero" style="--sec-content: 1120px">
 <div class="sec-inner">
 <h1 id="page-title">一份 JSON，出一个能直接发的页面</h1>

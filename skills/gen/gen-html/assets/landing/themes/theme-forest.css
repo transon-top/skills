@@ -2,6 +2,32 @@
    首屏铺一层很淡的强调色光晕，按钮与证明条用主题圆角。只在
    layout = landing 时拼接，颜色 token 来自 theme-forest.css。 */
 @media screen {
+  :root {
+    --head-h: 78px;
+    --head-h-m: 110px;
+  }
+  /* The header sinks into the paper: a translucent warm wash with a light
+     blur, no rule, the brand in serif. Scrolled sections soften underneath
+     instead of meeting a hard edge. */
+  .layout-landing .site-head {
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-bottom: 0;
+  }
+  .layout-landing .site-head-inner {
+    padding-top: 18px;
+    padding-bottom: 18px;
+  }
+  .layout-landing .site-brand {
+    font-family: var(--font-display);
+    font-size: 1.12rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .layout-landing .site-head-cta {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  }
   .layout-landing .sec-hero {
     background: radial-gradient(115% 85% at 50% 0%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%);
   }

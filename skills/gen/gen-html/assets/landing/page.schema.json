@@ -12,6 +12,7 @@
     "title": {"type": "string", "minLength": 1, "maxLength": 60},
     "subtitle": {"type": "string", "minLength": 1, "maxLength": 200},
     "description": {"type": "string", "minLength": 40, "maxLength": 160},
+    "header": {"$ref": "#/$defs/SiteHeader"},
     "hero": {"$ref": "#/$defs/Hero"},
     "blocks": {
       "type": "array",
@@ -24,6 +25,7 @@
   "$defs": {
     "ShortText": {"$ref": "https://example.com/gen-html/page.schema.json#/$defs/ShortText"},
     "Label": {"$ref": "https://example.com/gen-html/page.schema.json#/$defs/Label"},
+    "Href": {"$ref": "https://example.com/gen-html/page.schema.json#/$defs/Href"},
     "Link": {"$ref": "https://example.com/gen-html/page.schema.json#/$defs/Link"},
     "Block": {"$ref": "https://example.com/gen-html/page.schema.json#/$defs/Block"},
     "LandingWidth": {
@@ -36,6 +38,23 @@
       "type": "string",
       "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,40}$",
       "description": "Optional in-page anchor id; links use #id."
+    },
+    "SiteHeader": {
+      "type": "object",
+      "description": "Optional bar above the hero: brand, up to four in-page links, one small action. Omit it when the page has no brand name to show; the hero still carries the promise.",
+      "additionalProperties": false,
+      "required": ["brand"],
+      "properties": {
+        "brand": {"$ref": "#/$defs/Label"},
+        "href": {"$ref": "#/$defs/Href", "description": "Where the brand points; defaults to #page-title."},
+        "nav": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {"$ref": "#/$defs/Link"}
+        },
+        "cta": {"$ref": "#/$defs/Link"}
+      }
     },
     "Hero": {
       "type": "object",

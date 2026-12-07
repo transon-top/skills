@@ -4,6 +4,48 @@
    Loaded only when layout = landing, right after the theme tokens; colours
    and rhythm tokens come from theme-throughline.css. */
 @media screen {
+  :root {
+    --head-h: 88px;
+    --head-h-m: 114px;
+  }
+  /* Masthead: the same side rails as every section, the theme logo in heavy
+     type, nav set in spaced monospace caps. The hero's own top rule and the
+     header's bottom rule are the same line, so the hero drops its border
+     when a header sits above it. */
+  .layout-landing .site-head {
+    background: var(--bg);
+    border-bottom: var(--frame-w) solid var(--frame);
+  }
+  .layout-landing .site-head-inner {
+    border-left: var(--frame-w) solid var(--frame);
+    border-right: var(--frame-w) solid var(--frame);
+    padding-top: 22px;
+    padding-bottom: 22px;
+  }
+  .layout-landing .site-head + .sec-hero {
+    border-top: 0;
+  }
+  .layout-landing .site-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.08rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+  }
+  .layout-landing .site-nav a {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .layout-landing .site-head-cta {
+    border-radius: 0;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
   .layout-landing .sec {
     border-top: var(--frame-w) solid var(--frame);
     border-bottom: var(--frame-w) solid var(--frame);
@@ -50,7 +92,8 @@
 /* Landing rails drop their side rules below the desktop column, and the
    accent tick keeps clear of the mobile gutter. */
 @media screen and (max-width: 959.98px) {
-  .layout-landing .sec-inner {
+  .layout-landing .sec-inner,
+  .layout-landing .site-head-inner {
     border-left: 0;
     border-right: 0;
   }

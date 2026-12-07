@@ -4,6 +4,66 @@
    留 14px 海面，视口再窄也不会裁掉墨边和阴影。只在 layout = landing
    时拼接，颜色 token 来自 theme-blue.css。 */
 @media screen {
+  :root {
+    --head-h: 84px;
+    --head-h-m: 112px;
+  }
+  /* The header is a floating game HUD card: a rounded, ink-edged white panel
+     with a hard offset shadow, inset from the sea like the content rails.
+     The theme logo sits before the brand; the action keeps the theme radius. */
+  .layout-landing .site-head {
+    background: transparent;
+    border-bottom: 0;
+    padding: 12px 14px 0;
+  }
+  .layout-landing .site-head-inner {
+    max-width: calc(var(--landing-content, 1120px) + 48px);
+    padding: 12px 22px;
+    background: var(--surface);
+    border: var(--frame-w) solid var(--frame);
+    border-radius: var(--radius);
+    box-shadow: 4px 4px 0 var(--px-shadow);
+  }
+  .layout-landing .site-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-weight: 800;
+  }
+  .layout-landing .site-nav a {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+  }
+  .layout-landing .site-nav a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  /* Buttons sit on a hard pixel shadow and press flush into the page when
+     activated: the shadow disappears and the chip moves down by its offset. */
+  .layout-landing .btn {
+    box-shadow: 4px 4px 0 var(--px-shadow);
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.06s ease, box-shadow 0.06s ease;
+  }
+  .layout-landing .btn:active {
+    transform: translate(4px, 4px);
+    box-shadow: none;
+  }
+  /* Header action is secondary: an ink-edged surface chip that fills with
+     the accent on hover, so the primary filled button stays the loudest. */
+  .layout-landing .site-head-cta {
+    border: var(--frame-w) solid var(--frame);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 3px 3px 0 var(--px-shadow);
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.06s ease, box-shadow 0.06s ease;
+  }
+  .layout-landing .site-head-cta:active {
+    transform: translate(3px, 3px);
+    box-shadow: none;
+  }
   .layout-landing .sec {
     padding: 0 14px;
   }
@@ -32,5 +92,16 @@
   .layout-landing .sec h2 {
     font-weight: 800;
     letter-spacing: 0.01em;
+  }
+}
+
+/* Below the desktop column the sections keep their 14px sea margin and drop
+   to an 18px gutter; the HUD follows. */
+@media screen and (max-width: 640px) {
+  .layout-landing .site-head {
+    padding: 10px 14px 0;
+  }
+  .layout-landing .site-head-inner {
+    padding: 10px 16px;
   }
 }

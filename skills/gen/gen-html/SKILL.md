@@ -70,6 +70,7 @@ cd <本技能目录>/tools && npm ls --depth=0
 | `title` | 必填，schema ≤60 字符；同时输出为 `<title>` 和正文 h1 |
 | `description` | 必填，schema 40–160 字符；同时输出为 meta description 与 og:description |
 | `layout` | 可省略（默认报告页）。落地页写 `"landing"`，启用大区块外壳与落地页专属块；报告页用了会被 schema 拒绝 |
+| `header` | 仅 `layout: "landing"`，可选：`brand` 必填，`href`、`nav`（≤4 条页内链接）、`cta` 可选；渲染成吸顶页头，外观随主题 |
 | `hero` | 仅 `layout: "landing"` 必填：`cta`（唯一主按钮）、`secondary`（可选文字链）、`proof`、`width` |
 | `subtitle` | 落地页必填，渲染在 h1 下；报告页可选 |
 | `meta` | 可选，≤6 组 `{label, value}`；`label` 写字段名（日期、团队、密级），`value` 写具体值，标题下按「标签 / 值」两行排列。落地页不输出 meta |
@@ -115,7 +116,7 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 
 三套基础主题：`theme-throughline`（默认）同时改版式——带框块去掉间距、紧贴共享一条边线（stats 与 compare 的并列框格同样无缝拼接），分节线与页眉页脚线从内容列左缘贯穿到视口右缘，目录右侧有一条贯穿视口高度的竖线，当前小节用强调色块和高亮刻度标出；`theme-forest` 保持原有版式；`theme-blue` 也是 token 加屏幕装饰——蓝天纸面、白色面板、墨边与错位硬阴影、等宽标题，页眉页脚用像素横条，深色是夜海配色。描述对不上任何一套时，选最接近的并在交付时说明；不要为一次需求新建主题，除非用户要求。新增主题时把这一行补上。
 
-`layout: "landing"` 时渲染器自动改用 `assets/landing/page.schema.json`，额外拼接 `assets/landing/landing.css`，并从 `assets/landing/components/` 加载落地页模板；报告页的 schema、模板与产物都不含落地页内容。落地页沿用主题 token，section 边框、hero、CTA 与竖线由这份样式提供。通用块模板仍共用 `assets/scaffold/components/`；渲染器预加载两个模板目录，include 可跨目录解析。
+`layout: "landing"` 时渲染器自动改用 `assets/landing/page.schema.json`，额外拼接 `assets/landing/landing.css`，并从 `assets/landing/components/` 加载落地页模板；报告页的 schema、模板与产物都不含落地页内容。落地页沿用主题 token，section 边框、hero、CTA、页头骨架与竖线由这份样式提供；页头外观（横线、圆角像素卡、透明模糊）在落地页主题文件里。通用块模板仍共用 `assets/scaffold/components/`；渲染器预加载两个模板目录，include 可跨目录解析。
 
 渲染器另外做三件事：
 
@@ -215,6 +216,7 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 | `quote` | `text`、`author`、`role`、`source` | 客户证言；`source` 是 `{label, href}`，没有真实出处就不要写 |
 | `faq` | `title`、`lead`、`items`：`q` / `a` | 异议，4–6 条 |
 | `cta` | `title`、`text`、`action`、`note` | 收尾动作，只能一个且在最后一个块 |
+| 页面 `header` | `brand`、`href`、`nav`、`cta` | 可选页头；品牌 + 页内导航 + 小动作，打印时隐藏 |
 | 页面 `hero` | `cta`、`secondary`、`proof`、`width` | 首屏；`cta` 唯一主按钮，`secondary` 可选文字链 |
 
 `width` 取 640–1600，默认 1120，控制该节内容宽度；外框左右各加 24px 给竖线。整页通常统一宽度，竖线才能连续。字段与节拍见 `references/genres/landing.md`。
