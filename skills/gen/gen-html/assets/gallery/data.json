@@ -6,7 +6,7 @@
   "meta": [
     {"label": "来源", "value": "assets/scaffold"},
     {"label": "样式", "value": "themes/ + theme.css"},
-    {"label": "组件", "value": "19 个"}
+    {"label": "组件", "value": "24 个（含落地页 5）"}
   ],
   "toc": {"title": "目录"},
   "blocks": [
@@ -22,11 +22,12 @@
     },
     {
       "type": "card",
-      "title": "按体裁骨架生成的两份页面",
-      "text": "调研报告与学习笔记，完整走 JSON → 模板管线；案例页用默认贯穿主题。",
+      "title": "按体裁骨架生成的三份页面",
+      "text": "调研报告、学习笔记与落地页，完整走 JSON → 模板管线；案例页用默认贯穿主题。",
       "links": [
         {"label": "调研报告：日志选型", "href": "./case-research.html"},
-        {"label": "学习笔记：B+ 树", "href": "./case-study-notes.html"}
+        {"label": "学习笔记：B+ 树", "href": "./case-study-notes.html"},
+        {"label": "落地页：大区块", "href": "./case-landing.html"}
       ]
     },
     {
@@ -42,7 +43,8 @@
         ["图", "diagram", "Mermaid 流程图、时序图等，构建期为 SVG"],
         ["过程", "timeline / steps / todo", "时间线、步骤、待办清单"],
         ["流程", "flow", "阶段卡片：行内并排、行间下箭头"],
-        ["导航", "toc（页面级）", "自动收集 heading；滚动高亮；桌面左栏，移动端折叠"]
+        ["导航", "toc（页面级）", "自动收集 heading；滚动高亮；桌面左栏，移动端折叠"],
+        ["落地页", "section / proof / quote / faq / cta", "仅 layout=landing；每个 section 自带宽度、上下线与左右竖线"]
       ],
       "caption": "下面按类别给出实例"
     },
@@ -520,7 +522,7 @@
     {
       "type": "stats",
       "items": [
-        {"label": "组件", "value": "19 个"},
+        {"label": "组件", "value": "24 个（含落地页 5）"},
         {"label": "外部请求", "value": "0"},
         {"label": "运行时 JS", "value": "0 KB", "note": "本模板默认无脚本"},
         {"label": "本页大小", "value": "约 193 KB", "note": "含内联图片、公式与图"}

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-print-title="组件列表" data-print-date="2026-12-04">
+<html lang="zh-CN" data-print-title="组件列表" data-print-date="2026-12-07">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,9 +10,9 @@
 <meta property="og:title" content="组件列表">
 <meta property="og:site_name" content="labs.ggbun.com">
 <meta name="twitter:card" content="summary">
-<meta name="html-created" content="2026-12-04">
-<meta name="html-updated" content="2026-12-04">
-<meta name="content-hash" content="efd306cd46025a7b">
+<meta name="html-created" content="2026-12-07">
+<meta name="html-updated" content="2026-12-07">
+<meta name="content-hash" content="63bce17805a86a7d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cstyle%3E%3Aroot%7B--accent-soft%3A%23dfede3%3B--accent%3A%232f6b4f%3B--muted%3A%234f6156%7D%40media(prefers-color-scheme%3Adark)%7B%3Aroot%7B--accent-soft%3A%231d3428%3B--accent%3A%235fb58a%3B--muted%3A%23b2c4b5%7D%7D%3C%2Fstyle%3E%0A%3Cpath%20d%3D%22M2%2054c10-6%2020-6%2030-1s20%205%2030-1v12H2z%22%20fill%3D%22var(--accent-soft)%22%2F%3E%0A%3Cpath%20d%3D%22M32%206%2022%2024h20z%22%20fill%3D%22var(--accent)%22%20stroke%3D%22var(--accent)%22%20stroke-width%3D%226%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M32%2016%2017%2038h30z%22%20fill%3D%22var(--accent)%22%20stroke%3D%22var(--accent)%22%20stroke-width%3D%226%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M32%2027%2012%2051h40z%22%20fill%3D%22var(--accent)%22%20stroke%3D%22var(--accent)%22%20stroke-width%3D%226%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M29%2051h6v7h-6z%22%20fill%3D%22var(--muted)%22%20stroke%3D%22var(--muted)%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3C%2Fsvg%3E%0A">
 <style>/* theme-forest — 参考苔原 · 温室主题：苔绿纸面、单一森林绿强调色，
    衬线标题配柔和正文，图表色板从共享七色基线中轮转，以绿打头。
@@ -2277,16 +2277,16 @@ hr {
 </div>
 <div>
 <dt>组件</dt>
-<dd>19 个</dd>
+<dd>24 个（含落地页 5）</dd>
 </div>
 </dl>
 </header>
 <p class="lead">本页与正式页面走同一条渲染管线：token 来自 themes/，组件样式来自 theme.css。改完主题或模板后重新生成，这里就是最新的组件与样式。</p>
 <h2 id="section-1">内容设计案例</h2>
 <section class="card">
-<h3 class="card-title">按体裁骨架生成的两份页面</h3>
-<p>调研报告与学习笔记，完整走 JSON → 模板管线；案例页用默认贯穿主题。</p>
-<p class="links"><a href="./case-research.html">调研报告：日志选型</a><a href="./case-study-notes.html">学习笔记：B+ 树</a></p>
+<h3 class="card-title">按体裁骨架生成的三份页面</h3>
+<p>调研报告、学习笔记与落地页，完整走 JSON → 模板管线；案例页用默认贯穿主题。</p>
+<p class="links"><a href="./case-research.html">调研报告：日志选型</a><a href="./case-study-notes.html">学习笔记：B+ 树</a><a href="./case-landing.html">落地页：大区块</a></p>
 </section>
 <figure class="table-wrap">
 <table>
@@ -2302,6 +2302,7 @@ hr {
 <tr><td>过程</td><td>timeline / steps / todo</td><td>时间线、步骤、待办清单</td></tr>
 <tr><td>流程</td><td>flow</td><td>阶段卡片：行内并排、行间下箭头</td></tr>
 <tr><td>导航</td><td>toc（页面级）</td><td>自动收集 heading；滚动高亮；桌面左栏，移动端折叠</td></tr>
+<tr><td>落地页</td><td>section / proof / quote / faq / cta</td><td>仅 layout=landing；每个 section 自带宽度、上下线与左右竖线</td></tr>
 </tbody>
 </table>
 <figcaption>下面按类别给出实例</figcaption></figure>
@@ -4055,7 +4056,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 <dl class="stats">
 <div class="stat">
 <dt>组件</dt>
-<dd>19 个</dd>
+<dd>24 个（含落地页 5）</dd>
 </div>
 <div class="stat">
 <dt>外部请求</dt>

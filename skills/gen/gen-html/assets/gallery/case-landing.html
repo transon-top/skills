@@ -1,0 +1,2928 @@
+<!doctype html>
+<html lang="zh-CN" data-print-title="一份 JSON，出一个能直接发的页面" data-print-date="2026-12-07">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一份 JSON，出一个能直接发的页面</title>
+<meta name="description" content="用一份 JSON 生成可发布的单文件落地页：首屏、证据、异议与行动按大区块组织，零外链、零运行时依赖。">
+<meta property="og:description" content="用一份 JSON 生成可发布的单文件落地页：首屏、证据、异议与行动按大区块组织，零外链、零运行时依赖。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="一份 JSON，出一个能直接发的页面">
+<meta property="og:site_name" content="labs.ggbun.com">
+<meta name="twitter:card" content="summary">
+<meta name="html-created" content="2026-12-07">
+<meta name="html-updated" content="2026-12-07">
+<meta name="content-hash" content="91655f0a9acea97d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cstyle%3E%3Aroot%7B--accent%3A%23c22e12%3B--frame%3A%231a160f%7D%40media(prefers-color-scheme%3Adark)%7B%3Aroot%7B--accent%3A%23ff7a54%3B--frame%3A%23c9c0ae%7D%7D%3C%2Fstyle%3E%0A%3Crect%20x%3D%2232%22%20y%3D%2210%22%20width%3D%2222%22%20height%3D%2222%22%20fill%3D%22var(--accent)%22%2F%3E%0A%3Crect%20x%3D%2210%22%20y%3D%2232%22%20width%3D%2222%22%20height%3D%2222%22%20fill%3D%22var(--accent)%22%2F%3E%0A%3Cpath%20d%3D%22M10%2010h44v44H10zM10%2032h44M32%2010v44%22%20fill%3D%22none%22%20stroke%3D%22var(--frame)%22%20stroke-width%3D%222%22%2F%3E%0A%3C%2Fsvg%3E%0A">
+<style>/* theme-throughline — bold ruled editorial: framed blocks stack flush and
+   share one hairline (--block-gap: 0), section rules run full-bleed across
+   the viewport, and the TOC hangs beside a viewport-height rule with an
+   accent tick on the active item. Square corners, heavy display type,
+   one vermilion accent on warm paper.
+   Layout overrides come after the tokens and use a more specific selector
+   than theme.css, which is concatenated after this file. Screen-only
+   decoration is inside @media screen, so paper keeps the print block's
+   palette and rhythm. */
+:root {
+  color-scheme: light;
+  --bg: #f2efe7;
+  --surface: #fbf9f3;
+  --text: #16130d;
+  --muted: #5e574b;
+  --line: #c8c0b0;
+  --frame: #1a160f;
+  --frame-w: 1px;
+  --block-gap: 0px;
+  --accent: #c22e12;
+  --accent-soft: #f5dbd1;
+  --info: #34527a;
+  --warn: #7a5c0e;
+  --danger: #a52f22;
+  --ok: #2f6f4f;
+  --tint-info: #e9eef5;
+  --tint-warn: #f7eeda;
+  --tint-danger: #f8e3dd;
+  --tint-ok: #e5efe6;
+  --chart-1: #c22e12;
+  --chart-2: #1f5f8b;
+  --chart-3: #2e7d5b;
+  --chart-4: #9a6a00;
+  --chart-5: #5b4a8a;
+  --chart-6: #6b6459;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --radius: 0;
+  --maxw: 860px;
+}
+
+/* Screen-only: print always uses the light palette, so dark tokens never
+   reach paper. */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #12100d;
+    --surface: #1a1713;
+    --text: #f3efe5;
+    --muted: #a69e8f;
+    --line: #3c362d;
+    --frame: #c9c0ae;
+    --accent: #ff7a54;
+    --accent-soft: #372019;
+    --info: #93a9c9;
+    --warn: #d9b34a;
+    --danger: #e0857d;
+    --ok: #6fbf95;
+    --tint-info: #161b22;
+    --tint-warn: #262012;
+    --tint-danger: #2b1814;
+    --tint-ok: #15221b;
+    --chart-1: #ff7a54;
+    --chart-2: #7cb8e8;
+    --chart-3: #6fbf95;
+    --chart-4: #d9b34a;
+    --chart-5: #a99be0;
+    --chart-6: #a8a194;
+  }
+}
+
+@media screen {
+  /* The full-bleed rules below run to the viewport edge (100vw includes the
+     scrollbar, so they spill a few pixels). Clip on the root as well, so no
+     horizontal scroll is possible; clip keeps position: sticky working,
+     unlike hidden. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  /* Heavy display type: theme.css sets 600, this drops the ink weight in. */
+  .layout h1 {
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .page > h2 {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .layout .card-title {
+    font-weight: 700;
+  }
+
+  /* Horizontal rules start at the content column's left edge and run off the
+     right edge of the viewport. left: 100vw tricks would cross the TOC rail
+     in the left margin; this keeps the directory clean while still reading
+     as a line that leaves the page. */
+  .page-head {
+    position: relative;
+  }
+  .page-head::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: calc(50vw + var(--maxw) / 2 - 24px);
+    height: var(--frame-w);
+    background: var(--frame);
+    pointer-events: none;
+  }
+
+  /* Section rule above every top-level h2, with an accent tab on its left
+     end. */
+  .page > h2 {
+    position: relative;
+  }
+  .page > h2::before {
+    content: "";
+    position: absolute;
+    top: -26px;
+    left: 0;
+    width: calc(50vw + var(--maxw) / 2 - 24px);
+    border-top: var(--frame-w) solid var(--frame);
+    pointer-events: none;
+  }
+  .page > h2::after {
+    content: "";
+    position: absolute;
+    top: -28px;
+    left: 0;
+    width: 64px;
+    height: 6px;
+    background: var(--accent);
+    pointer-events: none;
+  }
+
+  /* Divider block: one hairline running off the page. */
+  .page > hr {
+    position: relative;
+    height: 0;
+    margin: 44px 0;
+    border: 0;
+  }
+  .page > hr::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(50vw + var(--maxw) / 2 - 24px);
+    border-top: 1px solid var(--frame);
+    pointer-events: none;
+  }
+
+  /* Footer rule mirrors the masthead bar. */
+  .page-foot {
+    position: relative;
+  }
+  .page-foot::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: calc(50vw + var(--maxw) / 2 - 24px);
+    height: var(--frame-w);
+    background: var(--frame);
+    pointer-events: none;
+  }
+
+  /* TOC rail: a rule pinned to the viewport, running beside the directory
+     for the full height of the screen. It sits on the rail's right edge,
+     which is 24px left of the centered layout column. */
+  .toc-rail::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    right: calc(50% + var(--maxw) / 2 + 24px);
+    width: var(--frame-w);
+    background: var(--frame);
+    pointer-events: none;
+  }
+
+  /* Multi-column framed groups drop their gutters too. The grid paints the
+     frame color through a --frame-w gap, so neighbouring cells share one
+     rule instead of stacking two borders; the group frame stays 1px. */
+  .layout .stats,
+  .layout .compare-grid {
+    gap: var(--frame-w);
+    background: var(--frame);
+    border: var(--frame-w) solid var(--frame);
+  }
+  .layout .stats > div,
+  .layout .compare-option {
+    border: 0;
+  }
+
+  /* Active section: tinted row plus an accent tick reaching the viewport
+     rule, so the highlight reads as part of the line. */
+  .toc a {
+    position: relative;
+  }
+  .toc a.is-active {
+    background: var(--accent-soft);
+  }
+  .toc a.is-active::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: 10px;
+    height: var(--frame-w);
+    transform: translateY(-50%);
+    background: var(--accent);
+    pointer-events: none;
+  }
+}
+
+/* Square corners: theme.css pins a few literal radii outside --radius. */
+.layout .callout,
+.layout .callout-icon,
+.layout .stats > div,
+.layout .flow-node,
+.layout .compare-best span,
+.layout .todo-mark {
+  border-radius: 0;
+}
+.layout p code,
+.layout li code,
+.layout td code {
+  border-radius: 0;
+}
+.layout .steps li::before {
+  border-radius: 0;
+}
+
+/* Component styles only. Colors, type and spacing come from
+   themes/theme-*.css; switch with `render.mjs --theme <name>`.
+   The print block below pins page colors regardless of theme.
+
+   Layout tokens (inline fallbacks keep the current look, so themes written
+   before these existed need no change):
+     --block-gap  vertical rhythm of framed blocks (28px)
+     --frame      frame border color (falls back to --line)
+     --frame-w    frame border width (1px)
+   theme-throughline sets --block-gap: 0 so framed blocks stack flush and
+   share one hairline; see the screen-only adjacency rule before `hr`. */
+
+/* Code blocks keep one palette across themes; only the OS light/dark
+   setting switches it. Official Ayu Light / Ayu Dark surfaces. */
+:root {
+  /* Figures (chart, plot, diagram, tikz, asy) use one neutral surface in
+     every theme, the same one as their title/legend bar, so series colors
+     are always judged against the same background. */
+  --figure-bg: #fafafa;
+  --code-bg: #fafafa;
+  --code-fg: #5c6166;
+  --code-comment: #727378;
+  --code-keyword: #c05205;
+  --code-string: #5e7e00;
+  --code-constant: #8e5cc0;
+  --code-function: #996b00;
+  --code-entity: #147aaf;
+  --code-tag: #277c99;
+  --code-operator: #d63819;
+  --code-special: #aa6218;
+  --code-regexp: #2e8166;
+  --code-markup: #e41818;
+}
+
+/* Screen-only: printed code blocks always use the light palette. */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --figure-bg: #0b0e14;
+    --code-bg: #0b0e14;
+    --code-fg: #bfbdb6;
+    --code-comment: #728191;
+    --code-keyword: #ff8f40;
+    --code-string: #aad94c;
+    --code-constant: #d2a6ff;
+    --code-function: #ffb454;
+    --code-entity: #59c2ff;
+    --code-tag: #39bae6;
+    --code-operator: #f29668;
+    --code-special: #e6c08a;
+    --code-regexp: #95e6cb;
+    --code-markup: #f07178;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The mobile TOC translates the page sideways; clip the horizontal overflow
+   on screen only. Print lays the page out on paper, untouched. */
+@media screen {
+  html,
+  body { overflow-x: clip; }
+}
+
+/* Root size is the rem base for every size below; body inherits it. */
+html { font-size: 14px; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  line-height: 1.75;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 鼠标拖选的字用主题强调色做底色；文字取 --bg，浅色和深色模式下都能保持对比度。 */
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+/* Scrollbars take the theme: thumb takes --line and --radius, track stays
+   transparent so an inner scroller (table cards, code panels) shows the
+   surface it sits on instead of painting the page background over the card
+   edge. Chromium and Safari get ::-webkit-scrollbar, which honours the
+   radius; Firefox has no such selector and gets scrollbar-color instead (it
+   cannot round the thumb). A non-auto scrollbar-color makes browsers drop the
+   -webkit- rules, which would flatten --radius to the native pill, so it
+   stays behind the feature query. */
+@media screen {
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-color: var(--line) transparent;
+    }
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+    background: transparent;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border-radius: var(--radius);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--muted);
+  }
+}
+
+.layout {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 56px 24px 88px;
+}
+.page {
+  max-width: none;
+}
+
+a {
+  color: var(--accent);
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  text-underline-offset: 3px;
+}
+a:hover {
+  text-decoration-color: currentColor;
+}
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Site badge: the hosting domain when the page is served over HTTP(S); the
+   inline script keeps it hidden for file:// single-file viewing. */
+.site-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 20px;
+  padding: 4px 10px 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.site-badge[hidden] { display: none; }
+.site-badge:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.site-badge:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.site-badge-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.page-head {
+  margin-bottom: 36px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--line);
+}
+h1 {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4.4vw, 2.9rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+.subtitle {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+/* Page metadata: field name as a mono micro-label, value below it. Each pair
+   is one flex item, so a wrapped row never splits a label from its value. */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 40px;
+  margin: 20px 0 0;
+  padding: 0;
+}
+.meta > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.meta dt {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.meta dd {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* Table of contents: wide screens hang the rail in the left margin; below
+   1360px a compact spine on the left edge pushes the page aside to reveal a
+   full-height drawer (styles in the responsive block near the end). */
+.toc-spine,
+.toc-drawer {
+  display: none;
+}
+
+.toc-rail {
+  display: none;
+}
+.toc-inner {
+  /* Frame for the scroll edges: positioned so the gradients pin to its exact
+     box, not to the padding box of the scroller. */
+  position: relative;
+  /* Fade color follows whatever the list sits on (page or drawer). */
+  --toc-fade: var(--bg);
+}
+.toc-scroll {
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+  /* No card, so no scrollbar either: a floating track would read as a stray
+     rule. Lists still scroll by wheel; links keep themselves in view on focus. */
+  scrollbar-width: none;
+  padding: 4px 0;
+}
+.toc-scroll::-webkit-scrollbar {
+  display: none;
+}
+/* Soften the scroll edges: page-background gradients laid over the frame,
+   shown only while there is more list beyond that edge (classes set by the
+   toc script). Absolute, so they can sit a hair outside the box. */
+.toc-inner::before,
+.toc-inner::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  height: 24px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+/* Eased multi-stop ramp: stays dense through the edge and tapers gently, so
+   the fade reads deeper and smoother than a straight linear ramp. */
+.toc-inner::before {
+  top: -2px;
+  background: linear-gradient(
+    var(--toc-fade) 0,
+    color-mix(in srgb, var(--toc-fade) 96%, transparent) 4px,
+    color-mix(in srgb, var(--toc-fade) 82%, transparent) 9px,
+    color-mix(in srgb, var(--toc-fade) 60%, transparent) 14px,
+    color-mix(in srgb, var(--toc-fade) 36%, transparent) 18px,
+    color-mix(in srgb, var(--toc-fade) 16%, transparent) 21px,
+    transparent 24px
+  );
+}
+.toc-inner::after {
+  bottom: -2px;
+  background: linear-gradient(
+    transparent 0,
+    color-mix(in srgb, var(--toc-fade) 16%, transparent) 3px,
+    color-mix(in srgb, var(--toc-fade) 36%, transparent) 6px,
+    color-mix(in srgb, var(--toc-fade) 60%, transparent) 10px,
+    color-mix(in srgb, var(--toc-fade) 82%, transparent) 15px,
+    color-mix(in srgb, var(--toc-fade) 96%, transparent) 20px,
+    var(--toc-fade) 24px
+  );
+}
+.toc-inner.can-scroll-up::before,
+.toc-inner.can-scroll-down::after {
+  opacity: 1;
+}
+.toc-title {
+  margin: 0 0 10px;
+  padding-left: 12px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.toc ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.toc li {
+  margin: 0;
+}
+.toc a {
+  display: block;
+  padding: 5px 10px;
+  border-left: 2px solid transparent;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.toc a:hover {
+  color: var(--text);
+}
+.toc a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.toc .toc-level-1 > a {
+  color: var(--text);
+  font-weight: 600;
+}
+.toc .toc-level-2 > a {
+  color: var(--text);
+}
+.toc .toc-level-3 > a {
+  padding-left: 22px;
+  font-size: 0.84rem;
+}
+.toc .toc-level-4 > a,
+.toc .toc-level-5 > a,
+.toc .toc-level-6 > a {
+  font-size: 0.8rem;
+}
+.toc .toc-level-4 > a { padding-left: 34px; }
+.toc .toc-level-5 > a { padding-left: 46px; }
+.toc .toc-level-6 > a { padding-left: 58px; }
+.toc a.is-active {
+  border-left-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+h2 {
+  margin: 56px 0 14px;
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+h2,
+h3,
+h4,
+h5,
+h6 {
+  scroll-margin-top: 24px;
+}
+h3 {
+  margin: 32px 0 10px;
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+h4 {
+  margin: 24px 0 6px;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+h5 {
+  margin: 20px 0 4px;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+h6 {
+  margin: 18px 0 2px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+p {
+  margin: 0 0 16px;
+}
+.lead {
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+/* Margin notes on text blocks. The paragraph and its notes share one grid
+   cell on wide screens; the note group hangs in the right margin. Narrow
+   screens, cards and paper keep the notes in flow below the paragraph. */
+.annot {
+  margin: 0 0 16px;
+}
+.annot > p {
+  margin: 0;
+}
+.annot-ref {
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  text-decoration-thickness: 0.13em;
+  text-underline-offset: 0.2em;
+}
+.annot-ref:hover {
+  text-decoration-color: var(--accent);
+}
+.annot-mark {
+  margin-left: 1px;
+  font-size: 0.62em;
+  line-height: 0;
+  vertical-align: super;
+  /* Fragment jumps land a little above the viewport centre. */
+  scroll-margin-top: 35vh;
+}
+.annot-mark a {
+  display: inline-block;
+  padding: 0 4px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.88em;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.annot-mark a:hover {
+  background: color-mix(in srgb, var(--accent) 20%, var(--accent-soft));
+}
+.annot-mark a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.annot-notes {
+  margin: 8px 0 0;
+  padding: 2px 0 2px 14px;
+  border-left: 2px solid color-mix(in srgb, var(--accent) 38%, var(--line));
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.annot-note + .annot-note {
+  margin-top: 10px;
+}
+.annot-note {
+  scroll-margin-top: 35vh;
+  transition: background-color 0.15s ease;
+}
+/* Refs and notes are both in text order, so nth ref maps to nth note; three
+   rules cover the per-block maximum. */
+.annot:has(.annot-ref:nth-of-type(1):hover) .annot-note:nth-child(1),
+.annot:has(.annot-ref:nth-of-type(2):hover) .annot-note:nth-child(2),
+.annot:has(.annot-ref:nth-of-type(3):hover) .annot-note:nth-child(3) {
+  background: var(--accent-soft);
+}
+.annot-note p {
+  margin: 0;
+}
+.annot-note:target {
+  background: var(--accent-soft);
+}
+.annot-no {
+  margin-right: 6px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.annot-note .annot-source {
+  margin-top: 3px;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+.annot-back {
+  margin-left: 4px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.annot-back:hover {
+  color: var(--accent);
+}
+
+/* Wide enough for the TOC rail and the note margin at once: the note group
+   shares the paragraph's grid row (so its height pushes the next block down)
+   and is shifted out of the content column. */
+@media screen and (min-width: 1360px) {
+  .page > .annot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .page > .annot > p {
+    grid-area: 1 / 1;
+  }
+  .page > .annot > .annot-notes {
+    grid-area: 1 / 1;
+    align-self: start;
+    margin: 0;
+    padding: 1px 0 1px 14px;
+    width: clamp(190px, calc((100vw - var(--maxw)) / 2 - 56px), 240px);
+    position: relative;
+    left: calc(100% + 32px);
+  }
+}
+
+ul,
+ol {
+  margin: 0 0 18px;
+  padding-left: 1.4em;
+}
+li {
+  margin: 6px 0;
+}
+li::marker {
+  color: var(--muted);
+}
+
+/* Tables sit in a card so they read as data panels, not stray hairlines. */
+.table-wrap {
+  margin: var(--block-gap, 28px) 0;
+  overflow-x: auto;
+  background: var(--surface);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
+  border-radius: var(--radius);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+}
+th,
+td {
+  padding: 12px 20px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  padding-top: 14px;
+  padding-bottom: 10px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+tbody tr:hover {
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+/* Three or more columns get a width floor, so no column is squeezed into a few
+   characters per line; the card scrolls sideways instead. */
+.table-wrap table:has(th:nth-child(3)) td {
+  min-width: 12.5rem;
+}
+.table-wrap table:not(.is-index):has(th:nth-child(3)) td:first-child {
+  min-width: 7.5rem;
+}
+/* A sequence column (序号 / # / No.) holds digits, so it opts out of the
+   first-column floor and hugs its content; the prose columns keep the room.
+   The header needs the same nowrap, or a two-character label stacks. */
+.table-wrap table.is-index :is(th, td):first-child {
+  min-width: 0;
+  width: 1%;
+  white-space: nowrap;
+}
+.table-wrap figcaption {
+  margin: 0;
+  padding: 0 20px 14px;
+}
+figcaption {
+  margin-top: 8px;
+  font-size: 0.83rem;
+  color: var(--muted);
+}
+
+.card {
+  margin: var(--block-gap, 28px) 0;
+  padding: 26px 28px;
+  background: var(--surface);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
+  border-radius: var(--radius);
+}
+.card-title {
+  margin: 0 0 10px;
+  font-size: 1.06rem;
+  font-weight: 600;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 8px 0 0;
+  font-weight: 500;
+}
+
+.code {
+  margin: var(--block-gap, 28px) 0;
+  overflow: hidden;
+  background: var(--code-bg);
+  color: var(--code-fg);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
+  border-radius: var(--radius);
+}
+.code figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 20px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+.code-lang {
+  color: var(--muted);
+}
+/* highlight.js token classes; emitted only for registered code languages. */
+.hljs-comment,
+.hljs-quote { color: var(--code-comment); }
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-doctag { color: var(--code-keyword); }
+.hljs-string,
+.hljs-attr,
+.hljs-template-tag,
+.hljs-template-variable { color: var(--code-string); }
+.hljs-number,
+.hljs-symbol,
+.hljs-built_in,
+.hljs-variable.language_ { color: var(--code-constant); }
+.hljs-title,
+.hljs-section { color: var(--code-function); }
+.hljs-title.class_,
+.hljs-type { color: var(--code-entity); }
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class { color: var(--code-tag); }
+.hljs-operator,
+.hljs-punctuation { color: var(--code-operator); }
+.hljs-meta,
+.hljs-bullet,
+.hljs-link { color: var(--code-special); }
+.hljs-regexp { color: var(--code-regexp); }
+.hljs-deletion { color: var(--code-markup); }
+pre {
+  margin: 0;
+  padding: 18px 20px;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+p code,
+li code,
+td code {
+  padding: 1px 6px;
+  background: color-mix(in srgb, var(--line) 60%, var(--surface));
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+
+.callout {
+  --tone: var(--muted);
+  display: flex;
+  gap: 14px;
+  margin: var(--block-gap, 28px) 0;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: var(--frame-w, 1px) solid color-mix(in srgb, var(--tone) 28%, var(--frame, var(--line)));
+  border-radius: 14px;
+}
+.callout-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 6px;
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  border-radius: 9px;
+  color: var(--tone);
+}
+.callout-body {
+  min-width: 0;
+}
+.callout p:last-child {
+  margin: 0;
+}
+.callout-title {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+.callout-info { --tone: var(--info); background: var(--tint-info); }
+.callout-warn { --tone: var(--warn); background: var(--tint-warn); }
+.callout-danger { --tone: var(--danger); background: var(--tint-danger); }
+.callout-success { --tone: var(--ok); background: var(--tint-ok); }
+
+.image {
+  margin: var(--block-gap, 28px) 0;
+}
+.image img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
+  border-radius: var(--radius);
+}
+
+.chart-figure {
+  margin: var(--block-gap, 28px) 0;
+  padding: 18px 20px 10px;
+  overflow-x: auto;
+  background: var(--figure-bg);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
+  border-radius: var(--radius);
+}
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--font);
+}
+.chart .grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.chart .axis-line {
+  stroke: var(--muted);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+.chart .axis {
+  fill: var(--muted);
+  font-size: 11px;
+}
+.chart .val {
+  fill: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+}
+.chart .line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chart .dot {
+  fill: var(--figure-bg);
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+/* Slice labels land on fills of any lightness; a figure-background halo
+   keeps them readable wherever the slice falls on the palette. */
+.chart .slice {
+  fill: var(--text);
+  stroke: var(--figure-bg);
+  stroke-width: 3px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  font-size: 12px;
+  font-weight: 600;
+}
+.chart-empty {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Function plots: gnuplot draws the SVG at build time with sentinel colors
+   that tools/plot.mjs swaps for theme tokens, so light, dark and print all
+   follow the page. Fonts are stripped from the SVG and inherit the page.
+   Asymptote and TikZ figures reuse the same card chrome with their own SVG
+   sizing. */
+.plot,
+.asy,
+.tikz {
+  margin: var(--block-gap, 28px) 0;
+  overflow: hidden;
+  background: var(--figure-bg);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
+  border-radius: var(--radius);
+}
+.plot-head,
+.asy-head,
+.tikz-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 10px 20px;
+  /* Title/legend bar shares the neutral figure surface; print stays light. */
+  background: var(--figure-bg);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.78rem;
+}
+.plot-title,
+.asy-title,
+.tikz-title {
+  min-width: 0;
+  font-weight: 600;
+  color: var(--text);
+}
+.plot-scroll,
+.asy-scroll,
+.tikz-scroll {
+  padding: 14px 16px 10px;
+  overflow-x: auto;
+}
+.plot-scroll > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font);
+}
+/* Asymptote and TikZ draw at their own page size; keep that width and center
+   it, and let the scroll box handle figures wider than the column. */
+.asy-scroll > svg,
+.tikz-scroll > svg {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  font-family: var(--font);
+}
+/* Legend lives in the card header, right aligned, like a code block's
+   language label; it never covers the curves. */
+.plot-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px 18px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+  color: var(--text);
+  font-size: 0.86rem;
+}
+.plot-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 0;
+}
+.plot-swatch {
+  flex: none;
+  width: 18px;
+  height: 3px;
+  border-radius: 1px;
+}
+.plot-formula {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.plot-text {
+  color: var(--muted);
+}
+.plot-legend mjx-container[jax="SVG"] {
+  display: inline-block;
+  margin: 0;
+}
+.plot-legend mjx-container[jax="SVG"] > svg {
+  display: inline-block;
+  vertical-align: middle;
+}
+.plot-foot,
+.asy-foot,
+.tikz-foot {
+  margin: 0;
+  padding: 10px 20px;
+  background: var(--figure-bg);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-align: left;
+}
+
+/* Diagrams: pele renders Mermaid to inline SVG at build time and reads its
+   colors from --pele-* on the svg, so light, dark and print follow the theme
+   tokens without per-diagram options or runtime scripts. */
+.diagram {
+  margin: var(--block-gap, 28px) 0;
+}
+.diagram-scroll {
+  padding: 20px;
+  overflow-x: auto;
+  background: var(--figure-bg);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
+  border-radius: var(--radius);
+}
+.diagram svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  --pele-bg: var(--figure-bg);
+  --pele-fg: var(--text);
+  --pele-muted: var(--muted);
+  --pele-line: var(--muted);
+  --pele-surface: color-mix(in srgb, var(--text) 4%, var(--surface));
+  --pele-surface-alt: color-mix(in srgb, var(--text) 8%, var(--surface));
+  --pele-border: var(--muted);
+  --pele-accent: var(--accent);
+  --pele-radius: var(--radius);
+  --pele-font: var(--font);
+  --pele-series-1: var(--chart-1);
+  --pele-series-2: var(--chart-2);
+  --pele-series-3: var(--chart-3);
+  --pele-series-4: var(--chart-4);
+  --pele-series-5: var(--chart-5);
+  --pele-series-6: var(--chart-6);
+  --pele-series-7: var(--chart-2);
+  --pele-series-8: var(--chart-4);
+}
+
+/* Formulas: MathJax typesets TeX to inline SVG at build time, so no math
+   fonts or scripts load at runtime. Long equations scroll instead of shrink. */
+.formula {
+  margin: 26px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.formula figcaption {
+  text-align: center;
+}
+mjx-container[jax="SVG"] {
+  direction: ltr;
+}
+mjx-container[jax="SVG"][display="true"] {
+  display: block;
+  margin: 0;
+  text-align: center;
+}
+mjx-container[jax="SVG"] > svg {
+  overflow: visible;
+  min-height: 1px;
+  min-width: 1px;
+}
+/* Screen-reader MathML; the visible SVG is aria-hidden. */
+mjx-assistive-mml {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  clip: rect(1px, 1px, 1px, 1px);
+  padding: 1px 0 0 0 !important;
+  border: 0 !important;
+  display: block !important;
+  width: auto !important;
+  height: auto !important;
+  overflow: hidden !important;
+  user-select: none;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: var(--block-gap, 28px) 0;
+}
+.stats > div {
+  padding: 20px;
+  background: var(--surface);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
+  border-radius: 14px;
+}
+.stat dt {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+.stat dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.stat-note {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--font);
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.compare {
+  margin: var(--block-gap, 28px) 0;
+}
+.compare-title {
+  margin: 0 0 14px;
+}
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+.compare-option {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 22px 24px;
+  background: var(--surface);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
+  border-radius: var(--radius);
+}
+.compare-option h4 {
+  margin: 0 0 6px;
+  font-size: 1.02rem;
+}
+.compare-summary {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.compare-option ul {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.compare-option li {
+  position: relative;
+  margin: 6px 0;
+  padding-left: 20px;
+  font-size: 0.92rem;
+}
+.compare-option li::before {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: 700;
+}
+.pros li::before {
+  content: "+";
+  color: var(--ok);
+}
+.cons li::before {
+  content: "−";
+  color: var(--danger);
+}
+.compare-best {
+  margin: auto 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+.compare-best span {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.76rem;
+}
+.timeline {
+  position: relative;
+  margin: 26px 0;
+  padding: 0;
+  list-style: none;
+}
+.timeline::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  /* 5px = dot center: the 10px dot has no border. */
+  left: 5px;
+  width: 1px;
+  background: var(--line);
+}
+.timeline li {
+  position: relative;
+  margin: 0;
+  padding: 0 0 24px 28px;
+}
+.timeline li:last-child {
+  padding-bottom: 0;
+}
+.timeline li::before {
+  content: "";
+  position: absolute;
+  /* Center the dot on the first line of text, not on the list item box. */
+  top: 7px;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.timeline-time {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.timeline-title {
+  margin: 2px 0 4px;
+  font-weight: 600;
+}
+
+.steps {
+  margin: 26px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.steps li {
+  position: relative;
+  margin: 0;
+  padding: 0 0 22px 46px;
+  counter-increment: step;
+}
+.steps li:last-child {
+  padding-bottom: 0;
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  top: -1px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  background: var(--accent-soft);
+  border-radius: 10px;
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.step-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Connector between step badges, like the timeline spine. Screen only:
+   print draws its own thinner connector. The line runs from the badge's
+   bottom edge to the next li, whose badge covers the last pixel. */
+@media screen {
+  .steps li::after {
+    content: "";
+    position: absolute;
+    top: 29px;
+    bottom: 0;
+    left: calc(15px - var(--frame-w, 1px) / 2);
+    width: var(--frame-w, 1px);
+    background: var(--accent-soft);
+  }
+  .steps li:last-child::after {
+    display: none;
+  }
+}
+
+/* Todo: static checklist. The box is drawn in CSS, so no icon or script is
+   needed; done items keep a screen-reader label because the check is visual. */
+.todo {
+  margin: 26px 0;
+}
+.todo-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 10px;
+}
+.todo-title {
+  margin: 0;
+  font-weight: 600;
+}
+.todo-count {
+  margin-left: auto;
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.todo-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.todo-list li {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 8px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+}
+.todo-list li:last-child {
+  border-bottom: 0;
+}
+.todo-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 4px;
+  border: 1.5px solid var(--muted);
+  border-radius: 5px;
+}
+.todo-mark::after {
+  content: "";
+  width: 9px;
+  height: 4.5px;
+  border-left: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  transform: translateY(-1px) rotate(-45deg);
+  opacity: 0;
+}
+.todo-list .is-done .todo-mark {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.todo-list .is-done .todo-mark::after {
+  opacity: 1;
+}
+.todo-list .is-done .todo-text {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--muted) 50%, transparent);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Flow: rows of tinted cards joined by down arrows. Cards cycle the chart
+   palette so stages differ without any color data; a one-card row centers,
+   which is how the first and last stage of a pipeline usually read. */
+.flow {
+  margin: var(--block-gap, 28px) 0;
+  padding: 22px 22px 24px;
+  background: var(--surface);
+  border: var(--frame-w, 1px) solid var(--frame, var(--line));
+  border-radius: var(--radius);
+}
+.flow-title {
+  margin: 0 0 18px;
+  font-size: 1.06rem;
+  font-weight: 600;
+}
+.flow-row {
+  display: grid;
+  grid-template-columns: repeat(var(--flow-cols, 1), minmax(0, 1fr));
+  gap: 12px;
+}
+.flow-node {
+  --flow-tint: var(--chart-1);
+  padding: 16px 18px;
+  background: color-mix(in srgb, var(--flow-tint) 12%, var(--surface));
+  border-radius: calc(var(--radius) + 5px);
+}
+.flow-node-title {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.flow-points {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.flow-points li {
+  margin: 0;
+}
+.flow-row.is-single {
+  text-align: center;
+}
+.flow-arrow {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0;
+  color: var(--muted);
+}
+.flow-arrow svg {
+  display: block;
+}
+
+/* Adjacent frames share one hairline. At the default gap the collapsed
+   margins swallow the overlap; a theme with --block-gap: 0 pulls each frame
+   up by --frame-w, so the two borders become one line of that width.
+   Screen only: paper keeps its own 10pt rhythm in the print block. */
+@media screen {
+  :is(.card, .table-wrap, .code, .callout, .image, .chart-figure, .plot, .asy, .tikz, .diagram, .stats, .compare, .flow)
+    + :is(.card, .table-wrap, .code, .callout, .image, .chart-figure, .plot, .asy, .tikz, .diagram, .stats, .compare, .flow),
+  /* A compare verdict callout sits directly under the option grid. */
+  .compare-grid + .callout {
+    margin-top: calc(var(--block-gap, 28px) - var(--frame-w, 1px));
+  }
+  /* Prose after a frame keeps the paragraph gap. Only adjacent frames share
+     the hairline; without this a theme with --block-gap: 0 lets text touch
+     the bottom border of a table, chart, plot, code block or card. The gap
+     goes on the frame so a larger margin on the next block (heading, hr,
+     formula) still wins the collapse. */
+  :is(.card, .table-wrap, .code, .callout, .image, .chart-figure, .plot, .asy, .tikz, .diagram, .stats, .compare, .flow):has(
+      + :not(:is(.card, .table-wrap, .code, .callout, .image, .chart-figure, .plot, .asy, .tikz, .diagram, .stats, .compare, .flow))
+    ) {
+    margin-bottom: max(16px, var(--block-gap, 28px));
+  }
+}
+
+hr {
+  margin: 48px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.page-foot {
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  font-size: 0.82rem;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .layout { padding: 36px 18px 64px; }
+  h2 { margin-top: 44px; }
+  .card { padding: 22px 20px; }
+  .flow { padding: 18px 14px 20px; }
+  .flow-row { grid-template-columns: minmax(0, 1fr); text-align: center; }
+  .flow-node { padding: 14px 16px; }
+  .chart-figure { padding: 14px 14px 8px; }
+  .plot-scroll,
+  .asy-scroll,
+  .tikz-scroll { padding: 14px 14px 10px; }
+  .plot-head,
+  .plot-foot,
+  .asy-head,
+  .asy-foot,
+  .tikz-head,
+  .tikz-foot { padding-left: 14px; padding-right: 14px; }
+  /* Asymptote and TikZ figures keep their native size on phones: shrinking a
+     10cm ray diagram to 340px makes its labels unreadable, so the box scrolls. */
+  .asy-scroll > svg,
+  .tikz-scroll > svg { max-width: none; }
+  .diagram-scroll { padding: 14px; }
+  th,
+  td { padding: 10px 14px; }
+  th { white-space: nowrap; }
+  /* Keep short row labels from breaking into one character per line. */
+  .table-wrap td:first-child { min-width: 4.5em; }
+  /* Keep SVG labels at a readable size; the figure scrolls instead of shrinking the drawing. */
+  .chart,
+  .plot-scroll > svg { min-width: 680px; }
+  /* Multi-column tables scroll sideways instead of squeezing Chinese into 2-character lines. */
+  .table-wrap table { min-width: 520px; }
+}
+
+/* Below the rail breakpoint: a compact spine on the left edge pushes the page
+   aside and reveals the full-height drawer. `--toc-push` is the drawer width;
+   `--toc-shift` is what the page moves, discounted by the centered layout's
+   left margin so the page meets the drawer's right edge on wide tablets. */
+@media screen and (max-width: 1359.98px) {
+  .layout.with-toc {
+    /* Spine band: 4px + 13px longest tick + 4px, so the dashes sit centered
+       and the text edge stays close to the right margin. */
+    padding-left: 21px;
+    transform: translateX(var(--toc-shift, 0px));
+    transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .toc-spine {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    position: fixed;
+    left: 0;
+    top: 50%;
+    z-index: 70;
+    width: 21px;
+    padding: 7px 4px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    /* No tap flash on touch: the spine is a bare button, so mobile browsers
+       paint their default highlight across it. */
+    -webkit-tap-highlight-color: transparent;
+    transform: translate(var(--toc-push, 0px), -50%);
+    transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .toc-spine:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .toc-spine-tick {
+    display: block;
+    width: 8px;
+    height: 1px;
+    border-radius: 2px;
+    background: var(--muted);
+    opacity: 0.3;
+    pointer-events: none;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+  }
+  .toc-spine-tick.toc-level-1 { width: 12px; opacity: 0.42; }
+  .toc-spine-tick.toc-level-2 { width: 10px; opacity: 0.36; }
+  .toc-spine-tick.toc-level-3 { width: 7px; opacity: 0.28; }
+  .toc-spine-tick.toc-level-4,
+  .toc-spine-tick.toc-level-5,
+  .toc-spine-tick.toc-level-6 { width: 5px; opacity: 0.2; }
+  .toc-spine-tick.toc-level-2:not(:first-child) { margin-top: 4px; }
+  .toc-spine-tick.is-active {
+    width: 13px;
+    height: 1.5px;
+    background: var(--accent);
+    opacity: 0.85;
+  }
+  .toc-spine:hover .toc-spine-tick {
+    background: var(--text);
+    opacity: 0.68;
+  }
+  .toc-spine:hover .toc-spine-tick.is-active {
+    background: var(--accent);
+    opacity: 1;
+  }
+  .toc-drawer {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 60;
+    width: min(300px, 82vw);
+    /* No side insets: the active rule sits on the viewport edge and the row
+       tint reaches the frame line. */
+    padding: 24px 0;
+    background: var(--surface);
+    border-right: var(--frame-w, 1px) solid var(--frame, var(--line));
+    transform: translateX(calc(var(--toc-push, 0px) - 100%));
+    transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  /* Same frame + scroller pair as the wide-screen rail, so the drawer inherits
+     its edge fades and hidden scrollbar. */
+  .toc-drawer .toc-inner {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    --toc-fade: var(--surface);
+  }
+  .toc-drawer .toc-scroll {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    overscroll-behavior: contain;
+  }
+  .toc-drawer .toc a {
+    padding: 8px 10px;
+    font-size: 0.9rem;
+  }
+  /* Hierarchy indent at half the rail's 12px step. */
+  .toc-drawer .toc .toc-level-3 > a { padding-left: 16px; }
+  .toc-drawer .toc .toc-level-4 > a { padding-left: 22px; }
+  .toc-drawer .toc .toc-level-5 > a { padding-left: 28px; }
+  .toc-drawer .toc .toc-level-6 > a { padding-left: 34px; }
+  /* Ring would be half clipped at the viewport edge. */
+  .toc-drawer .toc a:focus-visible { outline-offset: -2px; }
+  .toc-drawer .toc-title { padding-left: 12px; }
+  .toc-dragging .layout.with-toc,
+  .toc-dragging .toc-drawer,
+  .toc-dragging .toc-spine { transition: none; }
+}
+
+@media screen and (prefers-reduced-motion: reduce) {
+  .layout.with-toc,
+  .toc-drawer,
+  .toc-spine { transition: none; }
+}
+
+/* Wide enough for the centered content column plus a rail in the left margin.
+   Below this the rail would overlap the text. The rail takes the margin the
+   viewport actually leaves, up to 260px; 40px covers the rail-to-text gap
+   plus classic scrollbars. */
+@media (min-width: 1360px) {
+  .layout.with-toc { position: relative; }
+  .toc-spine,
+  .toc-drawer { display: none; }
+  .toc-rail {
+    display: block;
+    position: absolute;
+    top: 56px;
+    bottom: 88px;
+    width: clamp(200px, calc((100vw - var(--maxw)) / 2 - 40px), 260px);
+    right: calc(100% + 24px);
+  }
+  .toc-inner {
+    position: sticky;
+    top: 32px;
+  }
+}
+
+/* ── Print: paper document ──────────────────────────────────────────────
+   Paper is a different medium, so print gets its own look instead of a
+   squeezed screen layout: A4, black ink, serif type, first-line indents,
+   three-line tables and a footer page number. Everything below is print-
+   only; screen styles are untouched. The @page margin boxes (page numbers)
+   render in Chrome/Edge 131+; other browsers keep the layout without numbers. */
+@media print {
+  @page {
+    size: A4;
+    margin: 20mm 18mm 20mm;
+    /* Running header: title left, current host centre, date right. Values
+       come from page.eta; the host is the only runtime one. */
+    @top-left {
+      content: var(--print-title, "");
+      padding-bottom: 9mm;
+      font-family: Georgia, "Songti SC", "SimSun", serif;
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #444;
+      vertical-align: bottom;
+    }
+    @top-center {
+      content: var(--print-domain, "");
+      padding-bottom: 9mm;
+      font-family: Georgia, "Songti SC", "SimSun", serif;
+      font-size: 7.5pt;
+      color: #777;
+      vertical-align: bottom;
+    }
+    @top-right {
+      content: var(--print-date, "");
+      padding-bottom: 9mm;
+      font-family: Georgia, "Songti SC", "SimSun", serif;
+      font-size: 7.5pt;
+      color: #777;
+      vertical-align: bottom;
+    }
+    @bottom-center {
+      content: "第 " counter(page) " 页 / 共 " counter(pages) " 页";
+      font-family: Georgia, "Songti SC", "SimSun", serif;
+      font-size: 8.5pt;
+      color: #444;
+    }
+  }
+
+  /* One ink palette for every theme: the screen theme stops at the printer.
+     Series keep colour so charts, plots and flow stay readable, but on a
+     print-safe palette with wide hue gaps (all dark enough for white paper). */
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --figure-bg: #ffffff;
+    --text: #000000;
+    --muted: #444444;
+    --line: #b5b5b5;
+    --accent: #000000;
+    --accent-soft: #f0f0f0;
+    --info: #4a6b96;
+    --warn: #8a6a1f;
+    --danger: #a34a3e;
+    --ok: #2f7557;
+    --tint-info: #eef2f8;
+    --tint-warn: #faf4e4;
+    --tint-danger: #f9ecea;
+    --tint-ok: #ecf4ef;
+    --chart-1: #c0392b;
+    --chart-2: #1f6fb2;
+    --chart-3: #2e8b57;
+    --chart-4: #d68910;
+    --chart-5: #6c3483;
+    --chart-6: #2c3e50;
+    --code-bg: #f7f7f7;
+    --code-fg: #111111;
+    --code-comment: #666666;
+    --code-keyword: #000000;
+    --code-string: #444444;
+    --code-constant: #222222;
+    --code-function: #000000;
+    --code-entity: #333333;
+    --code-tag: #333333;
+    --code-operator: #555555;
+    --code-special: #444444;
+    --code-regexp: #333333;
+    --code-markup: #000000;
+    --font: Georgia, "Times New Roman", "Songti SC", "SimSun",
+      "Noto Serif CJK SC", "Source Han Serif SC", serif;
+    --font-display: var(--font);
+    --mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+    --radius: 0;
+  }
+
+  /* 10.5pt (五号) is the standard Chinese document body size; rem-based
+     component sizes follow it. */
+  html { font-size: 10.5pt; }
+  body { line-height: 1.7; }
+  .layout { max-width: none; margin: 0; padding: 0; }
+  .toc-rail,
+  .toc-drawer,
+  .toc-spine,
+  .site-badge { display: none; }
+
+  /* Title block: centred, closed by a full rule, like a paper first page. */
+  .page-head {
+    margin: 0 0 16pt;
+    padding: 0 0 10pt;
+    border-bottom: 1pt solid #000;
+    text-align: center;
+  }
+  h1 {
+    margin: 0 0 4pt;
+    font-size: 20pt;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+  .subtitle { font-size: 10.5pt; color: #333; }
+  .meta { justify-content: center; gap: 4pt 24pt; margin-top: 8pt; }
+  .meta dt {
+    font-family: var(--font);
+    font-size: 8pt;
+    letter-spacing: 0.08em;
+    color: #555;
+  }
+  .meta dd { font-size: 9.5pt; }
+
+  h2 {
+    margin: 20pt 0 8pt;
+    font-size: 15pt;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
+  h3 { margin: 12pt 0 5pt; font-size: 11.5pt; }
+  h4 { margin: 9pt 0 4pt; font-size: 10.5pt; }
+
+  /* Chinese paper prose: first-line indent, tight paragraph rhythm. */
+  main.page > p { margin: 0 0 0.3em; text-indent: 2em; }
+  main.page > p.lead { margin-bottom: 0.6em; color: #333; text-indent: 0; }
+  p,
+  li { orphans: 3; widows: 3; }
+  ul,
+  ol { margin: 0 0 8pt; }
+  li { margin: 2pt 0; }
+  .lead { color: #333; }
+
+  /* Annotations: paper has no side margin, so notes follow the paragraph. */
+  .annot { margin: 0; break-inside: avoid; }
+  .annot > p { margin: 0 0 0.3em; text-indent: 2em; }
+  .annot > p.lead { margin-bottom: 0.6em; text-indent: 0; }
+  .annot-notes {
+    margin: 2pt 0 4pt;
+    padding: 0 0 0 8pt;
+    border-left: 1.5pt solid #999;
+    font-size: 9pt;
+    line-height: 1.5;
+  }
+  .annot-note + .annot-note { margin-top: 4pt; }
+  .annot-note p { margin: 0; }
+  .annot-note .annot-source { margin-top: 1pt; font-size: 8pt; color: #333; }
+  .annot-no { color: #000; font-family: var(--font); font-size: 8.5pt; }
+  .annot-back { display: none; }
+  .annot-note:target { background: none; }
+  .annot-ref { text-decoration-color: #000; }
+  .annot-mark a {
+    padding: 0;
+    background: none;
+    color: #000;
+    font-family: var(--font);
+  }
+
+  /* Three-line table (三线表): top/mid/bottom rules, no verticals, caption
+     above. Paper cannot scroll sideways, so column floors are dropped. */
+  .table-wrap {
+    display: flex;
+    flex-direction: column;
+    margin: 8pt 0 12pt;
+    overflow: visible;
+    background: none;
+    border: 0;
+  }
+  .table-wrap figcaption {
+    order: -1;
+    margin: 0 0 4pt;
+    padding: 0;
+    text-align: center;
+    font-size: 9pt;
+    color: #333;
+    break-after: avoid;
+  }
+  /* Short tables stay whole; a 12-row table is tall enough that forcing it
+     onto a fresh page would waste more paper than splitting it. */
+  .table-wrap { break-inside: auto; }
+  .table-wrap:not(:has(tbody tr:nth-child(12))) { break-inside: avoid; }
+  table { font-size: 9.5pt; }
+  thead { display: table-header-group; }
+  th,
+  td { padding: 3pt 8pt; border-bottom: 0; min-width: 0; }
+  th {
+    padding-top: 4pt;
+    border-top: 0.75pt solid #8f8f8f;
+    border-bottom: 0.5pt solid #b5b5b5;
+    font-size: 9.5pt;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: #000;
+  }
+  tbody tr:last-child td { border-bottom: 0.75pt solid #8f8f8f; }
+  tbody tr { break-inside: avoid; }
+  tbody tr:hover { background: none; }
+  .table-wrap table:has(th:nth-child(3)) td,
+  .table-wrap table:has(th:nth-child(3)) td:first-child { min-width: 0; }
+
+  /* Cards and callouts become ruled paper panels, not rounded tinted boxes. */
+  .card {
+    margin: 10pt 0;
+    padding: 8pt 10pt;
+    background: none;
+    border: 0.5pt solid #999;
+  }
+  .card-title { margin-bottom: 4pt; font-size: 10.5pt; }
+  .links { margin-top: 4pt; font-size: 9.5pt; }
+
+  .callout {
+    margin: 10pt 0;
+    padding: 7pt 9pt;
+    gap: 8pt;
+    border: 0.5pt solid color-mix(in srgb, var(--tone) 30%, #fff);
+    border-left: 2.5pt solid color-mix(in srgb, var(--tone) 60%, #fff);
+    border-radius: 0;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .callout-icon {
+    width: 12pt;
+    height: 12pt;
+    padding: 0;
+    background: none;
+    border-radius: 0;
+    color: var(--tone);
+  }
+  .callout-title { font-size: 10.5pt; }
+
+  .code {
+    margin: 10pt 0;
+    background: var(--code-bg);
+    border: 0.5pt solid #bbb;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .code figcaption {
+    padding: 4pt 8pt;
+    background: none;
+    border-bottom: 0.5pt solid #bbb;
+    font-size: 8pt;
+  }
+  pre {
+    padding: 6pt 8pt;
+    overflow: visible;
+    white-space: pre-wrap;
+    font-size: 8.5pt;
+    line-height: 1.5;
+  }
+  p code,
+  li code,
+  td code {
+    background: #f2f2f2;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* Figures lose their cards: the drawing and a centred caption are enough. */
+  .image { margin: 10pt 0; text-align: center; }
+  .image img { margin: 0 auto; border: 0; border-radius: 0; }
+  .image figcaption { margin-top: 3pt; text-align: center; font-size: 9pt; }
+
+  .chart-figure {
+    margin: 10pt 0;
+    padding: 4pt 0 0;
+    overflow: visible;
+    background: none;
+    border: 0;
+  }
+  .chart-figure figcaption {
+    margin-top: 3pt;
+    padding: 0;
+    text-align: center;
+    font-size: 9pt;
+  }
+  /* Line charts draw in --accent on screen; paper gives them a series colour. */
+  .chart .line { stroke: var(--chart-2); }
+  .chart .dot { stroke: var(--chart-2); }
+  /* Paper bars read as outlines; a white fill masks the grid, so they stay
+     legible without the screen's solid blocks. */
+  .chart .bar {
+    fill: #fff;
+    stroke: var(--chart-1);
+    stroke-width: 1.2;
+  }
+  /* Pie slices go pastel on paper; the legend keys match. */
+  .chart .pie-fill,
+  .chart .pie-key { fill-opacity: 0.4; }
+
+  .plot,
+  .asy,
+  .tikz { margin: 10pt 0; background: none; border: 0; }
+  /* Legend/title sits directly above the drawing: no rule between them. */
+  .plot-head,
+  .asy-head,
+  .tikz-head {
+    padding: 0 0 6pt;
+    background: none;
+    border-bottom: 0;
+    font-size: 8.5pt;
+  }
+  .plot-scroll,
+  .asy-scroll,
+  .tikz-scroll { padding: 6pt 0 0; overflow: visible; }
+  .plot-foot,
+  .asy-foot,
+  .tikz-foot {
+    padding: 3pt 0 0;
+    background: none;
+    border-top: 0;
+    text-align: center;
+    font-size: 9pt;
+    color: #333;
+  }
+
+  .diagram { margin: 10pt 0; }
+  .diagram-scroll {
+    min-width: 0 !important;
+    padding: 4pt 0;
+    overflow: visible;
+    background: none;
+    border: 0;
+  }
+  .diagram svg { max-width: 100%; height: auto; }
+  .diagram figcaption { text-align: center; font-size: 9pt; }
+
+  .formula { margin: 8pt 0; overflow: visible; }
+  .formula figcaption { text-align: center; font-size: 9pt; }
+
+  /* No scrolling on paper: scale over-wide formulas and plots to the page. */
+  .formula mjx-container[jax="SVG"] > svg { max-width: 100%; height: auto; }
+  .plot-scroll > svg { min-width: 0 !important; max-width: 100%; height: auto; }
+  .asy-scroll > svg,
+  .tikz-scroll > svg { max-width: 100%; height: auto; }
+  .plot-legend { break-inside: avoid; }
+  .plot-legend mjx-container[jax="SVG"] > svg { max-width: 100%; height: auto; }
+  /* The legend key is a CSS background on screen; paper may drop backgrounds,
+     so draw the line with a border instead (colour comes from inline style). */
+  .plot-swatch {
+    height: 0;
+    background: none;
+    border-top-width: 1.5pt;
+    border-top-style: solid;
+    border-radius: 0;
+  }
+
+  /* Data and step components flatten to rules and plain numbers. */
+  .stats { gap: 8pt; margin: 10pt 0; }
+  .stats > div {
+    padding: 5pt 8pt 0 0;
+    background: none;
+    border: 0;
+    border-top: 0.75pt solid #8f8f8f;
+    border-radius: 0;
+    break-inside: avoid;
+  }
+  .stat dt { margin-bottom: 2pt; font-size: 8.5pt; color: #444; }
+  .stat dd { font-size: 15pt; line-height: 1.2; }
+  .stat-note { margin-top: 2pt; font-size: 8pt; }
+
+  .compare { margin: 10pt 0; }
+  .compare-title { margin-bottom: 6pt; }
+  .compare-grid { gap: 8pt; }
+  .compare-option {
+    padding: 7pt 9pt;
+    background: none;
+    border: 0.5pt solid #999;
+    break-inside: avoid;
+  }
+  .compare-option li { font-size: 9.5pt; }
+  .compare-summary { color: #444; }
+  .compare-best { color: #444; font-size: 8.5pt; }
+  .compare-best span {
+    margin-right: 2pt;
+    padding: 0;
+    background: none;
+    color: #000;
+    font-weight: 700;
+  }
+  .pros li::before,
+  .cons li::before { color: #000; }
+
+  .timeline { margin: 8pt 0; }
+  /* Spine and dots are borders, not backgrounds: paper may drop backgrounds. */
+  .timeline::before {
+    width: 0;
+    background: none;
+    border-left: 1px solid #b5b5b5;
+  }
+  .timeline li { padding-bottom: 8pt; break-inside: avoid; }
+  .timeline li::before {
+    top: 7px;
+    left: 1.5px;
+    width: 0;
+    height: 0;
+    background: none;
+    border: 3.5px solid #000;
+    border-radius: 50%;
+  }
+  .timeline-time { font-size: 8.5pt; color: #444; }
+
+  .steps { margin: 8pt 0; break-inside: avoid; }
+  .steps li { padding: 0 0 10pt 26pt; break-inside: avoid; }
+  .steps li::before {
+    content: counter(step);
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 16pt;
+    height: 16pt;
+    background: none;
+    border: 0.75pt solid #8f8f8f;
+    border-radius: 2pt;
+    color: #000;
+    font-size: 9pt;
+    font-weight: 700;
+    line-height: 1;
+  }
+  /* Connector between step badges, like the timeline spine. */
+  .steps li::after {
+    content: "";
+    position: absolute;
+    left: 8pt;
+    top: 16pt;
+    bottom: 0;
+    width: 0;
+    background: none;
+    border-left: 0.5pt solid #b5b5b5;
+  }
+  .steps li:last-child::after { display: none; }
+  .step-title { font-weight: 700; }
+
+  .todo { margin: 8pt 0; }
+  .todo-list li { padding: 3pt 0; border-bottom: 0; break-inside: avoid; }
+  .todo-mark {
+    width: 12px;
+    height: 12px;
+    margin-top: 3.5px;
+    border: 1pt solid #000;
+    border-radius: 0;
+  }
+  .todo-list .is-done .todo-mark { background: none; border-color: #000; }
+  .todo-mark::after { border-color: #000; }
+  .todo-list .is-done .todo-text { color: #000; text-decoration-color: #000; }
+  .todo-count { font-size: 8.5pt; }
+
+  .flow {
+    margin: 10pt 0;
+    padding: 8pt 9pt;
+    background: none;
+    border: 0.5pt solid #999;
+  }
+  .flow-title { margin-bottom: 6pt; font-size: 10.5pt; }
+  .flow-row { gap: 8pt; break-inside: avoid; }
+  .flow-node {
+    padding: 6pt 8pt;
+    background: color-mix(in srgb, var(--flow-tint) 12%, #fff);
+    border: 0.5pt solid color-mix(in srgb, var(--flow-tint) 45%, #fff);
+    border-radius: 0;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .flow-points { font-size: 9pt; color: #333; }
+  .flow-arrow { margin: 4pt 0; color: #000; }
+
+  hr { margin: 12pt 0; border-top: 0.5pt solid #999; }
+  .page-foot {
+    margin-top: 16pt;
+    padding-top: 6pt;
+    border-top: 0.5pt solid #999;
+    font-size: 8.5pt;
+    color: #444;
+  }
+
+  /* Keep blocks whole; long tables may split, and their header repeats. */
+  .page-head,
+  .card,
+  .code,
+  .callout,
+  .chart-figure,
+  .image,
+  .diagram,
+  .formula,
+  .plot,
+  .asy,
+  .tikz,
+  .flow,
+  .todo,
+  figure { break-inside: avoid; }
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 { break-after: avoid; }
+  figcaption { break-before: avoid; }
+  a { color: inherit; text-decoration: none; }
+}
+
+/* Landing-only sheet. render.mjs appends it only when page.layout = "landing",
+   so report pages never download or parse these rules.
+
+   The landing main keeps the .layout class so theme overrides written against
+   .layout (stats grid, square corners, steps) still apply. The report column
+   width and page padding are undone here; each .sec owns its own width. */
+
+.layout.layout-landing {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---------- section frame ---------- */
+.layout-landing .sec {
+  --sec-content: 1120px;
+  --sec-gutter: 24px;
+  --sec-pad-y: 72px;
+  --sec-min: 520px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  min-height: var(--sec-min);
+  border-top: var(--frame-w, 1px) solid var(--frame, var(--line));
+  border-bottom: var(--frame-w, 1px) solid var(--frame, var(--line));
+}
+/* The previous bottom rule is this section's top rule; drawing both lets
+   fractional heights land on two pixels at some viewport widths. */
+.layout-landing .sec + .sec {
+  border-top: 0;
+}
+.layout-landing .sec-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: calc(var(--sec-content) + 2 * var(--sec-gutter));
+  padding: var(--sec-pad-y) var(--sec-gutter);
+  border-left: var(--frame-w, 1px) solid var(--frame, var(--line));
+  border-right: var(--frame-w, 1px) solid var(--frame, var(--line));
+}
+.layout-landing .sec-inner::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 64px;
+  height: 5px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.layout-landing .sec-hero .sec-inner::before,
+.layout-landing .sec-foot .sec-inner::before {
+  content: none;
+}
+.layout-landing .sec.sec-stats {
+  --sec-pad-y: 0px;
+  --sec-min: 0px;
+}
+/* The proof strip spans rail to rail; its cells keep their own text padding. */
+.layout-landing .sec.sec-stats .sec-inner {
+  padding-left: 0;
+  padding-right: 0;
+}
+.layout-landing .sec.sec-stats .sec-inner::before {
+  left: 0;
+}
+.layout-landing .sec.sec-quote {
+  --sec-pad-y: 64px;
+  --sec-min: 0px;
+}
+.layout-landing .sec.sec-foot {
+  --sec-pad-y: 28px;
+  --sec-min: 0px;
+}
+
+/* ---------- section content ---------- */
+.layout-landing .sec-head {
+  margin-bottom: 40px;
+}
+.layout-landing .sec h2 {
+  max-width: 22ch;
+  margin: 0;
+  font-size: clamp(2rem, 3.2vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.layout-landing .sec-lead {
+  max-width: 46em;
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 1.12rem;
+  line-height: 1.6;
+}
+.layout-landing .sec-body {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+.layout-landing .sec-body :is(ul, ol, p) {
+  max-width: 44em;
+}
+.layout-landing .sec-body > :first-child {
+  margin-top: 0;
+}
+.layout-landing .sec-body > :last-child {
+  margin-bottom: 0;
+}
+.layout-landing .sec .faq,
+.layout-landing .sec .cta {
+  margin: 0;
+}
+.layout-landing .sec.sec-foot .page-foot {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.layout-landing .sec.sec-foot .page-foot::before {
+  content: none;
+}
+
+/* ---------- hero ---------- */
+.layout-landing .sec-hero h1 {
+  max-width: 14em;
+  margin: 0 0 18px;
+  font-size: clamp(2.5rem, 6vw, 4.6rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.layout-landing .sec-hero .subtitle {
+  max-width: 46em;
+  font-size: 1.12rem;
+  line-height: 1.6;
+}
+.layout-landing .hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+  margin-top: 26px;
+}
+.layout-landing .hero-proof {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+}
+.layout-landing .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+  font-family: var(--font);
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.layout-landing .btn:hover {
+  border-color: color-mix(in srgb, var(--accent) 80%, var(--text));
+  background: color-mix(in srgb, var(--accent) 80%, var(--text));
+  color: var(--surface);
+  text-decoration: none;
+}
+.layout-landing .btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.layout-landing .btn-arrow {
+  transition: transform 0.15s ease;
+}
+.layout-landing .btn:hover .btn-arrow {
+  transform: translateX(3px);
+}
+.layout-landing .btn-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 0 2px;
+  border-bottom: var(--frame-w, 1px) solid var(--frame, var(--line));
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.layout-landing .btn-link:hover {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---------- proof (stats strip) ---------- */
+.layout-landing .stats {
+  gap: var(--frame-w, 1px);
+  margin: 0;
+  border: 0;
+  background: var(--frame, var(--line));
+}
+.layout-landing .stats > div {
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+}
+
+/* ---------- quote ---------- */
+.layout-landing .quote-inline {
+  position: static;
+  margin: 0;
+  padding: 0;
+}
+.layout-landing .quote-inline::before {
+  content: none;
+}
+.layout-landing .quote-inline blockquote {
+  max-width: 60ch;
+  margin: 0;
+  font-size: 1.32rem;
+  font-weight: 500;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.layout-landing .quote-inline blockquote::before {
+  content: "“";
+  margin-right: 0.06em;
+  color: var(--accent);
+  font-size: 1.7em;
+  line-height: 0;
+  vertical-align: -0.2em;
+}
+.layout-landing .quote-inline figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 16px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+.layout-landing .quote-author {
+  color: var(--text);
+  font-weight: 600;
+}
+.layout-landing .quote-inline figcaption a {
+  color: var(--muted);
+}
+
+/* ---------- faq ---------- */
+.layout-landing .faq {
+  border-top: var(--frame-w, 1px) solid var(--frame, var(--line));
+}
+.layout-landing .faq-item {
+  display: grid;
+  grid-template-columns: minmax(11rem, 16rem) minmax(0, 1fr);
+  gap: 4px 24px;
+  align-items: baseline;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.layout-landing .faq-q {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.layout-landing .faq-a {
+  max-width: 44em;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+/* ---------- cta ---------- */
+.layout-landing .cta-plain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 22px 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.layout-landing .cta-plain::before {
+  content: none;
+}
+.layout-landing .cta-plain h2 {
+  margin: 0 0 8px;
+  font-size: clamp(2rem, 3vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.layout-landing .cta-plain p:not(.cta-note) {
+  max-width: 46em;
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.08rem;
+  line-height: 1.6;
+}
+.layout-landing .cta-plain .cta-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 959.98px) {
+  .layout-landing .sec-inner {
+    border-left: 0;
+    border-right: 0;
+  }
+  .layout-landing .sec-inner::before {
+    left: var(--sec-gutter);
+    width: 56px;
+  }
+}
+@media (max-width: 700px) {
+  .layout-landing .cta-plain {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+  }
+}
+@media (max-width: 640px) {
+  .layout-landing .sec {
+    --sec-gutter: 18px;
+  }
+  .layout-landing .stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .layout-landing .faq-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .layout-landing .sec-hero h1 {
+    font-size: clamp(2.15rem, 9vw, 2.8rem);
+  }
+}
+@media (max-width: 560px) {
+  .layout-landing .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .layout-landing .btn {
+    width: 100%;
+  }
+  .layout-landing .btn-link {
+    align-self: center;
+    justify-content: center;
+  }
+}
+@media (min-width: 960px) {
+  .layout-landing .sec {
+    --sec-min: 640px;
+    --sec-pad-y: 96px;
+  }
+  .layout-landing .sec.sec-quote {
+    --sec-pad-y: 80px;
+  }
+  .layout-landing .sec-inner::before {
+    width: 88px;
+  }
+  .layout-landing .sec-head {
+    margin-bottom: 48px;
+  }
+  .layout-landing .sec h2 {
+    font-size: clamp(2.2rem, 3.2vw, 3rem);
+  }
+  .layout-landing .sec-body {
+    gap: 44px;
+  }
+  .layout-landing .sec-hero .subtitle {
+    font-size: 1.2rem;
+  }
+  .layout-landing .stats > div {
+    padding: 24px 22px;
+  }
+  .layout-landing .quote-inline blockquote {
+    max-width: 44em;
+    font-size: 1.5rem;
+  }
+  .layout-landing .faq-item {
+    padding: 22px 0;
+  }
+}
+
+/* ---------- print ---------- */
+@media print {
+  .layout.layout-landing {
+    max-width: none;
+    padding: 0;
+  }
+  .layout-landing .sec {
+    display: block;
+    min-height: 0;
+    border: 0;
+  }
+  .layout-landing .sec + .sec {
+    border-top: 1pt solid #000;
+    padding-top: 12pt;
+  }
+  .layout-landing .sec-inner {
+    max-width: none;
+    padding: 0;
+    border: 0;
+  }
+  .layout-landing .sec-inner::before {
+    display: none;
+  }
+  .layout-landing .sec-head {
+    margin-bottom: 10pt;
+  }
+  .layout-landing .sec h2 {
+    font-size: 14pt;
+  }
+  .layout-landing .sec-hero h1 {
+    font-size: 24pt;
+    line-height: 1.15;
+  }
+  .layout-landing .hero-actions,
+  .layout-landing .cta-plain .btn {
+    display: none;
+  }
+  .layout-landing .stats {
+    gap: 8pt;
+    background: none;
+  }
+  .layout-landing .stats > div {
+    padding: 5pt 8pt 0 0;
+    border: 0;
+    border-top: 0.75pt solid #8f8f8f;
+    background: none;
+  }
+  .layout-landing .quote-inline blockquote {
+    font-size: 12pt;
+  }
+  .layout-landing .faq-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .layout-landing .sec.sec-foot {
+    padding-top: 6pt;
+  }
+}
+</style>
+</head>
+<body>
+<main class="layout layout-landing">
+<header class="sec sec-hero" style="--sec-content: 1120px">
+<div class="sec-inner">
+<h1 id="page-title">一份 JSON，出一个能直接发的页面</h1>
+<p class="subtitle">模型只写 JSON；结构、样式、图与公式在构建期定死，不碰 HTML。</p>
+<div class="hero-actions">
+<a class="btn" href="#start">看 30 秒示例 <span class="btn-arrow" aria-hidden="true">→</span></a>
+<a class="btn-link" href="#why">它替掉了什么</a>
+</div>
+<p class="hero-proof">单文件 · 零外链 · 零运行时依赖 · 双击可开</p>
+</div>
+</header>
+<section class="sec sec-stats" style="--sec-content: 1120px">
+<div class="sec-inner">
+<dl class="stats">
+<div class="stat">
+<dt>页面外链</dt>
+<dd>0<span class="stat-note">CSS、SVG、图片构建期内联</span></dd>
+</div>
+<div class="stat">
+<dt>可用块</dt>
+<dd>20<span class="stat-note">白名单内组合，模型不能自造结构</span></dd>
+</div>
+<div class="stat">
+<dt>单页体积</dt>
+<dd>≤ 200 KB<span class="stat-note">内联图片另计</span></dd>
+</div>
+</dl>
+</div>
+</section>
+<section class="sec" id="why" style="--sec-content: 1120px">
+<div class="sec-inner">
+<div class="sec-head">
+<h2>它替掉了什么</h2>
+<p class="sec-lead">三件现在要自己做的事。模板一次接过去。</p>
+</div>
+<div class="sec-body">
+<ul>
+<li>手写 HTML + CSS：一条规则改三处，手机与打印各崩一次。</li>
+<li>Markdown 套模板：图、公式、表格各靠插件，样式跟着插件版本跑。</li>
+<li>前端脚手架：为一份静态报告装一个站点，发布还得配构建。</li>
+</ul>
+</div>
+</div>
+</section>
+<section class="sec sec-quote" style="--sec-content: 1120px">
+<div class="sec-inner">
+<figure class="quote quote-inline">
+<blockquote>以前三个人的活，现在一个人写 JSON，剩下交给模板。最省的是每次改版不用重排页面。</blockquote>
+<figcaption>
+<span class="quote-author">林一</span>
+<span class="quote-role">独立开发者</span>
+<a href="#">原始帖子</a>
+</figcaption>
+</figure>
+</div>
+</section>
+<section class="sec" id="start" style="--sec-content: 1120px">
+<div class="sec-inner">
+<div class="sec-head">
+<h2>上手三步</h2>
+<p class="sec-lead">没有脚手架，也没有配置文件。</p>
+</div>
+<div class="sec-body">
+<ol class="steps">
+<li>
+<p class="step-title">写 data.json</p>
+<p>按 schema 填标题、段落和块。不确定字段就查组件表。</p>
+</li>
+<li>
+<p class="step-title">跑一遍 lint</p>
+<p>结构、节奏、表格列数一起查，报错定位到 /blocks/0。</p>
+</li>
+<li>
+<p class="step-title">渲染</p>
+<p>一条命令出 HTML，双击就能发；同名 JSON 留作校验快照。</p>
+</li>
+</ol>
+</div>
+</div>
+</section>
+<section class="sec" id="json" style="--sec-content: 1120px">
+<div class="sec-inner">
+<div class="sec-head">
+<h2>一份 JSON 长这样</h2>
+<p class="sec-lead">标题、描述、块序列。没有别的字段。</p>
+</div>
+<div class="sec-body">
+<figure class="code">
+<figcaption><span>data.json</span><span class="code-lang">json</span></figcaption>
+<pre><code class="hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;layout&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;landing&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;title&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;线上查日志，不用再开一整套平台&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;description&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;单文件落地页，模型只写 JSON。&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;blocks&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;proof&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;items&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;P75 查询&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;1.6 s&quot;</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;接入时间&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;8 分钟&quot;</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;部署&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;单文件&quot;</span> <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;section&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;title&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;上手三步&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;blocks&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;steps&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;items&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+        <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;title&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;装依赖&quot;</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;title&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;写 JSON&quot;</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;title&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;渲染&quot;</span> <span class="hljs-punctuation">}</span>
+      <span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span></code></pre>
+</figure>
+</div>
+</div>
+</section>
+<section class="sec" style="--sec-content: 1120px">
+<div class="sec-inner">
+<div class="sec-head">
+<h2>你可能在担心</h2>
+<p class="sec-lead">四个会阻碍下单的问题，直接回答。</p>
+</div>
+<div class="sec-body">
+<section class="faq">
+<div class="faq-item">
+<p class="faq-q">支持私有部署吗？</p>
+<p class="faq-a">可以。渲染只在本机跑，产物是单文件，不调用外部服务。</p>
+</div>
+<div class="faq-item">
+<p class="faq-q">数据会不会出去？</p>
+<p class="faq-a">图片只从 data.json 同目录读取；外链会扫描并告警，没有上传步骤。</p>
+</div>
+<div class="faq-item">
+<p class="faq-q">迁移要多久？</p>
+<p class="faq-a">旧文按块重排，2000 字报告通常半天；图与公式单独补。</p>
+</div>
+<div class="faq-item">
+<p class="faq-q">能换主题吗？</p>
+<p class="faq-a">主题是构建期参数。换 token 即可，页面内容不动。</p>
+</div>
+</section>
+</div>
+</div>
+</section>
+<section class="sec" style="--sec-content: 1120px">
+<div class="sec-inner">
+<section class="cta cta-plain">
+<div>
+<h2>把下一份报告交给模板</h2>
+<p>先跑示例页，再换成你的内容。不需要注册，也不需要部署。</p>
+</div>
+<a class="btn" href="#start">看完整示例 <span class="btn-arrow" aria-hidden="true">→</span></a>
+<p class="cta-note">免费 · 单文件 · 离线可开</p>
+</section>
+</div>
+</section>
+<footer class="sec sec-foot">
+<div class="sec-inner">
+<p class="page-foot">gen-html · 演示页 · 内容为示意</p>
+</div>
+</footer>
+</main>
+<script>
+(() => {
+  const root = document.documentElement;
+  const css = (value) => JSON.stringify(value || '');
+  root.style.setProperty('--print-title', css(root.dataset.printTitle));
+  root.style.setProperty('--print-date', css(root.dataset.printDate));
+  root.style.setProperty('--print-domain', css(location.hostname));
+})();
+</script>
+</body>
+</html>

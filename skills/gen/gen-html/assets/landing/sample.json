@@ -1,0 +1,102 @@
+{
+  "layout": "landing",
+  "lang": "zh-CN",
+  "title": "一份 JSON，出一个能直接发的页面",
+  "subtitle": "模型只写 JSON；结构、样式、图与公式在构建期定死，不碰 HTML。",
+  "description": "用一份 JSON 生成可发布的单文件落地页：首屏、证据、异议与行动按大区块组织，零外链、零运行时依赖。",
+  "hero": {
+    "width": 1120,
+    "cta": {"label": "看 30 秒示例", "href": "#start"},
+    "secondary": {"label": "它替掉了什么", "href": "#why"},
+    "proof": "单文件 · 零外链 · 零运行时依赖 · 双击可开"
+  },
+  "blocks": [
+    {
+      "type": "proof",
+      "width": 1120,
+      "items": [
+        {"label": "页面外链", "value": "0", "note": "CSS、SVG、图片构建期内联"},
+        {"label": "可用块", "value": "20", "note": "白名单内组合，模型不能自造结构"},
+        {"label": "单页体积", "value": "≤ 200 KB", "note": "内联图片另计"}
+      ]
+    },
+    {
+      "type": "section",
+      "id": "why",
+      "width": 1120,
+      "title": "它替掉了什么",
+      "lead": "三件现在要自己做的事。模板一次接过去。",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "手写 HTML + CSS：一条规则改三处，手机与打印各崩一次。",
+            "Markdown 套模板：图、公式、表格各靠插件，样式跟着插件版本跑。",
+            "前端脚手架：为一份静态报告装一个站点，发布还得配构建。"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "quote",
+      "width": 1120,
+      "text": "以前三个人的活，现在一个人写 JSON，剩下交给模板。最省的是每次改版不用重排页面。",
+      "author": "林一",
+      "role": "独立开发者",
+      "source": {"label": "原始帖子", "href": "#"}
+    },
+    {
+      "type": "section",
+      "id": "start",
+      "width": 1120,
+      "title": "上手三步",
+      "lead": "没有脚手架，也没有配置文件。",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            {"title": "写 data.json", "text": "按 schema 填标题、段落和块。不确定字段就查组件表。"},
+            {"title": "跑一遍 lint", "text": "结构、节奏、表格列数一起查，报错定位到 /blocks/0。"},
+            {"title": "渲染", "text": "一条命令出 HTML，双击就能发；同名 JSON 留作校验快照。"}
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "json",
+      "width": 1120,
+      "title": "一份 JSON 长这样",
+      "lead": "标题、描述、块序列。没有别的字段。",
+      "blocks": [
+        {
+          "type": "code",
+          "language": "json",
+          "filename": "data.json",
+          "code": "{\n  \"layout\": \"landing\",\n  \"title\": \"线上查日志，不用再开一整套平台\",\n  \"description\": \"单文件落地页，模型只写 JSON。\",\n  \"blocks\": [\n    { \"type\": \"proof\", \"items\": [\n      { \"label\": \"P75 查询\", \"value\": \"1.6 s\" },\n      { \"label\": \"接入时间\", \"value\": \"8 分钟\" },\n      { \"label\": \"部署\", \"value\": \"单文件\" }\n    ]},\n    { \"type\": \"section\", \"title\": \"上手三步\", \"blocks\": [\n      { \"type\": \"steps\", \"items\": [\n        { \"title\": \"装依赖\" },\n        { \"title\": \"写 JSON\" },\n        { \"title\": \"渲染\" }\n      ]}\n    ]}\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "width": 1120,
+      "title": "你可能在担心",
+      "lead": "四个会阻碍下单的问题，直接回答。",
+      "items": [
+        {"q": "支持私有部署吗？", "a": "可以。渲染只在本机跑，产物是单文件，不调用外部服务。"},
+        {"q": "数据会不会出去？", "a": "图片只从 data.json 同目录读取；外链会扫描并告警，没有上传步骤。"},
+        {"q": "迁移要多久？", "a": "旧文按块重排，2000 字报告通常半天；图与公式单独补。"},
+        {"q": "能换主题吗？", "a": "主题是构建期参数。换 token 即可，页面内容不动。"}
+      ]
+    },
+    {
+      "type": "cta",
+      "width": 1120,
+      "title": "把下一份报告交给模板",
+      "text": "先跑示例页，再换成你的内容。不需要注册，也不需要部署。",
+      "action": {"label": "看完整示例", "href": "#start"},
+      "note": "免费 · 单文件 · 离线可开"
+    }
+  ],
+  "footer": "gen-html · 演示页 · 内容为示意"
+}

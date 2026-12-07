@@ -20,7 +20,7 @@ rm -f <本技能目录>/assets/gallery/theme-*.json   # 渲染附带的 JSON 与
 
 新增或修改组件后，同步更新 `assets/gallery/data.json` 并重新生成全部预览；漏了就会在列表里缺项。新增主题时补一份 `theme-<name>.html`，并把它加进上面的循环。
 
-案例页同样走这条管线，数据来自 scaffold 的体裁示例；改完案例或模板后重新生成：
+案例页同样走这条管线，数据来自 scaffold 与 landing 的体裁示例；改完案例或模板后重新生成：
 
 ```bash
 node <本技能目录>/tools/render.mjs <本技能目录>/assets/scaffold \
@@ -29,10 +29,13 @@ node <本技能目录>/tools/render.mjs <本技能目录>/assets/scaffold \
 node <本技能目录>/tools/render.mjs <本技能目录>/assets/scaffold \
   --data <本技能目录>/assets/scaffold/sample-study-notes.json \
   --out <本技能目录>/assets/gallery/case-study-notes.html
+node <本技能目录>/tools/render.mjs <本技能目录>/assets/scaffold \
+  --data <本技能目录>/assets/landing/sample.json \
+  --out <本技能目录>/assets/gallery/case-landing.html
 rm -f <本技能目录>/assets/gallery/case-*.json
 ```
 
-案例页用默认主题；组件列表页的「内容设计案例」卡片链接到它们。
+案例页用默认主题；落地页案例自动使用 landing schema、模板与样式。组件列表页的「内容设计案例」卡片链接到它们。
 
 `assets/gallery/*.html` 入库，重新生成后 diff 应只有预期改动（`html-updated` 每次重建都会变，属正常）；这也是模板改动的回归检查。gallery 含 `plot`、`tikz` 与 `asy` 示例，构建机需要 gnuplot，以及 asy、latex、dvisvgm、circuitikz。
 
@@ -65,6 +68,22 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 3. `theme.css`：加样式
 4. `assets/gallery/data.json`：加一个实例，重新生成组件列表页
 
+落地页是独立资产，不和报告页共用契约：
+
+- `assets/landing/page.schema.json`：落地页 schema，`LandingBlock.oneOf` 定义 `section` / `proof` / `quote` / `faq` / `cta`；通用块通过 `$ref` 引用 `scaffold/page.schema.json` 的 `Block`，不复制定义
+- `assets/landing/landing.css`：section 边框、hero、CTA、竖线与打印降级；`render.mjs` 只在 `layout: "landing"` 时拼接
+- `assets/landing/sample.json`：回归数据
+- `assets/landing/components/`：`landing-page.eta` 是完整页面（head、hero、blocks、footer、打印脚本），`b-section.eta` 等是落地页块；通用块模板仍在 `scaffold/components/`
+- `scaffold/components/page.eta` 保持报告页原样，不 include 任何 landing 模板；渲染器按 `layout` 直接选 `page` 或 `landing-page`，两套页面模板互不引用
+
+`tools/render.mjs` 不再依赖 Eta 的单一 `views` 目录：它先把 scaffold 与 landing 的 `.eta` 按文件名预加载进同一个模板表，include 因此能跨两个目录解析，且不复制通用块。新增落地页块时改 `assets/landing/page.schema.json` 与 `LandingBlock.oneOf`，模板放 `assets/landing/components/`，样式写 `landing.css`。报告页的 gallery 数据装不下落地页块，回归用 landing sample 单独渲染：
+
+```bash
+node <本技能目录>/tools/render.mjs <本技能目录>/assets/scaffold \
+  --data <本技能目录>/assets/landing/sample.json \
+  --out /tmp/sample-landing.html
+```
+
 `text.notes` 是 `text` 块的字段扩展，不新增块类型：匹配、编号与 ID 在 `tools/render.mjs` 的 `prepareAnnotations`，模板在 `components/b-text.eta`，版式在 `theme.css`。
 
 组件带底色、圆角、横向滚动或固定尺寸时，还要在 `theme.css` 末尾的 `@media print` 补一条降级：去底色与圆角、`overflow: visible`、按纸宽缩放。线条与色块优先用 `border` 绘制，不要用 `background`——打印可能关闭背景图形。打印样式只写在该块里，不要动屏幕样式。
@@ -85,12 +104,12 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 
 ## 安全边界
 
-页面承诺**自包含**：CSS、图片、SVG、字体全部构建期内联；外链和模型注入的 HTML 进不来。运行时 JS 只有两段固定代码：`toc-script.eta` 的目录高亮与推挤抽屉，以及 `page.eta` 里打印页眉读取 `location.hostname` 的脚本。
+页面承诺**自包含**：CSS、图片、SVG、字体全部构建期内联；外链和模型注入的 HTML 进不来。运行时 JS 只有两段固定代码：`toc-script.eta` 的目录高亮与推挤抽屉，以及 `page.eta` / `landing-page.eta` 里打印页眉读取 `location.hostname` 的脚本。
 
 - 模型数据只用 `<%= %>`，由 Eta 自动转义；`<%~ %>` 仅用于 `theme.css`、charts、diagrams 生成的 SVG——这三处由技能自身掌控
 - `Href` 限协议（http/https/mailto/#/相对路径），`ImageSrc` 限字符集；要支持更多链接形态时扩这两个 `$defs`，保持白名单写法
 - 模型可写的字段只承载文本，没有注入原始 HTML、脚本或样式的入口；打印页眉把标题与日期放进 `data-*`，固定脚本只把它们序列化成 CSS 字符串
-- 所有资源构建期内联；运行时 JS 只有 `toc-script.eta` 与 `page.eta` 的打印页眉脚本，均为固定代码
+- 所有资源构建期内联；运行时 JS 只有 `toc-script.eta` 与 `page.eta` / `landing-page.eta` 的打印页眉脚本，均为固定代码
 - 公式的 TeX 按不可信输入处理：MathJax 不加载可注入属性的扩展，输出只有 SVG 路径与 MathML
 - Mermaid 源同样不可信：pele 转义标签文本、链接与图片关闭；`tools/diagrams.mjs` 渲染后再扫 SVG，出现外部 URL、`<script>` 或 `javascript:` 就让构建失败
 - 函数表达式同样不可信：`tools/plot.mjs` 先做字符与函数名双白名单，再以 `-d`、临时目录、15 秒超时运行 gnuplot；SVG 产出后再扫外部引用与脚本。没有 gnuplot safe 模式，白名单就是边界

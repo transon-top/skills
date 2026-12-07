@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/gen-html/landing.schema.json",
+  "title": "LandingPage",
+  "description": "A landing page: hero + big framed sections. Landing blocks are not accepted by the report schema, and this schema shares only the generic Block/Link/Label definitions from page.schema.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["layout", "title", "description", "subtitle", "hero", "blocks"],
+  "properties": {
+    "layout": {"const": "landing"},
+    "lang": {"type": "string", "maxLength": 12, "default": "zh-CN"},
+    "title": {"type": "string", "minLength": 1, "maxLength": 60},
+    "subtitle": {"type": "string", "minLength": 1, "maxLength": 200},
+    "description": {"type": "string", "minLength": 40, "maxLength": 160},
+    "hero": {"$ref": "#/$defs/Hero"},
+    "blocks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {"$ref": "#/$defs/LandingBlock"}
+    },
+    "footer": {"type": "string", "maxLength": 300}
+  },
+  "$defs": {
+    "ShortText": {"$ref": "https://example.com/gen-html/page.schema.json#/$defs/ShortText"},
+    "Label": {"$ref": "https://example.com/gen-html/page.schema.json#/$defs/Label"},
+    "Link": {"$ref": "https://example.com/gen-html/page.schema.json#/$defs/Link"},
+    "Block": {"$ref": "https://example.com/gen-html/page.schema.json#/$defs/Block"},
+    "LandingWidth": {
+      "type": "integer",
+      "minimum": 640,
+      "maximum": 1600,
+      "description": "Content width of one landing section in px. The frame adds 24px each side. Default 1120."
+    },
+    "AnchorId": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,40}$",
+      "description": "Optional in-page anchor id; links use #id."
+    },
+    "Hero": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cta"],
+      "properties": {
+        "cta": {"$ref": "#/$defs/Link"},
+        "secondary": {"$ref": "#/$defs/Link"},
+        "proof": {"type": "string", "maxLength": 160},
+        "width": {"$ref": "#/$defs/LandingWidth"}
+      }
+    },
+    "LandingBlock": {
+      "description": "Landing-only top-level blocks. Generic blocks stay inside SectionBlock.blocks.",
+      "oneOf": [
+        {"$ref": "#/$defs/SectionBlock"},
+        {"$ref": "#/$defs/ProofBlock"},
+        {"$ref": "#/$defs/QuoteBlock"},
+        {"$ref": "#/$defs/FaqBlock"},
+        {"$ref": "#/$defs/CtaBlock"}
+      ]
+    },
+    "SectionBlock": {
+      "type": "object",
+      "description": "One big framed landing section: title + lead + nested generic blocks. It owns its width and its top/bottom rules and vertical rails.",
+      "additionalProperties": false,
+      "required": ["type", "title", "blocks"],
+      "properties": {
+        "type": {"const": "section"},
+        "id": {"$ref": "#/$defs/AnchorId"},
+        "title": {"$ref": "#/$defs/ShortText"},
+        "lead": {"$ref": "#/$defs/ShortText"},
+        "width": {"$ref": "#/$defs/LandingWidth"},
+        "blocks": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/Block"},
+          "minItems": 1,
+          "maxItems": 12
+        }
+      }
+    },
+    "ProofBlock": {
+      "type": "object",
+      "description": "The evidence strip: exactly three verifiable numbers, flush to the section rails.",
+      "additionalProperties": false,
+      "required": ["type", "items"],
+      "properties": {
+        "type": {"const": "proof"},
+        "id": {"$ref": "#/$defs/AnchorId"},
+        "width": {"$ref": "#/$defs/LandingWidth"},
+        "items": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "value"],
+            "properties": {
+              "label": {"$ref": "#/$defs/Label"},
+              "value": {"type": "string", "minLength": 1, "maxLength": 40},
+              "note": {"type": "string", "maxLength": 80}
+            }
+          }
+        }
+      }
+    },
+    "QuoteBlock": {
+      "type": "object",
+      "description": "A customer quote with attribution. Omit it when there is no real source.",
+      "additionalProperties": false,
+      "required": ["type", "text", "author"],
+      "properties": {
+        "type": {"const": "quote"},
+        "id": {"$ref": "#/$defs/AnchorId"},
+        "width": {"$ref": "#/$defs/LandingWidth"},
+        "text": {"type": "string", "minLength": 1, "maxLength": 600},
+        "author": {"$ref": "#/$defs/Label"},
+        "role": {"type": "string", "maxLength": 80},
+        "source": {"$ref": "#/$defs/Link"}
+      }
+    },
+    "FaqBlock": {
+      "type": "object",
+      "description": "The objection section: 4-6 questions that would block the purchase.",
+      "additionalProperties": false,
+      "required": ["type", "title", "items"],
+      "properties": {
+        "type": {"const": "faq"},
+        "id": {"$ref": "#/$defs/AnchorId"},
+        "width": {"$ref": "#/$defs/LandingWidth"},
+        "title": {"$ref": "#/$defs/ShortText"},
+        "lead": {"$ref": "#/$defs/ShortText"},
+        "items": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["q", "a"],
+            "properties": {
+              "q": {"type": "string", "minLength": 1, "maxLength": 200},
+              "a": {"type": "string", "minLength": 1, "maxLength": 800}
+            }
+          }
+        }
+      }
+    },
+    "CtaBlock": {
+      "type": "object",
+      "description": "The closing action: one primary button and no competing links.",
+      "additionalProperties": false,
+      "required": ["type", "title", "action"],
+      "properties": {
+        "type": {"const": "cta"},
+        "id": {"$ref": "#/$defs/AnchorId"},
+        "width": {"$ref": "#/$defs/LandingWidth"},
+        "title": {"$ref": "#/$defs/ShortText"},
+        "text": {"type": "string", "maxLength": 800},
+        "action": {"$ref": "#/$defs/Link"},
+        "note": {"type": "string", "maxLength": 160}
+      }
+    }
+  }
+}

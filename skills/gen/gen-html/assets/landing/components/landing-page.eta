@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="<%= it.page.lang || 'zh-CN' %>" data-print-title="<%= it.page.title %>" data-print-date="<%= it.printDate %>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= it.page.title %></title>
+<% if (it.page.description) { %><meta name="description" content="<%= it.page.description %>">
+<meta property="og:description" content="<%= it.page.description %>">
+<% } %><meta property="og:type" content="article">
+<meta property="og:title" content="<%= it.page.title %>">
+<meta property="og:site_name" content="labs.ggbun.com">
+<meta name="twitter:card" content="summary">
+<meta name="html-created" content="<%= it.created %>">
+<meta name="html-updated" content="<%= it.buildDate %>">
+<meta name="content-hash" content="<%= it.dataHash %>">
+<link rel="icon" href="<%= it.favicon %>">
+<style><%~ it.css %></style>
+</head>
+<body>
+<main class="layout layout-landing">
+<header class="sec sec-hero" style="--sec-content: <%= it.page.hero.width || 1120 %>px">
+<div class="sec-inner">
+<h1 id="page-title"><%= it.page.title %></h1>
+<p class="subtitle"><%= it.page.subtitle %></p>
+<div class="hero-actions">
+<a class="btn" href="<%= it.page.hero.cta.href %>"><%= it.page.hero.cta.label %> <span class="btn-arrow" aria-hidden="true">→</span></a>
+<% if (it.page.hero.secondary) { %><a class="btn-link" href="<%= it.page.hero.secondary.href %>"><%= it.page.hero.secondary.label %></a>
+<% } %></div>
+<% if (it.page.hero.proof) { %><p class="hero-proof"><%= it.page.hero.proof %></p>
+<% } %></div>
+</header>
+<%~ include('blocks', {blocks: it.page.blocks}) %>
+<% if (it.page.footer) { %><footer class="sec sec-foot">
+<div class="sec-inner">
+<p class="page-foot"><%= it.page.footer %></p>
+</div>
+</footer>
+<% } %></main>
+<% if (it.mathDefs) { %><%~ it.mathDefs %>
+<% } %><script>
+(() => {
+  const root = document.documentElement;
+  const css = (value) => JSON.stringify(value || '');
+  root.style.setProperty('--print-title', css(root.dataset.printTitle));
+  root.style.setProperty('--print-date', css(root.dataset.printDate));
+  root.style.setProperty('--print-domain', css(location.hostname));
+})();
+</script>
+</body>
+</html>

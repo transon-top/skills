@@ -69,7 +69,10 @@ cd <本技能目录>/tools && npm ls --depth=0
 | --- | --- |
 | `title` | 必填，schema ≤60 字符；同时输出为 `<title>` 和正文 h1 |
 | `description` | 必填，schema 40–160 字符；同时输出为 meta description 与 og:description |
-| `meta` | 可选，≤6 组 `{label, value}`；`label` 写字段名（日期、团队、密级），`value` 写具体值，标题下按「标签 / 值」两行排列 |
+| `layout` | 可省略（默认报告页）。落地页写 `"landing"`，启用大区块外壳与落地页专属块；报告页用了会被 schema 拒绝 |
+| `hero` | 仅 `layout: "landing"` 必填：`cta`（唯一主按钮）、`secondary`（可选文字链）、`proof`、`width` |
+| `subtitle` | 落地页必填，渲染在 h1 下；报告页可选 |
+| `meta` | 可选，≤6 组 `{label, value}`；`label` 写字段名（日期、团队、密级），`value` 写具体值，标题下按「标签 / 值」两行排列。落地页不输出 meta |
 | `lang` | 中文页可省略（默认 `zh-CN`）；其它语言必须写，如 `en`、`zh-TW` |
 | `image.alt` | 必填，一句话描述图里是什么（schema 已要求） |
 
@@ -88,7 +91,7 @@ cd <本技能目录>/tools && npm ls --depth=0
 node <本技能目录>/tools/lint.mjs <data.json> --genre=<narrative|report>
 ```
 
-`--genre` 填家族：叙事型用 `narrative`，判断型与学习型用 `report`；也接受 `tech-blog` 等具体叙事体裁名。有 warn 即退出 1，视为生成失败；按 `/blocks/<i>` 定点修，不重写整页。规则与修法见 `page-grammar.md` 的「结构检查」。
+`--genre` 填家族：叙事型用 `narrative`，判断型与学习型用 `report`；也接受 `tech-blog` 等具体叙事体裁名。`layout: "landing"` 的页面自动按落地页规则检查（section 数、proof、cta 位置、嵌套 heading），不受 `--genre` 影响。有 warn 即退出 1，视为生成失败；按 `/blocks/<i>` 定点修，不重写整页。规则与修法见 `page-grammar.md` 的「结构检查」与 `genres/landing.md`。
 
 完成标准：退出码 0。info 项按提示确认或调整。
 
@@ -112,6 +115,8 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 
 三套基础主题：`theme-throughline`（默认）同时改版式——带框块去掉间距、紧贴共享一条边线（stats 与 compare 的并列框格同样无缝拼接），分节线与页眉页脚线从内容列左缘贯穿到视口右缘，目录右侧有一条贯穿视口高度的竖线，当前小节用强调色块和高亮刻度标出；`theme-forest` 保持原有版式；`theme-blue` 也是 token 加屏幕装饰——蓝天纸面、白色面板、墨边与错位硬阴影、等宽标题，页眉页脚用像素横条，深色是夜海配色。描述对不上任何一套时，选最接近的并在交付时说明；不要为一次需求新建主题，除非用户要求。新增主题时把这一行补上。
 
+`layout: "landing"` 时渲染器自动改用 `assets/landing/page.schema.json`，额外拼接 `assets/landing/landing.css`，并从 `assets/landing/components/` 加载落地页模板；报告页的 schema、模板与产物都不含落地页内容。落地页沿用主题 token，section 边框、hero、CTA 与竖线由这份样式提供。通用块模板仍共用 `assets/scaffold/components/`；渲染器预加载两个模板目录，include 可跨目录解析。
+
 渲染器另外做三件事：
 
 - 本地图片按 data.json 所在目录的路径读入并 base64 内联；限制在白名单扩展名内、单张 ≤ 2 MB，且不许越出该目录（防止模型借页面把本机文件带出去）
@@ -121,6 +126,7 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 ### 6. 完成校验
 
 - 体裁：按 `references/genres.md` 的「判定失败的表现」过；`promise` 能复述
+- 落地页：按 `references/genres/landing.md` 的节拍与硬规则过；桌面、手机、打印各看一眼，竖线与 section 边框只在屏幕出现
 - 编排：`tools/lint.mjs` 退出码 0
 - 内容：按 `references/content-design.md` 的「交付前自检」过：体裁唯一、主排序唯一、标题串联、首屏结论、每节自包含
 - 文案：按 `references/anti-ai-writing.md` 的「交付前自检」逐条过，硬配额零命中；标题逐个对照模板词清单
@@ -149,6 +155,7 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 默认管线直接用 `assets/scaffold`，多数页面不需要改。要收窄数据契约或换配色，复制单个文件、用参数传入：
 
 - 收窄 schema：复制 `assets/scaffold/page.schema.json`，从 `$defs.Block.oneOf` 删掉不用的分支和只被这些分支引用的 `$defs`（如 `Href`、`ImageSrc`），`additionalProperties` 保持 `false`，用 `--schema <file>` 传入。schema 越窄，模型越不容易乱造字段
+- 落地页：默认契约是 `assets/landing/page.schema.json`，样式是 `assets/landing/landing.css`，与报告页分开维护；模板共用 `assets/scaffold/components/`
 - 换主题：复制 `assets/scaffold/themes/theme-<name>.css` 改 token，用 `--theme <file>` 传入。组件样式与固定 code 色板（Ayu）在 `theme.css`，颜色一律走 token
 - 改组件模板、加组件、重建 gallery：见 `references/maintaining.md`
 
@@ -196,6 +203,21 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 | `flow` | `title`、`rows`：每行 1–4 个 `{title, points}`，`caption` | 阶段流程卡 |
 | `divider` | 无 | |
 | `toc` | 页面级 `page.toc`：`title` | 页面级，不是块；收录标题 H1 与正文 H2–H6，层级固定全收，不可配置 |
+
+### 落地页组件（仅 `layout: "landing"`）
+
+这些块不属于报告页；schema 的 `LandingBlock` 只在落地页顶层的 `blocks` 里放行，通用块必须收进 `section.blocks`。
+
+| type | 关键字段 | 说明 |
+| --- | --- | --- |
+| `section` | `title`、`lead`、`width`、`blocks`、`id` | 一个主张一节；自带上下横线与左右竖线；`blocks` 放通用块，1–12 个 |
+| `proof` | `items`：`label` / `value` / `note` | 证据条，恰好 3 项；贴齐左右竖线 |
+| `quote` | `text`、`author`、`role`、`source` | 客户证言；`source` 是 `{label, href}`，没有真实出处就不要写 |
+| `faq` | `title`、`lead`、`items`：`q` / `a` | 异议，4–6 条 |
+| `cta` | `title`、`text`、`action`、`note` | 收尾动作，只能一个且在最后一个块 |
+| 页面 `hero` | `cta`、`secondary`、`proof`、`width` | 首屏；`cta` 唯一主按钮，`secondary` 可选文字链 |
+
+`width` 取 640–1600，默认 1120，控制该节内容宽度；外框左右各加 24px 给竖线。整页通常统一宽度，竖线才能连续。字段与节拍见 `references/genres/landing.md`。
 
 ## 维护技能本身
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Render validated page JSON into one self-contained HTML file.
-import {readFile, writeFile, mkdir, stat} from 'node:fs/promises';
+import {readFile, writeFile, mkdir, readdir, stat} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import path from 'node:path';
@@ -179,6 +179,7 @@ function renderFormulas(page, math) {
 // needs no copying or per-project setup.
 const SKILL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_WORKSPACE = path.join(SKILL_DIR, 'assets', 'scaffold');
+const LANDING_DIR = path.join(SKILL_DIR, 'assets', 'landing');
 
 const USAGE = `用法: node render.mjs [<workspace>] --data <file> [--out <file>] [--schema <file>] [--theme <name|file>]
 
@@ -199,6 +200,7 @@ themes/theme-throughline.css；workspace 没有 themes/ 时退回只读 theme.cs
 （旧 workspace 的 token 仍在里面）。
 
 --schema 换一份数据契约，默认 <workspace>/page.schema.json。
+layout=landing 的数据自动用 assets/landing/page.schema.json 与 landing.css。
 
 <workspace> 只在改模板、样式或组件时需要，放在第一个位置、用 scaffold 的副本：
   page.schema.json   JSON Schema 契约（$defs.Block 即组件白名单）
@@ -383,8 +385,8 @@ function formatErrors(errors) {
 // A failing oneOf branch list is unreadable, so on failure re-check each block
 // against the single $defs entry its `type` names. The model gets "unknown
 // component type" or the exact field error, not 24 branch mismatches.
-function diagnoseBlocks(page, rootSchema, ajv) {
-  const defs = rootSchema.$defs ?? {};
+function diagnoseBlocks(page, rootSchema, ajv, sharedSchema = null) {
+  const defs = {...(sharedSchema?.$defs ?? {}), ...(rootSchema.$defs ?? {})};
   const byType = new Map();
   for (const [name, def] of Object.entries(defs)) {
     const type = def?.properties?.type?.const;
@@ -400,12 +402,27 @@ function diagnoseBlocks(page, rootSchema, ajv) {
   };
 
   const errors = [];
-  const walk = (blocks, at) => {
+  const landing = page.layout === 'landing';
+  const landingTypes = new Set(['section', 'proof', 'quote', 'faq', 'cta']);
+  const topLanding = [...landingTypes].join(' / ');
+  const walk = (blocks, at, top = false) => {
     if (!Array.isArray(blocks)) return;
     blocks.forEach((block, i) => {
       const path = `${at}/${i}`;
       if (!block || typeof block !== 'object' || !block.type) {
         errors.push(`  ${path}: 缺少 type`);
+        return;
+      }
+      if (landing && top && !landingTypes.has(block.type)) {
+        errors.push(`  ${path}: 落地页顶层只能用 ${topLanding}；通用块放进 section.blocks`);
+        return;
+      }
+      if (landing && !top && landingTypes.has(block.type)) {
+        errors.push(`  ${path}: 落地页大区块不能嵌套，移到顶层`);
+        return;
+      }
+      if (!landing && landingTypes.has(block.type)) {
+        errors.push(`  ${path}: ${block.type} 只用于布局为 landing 的落地页`);
         return;
       }
       const name = byType.get(block.type);
@@ -426,7 +443,7 @@ function diagnoseBlocks(page, rootSchema, ajv) {
       if (Array.isArray(block.blocks)) walk(block.blocks, `${path}/blocks`);
     });
   };
-  walk(page.blocks, '/blocks');
+  walk(page.blocks, '/blocks', true);
 
   return {errors, types: [...byType.keys()]};
 }
@@ -444,7 +461,6 @@ async function main() {
       ? path.join(root, 'page.html')
       : path.join(imageRoot, `${path.parse(dataPath).name}.html`)),
   );
-  const schemaPath = path.resolve(opts.schema ?? path.join(root, 'page.schema.json'));
   const componentsDir = path.join(root, 'components');
   const cssPath = path.join(root, 'theme.css');
   // A bare name resolves under <workspace>/themes/, falling back to the
@@ -461,27 +477,47 @@ async function main() {
   // 主题 logo（用作 favicon）按主题文件名选图；不认识的主题回退贯穿线版画。
   const themeName = path.basename(themePath).replace(/^theme-/, '').replace(/\.css$/i, '');
 
-  const [schema, dataRaw, styles] = await Promise.all([
+  const dataRaw = await readFile(dataPath, 'utf8').catch((error) => {
+    throw new Error(`数据不可读: ${dataPath}（${error.code ?? error.message}）；用 --data 指定数据文件`);
+  });
+  const page = JSON.parse(dataRaw);
+  const landing = page.layout === 'landing';
+  // Landing pages have their own contract and stylesheet; report pages use the
+  // scaffold schema and never load landing.css.
+  const schemaPath = path.resolve(
+    opts.schema ?? (landing ? path.join(LANDING_DIR, 'page.schema.json') : path.join(root, 'page.schema.json')),
+  );
+  const [schema, styles] = await Promise.all([
     readFile(schemaPath, 'utf8').then(JSON.parse),
-    readFile(dataPath, 'utf8').catch((error) => {
-      throw new Error(`数据不可读: ${dataPath}（${error.code ?? error.message}）；用 --data 指定数据文件`);
-    }),
     readFile(cssPath, 'utf8'),
   ]);
-  const page = JSON.parse(dataRaw);
   const themeCss = await readFile(themePath, 'utf8').catch((error) => {
     if (opts.theme) throw new Error(`主题不可读: ${themePath}（${error.code ?? error.message}）`);
     return null; // legacy workspace: tokens still live inside theme.css
   });
-  const css = themeCss ? `${themeCss}\n${styles}` : styles;
+  const landingCss = landing
+    ? await readFile(path.join(LANDING_DIR, 'landing.css'), 'utf8').catch((error) => {
+        throw new Error(`落地页样式不可读: ${path.join(LANDING_DIR, 'landing.css')}（${error.code ?? error.message}）`);
+      })
+    : '';
+  const css = themeCss ? `${themeCss}\n${styles}${landingCss ? `\n${landingCss}` : ''}` : `${styles}${landingCss ? `\n${landingCss}` : ''}`;
 
   const ajv = new Ajv2020({allErrors: true, strict: false});
   addFormats(ajv);
+  // The landing schema references the generic Block/Link/Label definitions
+  // from the scaffold schema by $id, so both must be registered.
+  let sharedSchema = null;
+  if (landing) {
+    sharedSchema = JSON.parse(await readFile(path.join(root, 'page.schema.json'), 'utf8'));
+    ajv.addSchema(sharedSchema);
+  }
   const validate = ajv.compile(schema);
   if (!validate(page)) {
-    const {errors: blockErrors, types} = diagnoseBlocks(page, schema, ajv);
+    const {errors: blockErrors, types} = diagnoseBlocks(page, schema, ajv, sharedSchema);
     const general = blockErrors.length
-      ? (validate.errors ?? []).filter((e) => !/^\/blocks(\/|$)/.test(e.instancePath))
+      ? (validate.errors ?? []).filter(
+          (e) => !/^\/blocks(\/|$)/.test(e.instancePath) && !/^must match "(then|else)" schema$/.test(e.message),
+        )
       : (validate.errors ?? []);
     const lines = [formatErrors(general), ...blockErrors].filter(Boolean);
     if (!lines.length) lines.push('  结构不符合 schema');
@@ -515,7 +551,7 @@ async function main() {
   // the exported JSON stays portable and identical to what was validated.
   const pageForData = structuredClone(page);
   prepareAnnotations(page);
-  const toc = collectToc(page);
+  const toc = landing ? [] : collectToc(page);
 
   await inlineImages(page, imageRoot, imageRootLabel);
 
@@ -538,7 +574,20 @@ async function main() {
     renderPlotLegends(page, null);
   }
 
-  const eta = new Eta({views: componentsDir, autoEscape: true, cache: false});
+  const eta = new Eta({autoEscape: true, cache: false});
+  // Landing templates live outside the scaffold. Preload every .eta by name
+  // into one store so includes resolve across both directories without
+  // duplicating the shared block templates.
+  eta.resolvePath = null;
+  const loadTemplates = async (dir) => {
+    for (const file of await readdir(dir)) {
+      if (!file.endsWith('.eta')) continue;
+      const filepath = path.join(dir, file);
+      eta.loadTemplate(file.slice(0, -4), await readFile(filepath, 'utf8'), {filename: filepath});
+    }
+  };
+  await loadTemplates(componentsDir);
+  if (landing) await loadTemplates(path.join(LANDING_DIR, 'components'));
   // Theme logo becomes the favicon. The icon document has no page CSS, so the
   // tokens its shapes use are declared inside it: light values by default, dark
   // values under the OS color scheme. Browsers that ignore media queries in SVG
@@ -559,7 +608,7 @@ async function main() {
     usedTokens.map((name) => `--${name}:${map.get(name) ?? lightTokens.get(name) ?? '#1a160f'}`).join(';');
   const iconStyle = `<style>:root{${declare(lightTokens)}}@media(prefers-color-scheme:dark){:root{${declare(darkTokens)}}}</style>`;
   const favicon = `data:image/svg+xml,${encodeURIComponent(logo.replace(/^(<svg[^>]*>)/, `$1${iconStyle}`))}`;
-  const html = eta.render('page', {page, css, chart: renderChart, highlight: highlightCode, isIndexColumn, toc, mathDefs, printDate, theme: themeName, favicon, created, buildDate, dataHash});
+  const html = eta.render(landing ? 'landing-page' : 'page', {page, css, chart: renderChart, highlight: highlightCode, isIndexColumn, toc, mathDefs, printDate, theme: themeName, favicon, created, buildDate, dataHash});
 
   const external = html.match(/<(?:script|link|img)\b[^>]*(?:src|href)="(?:https?:)?\/\/[^"]*"|url\(\s*["']?(?:https?:)?\/\//gi);
   if (external) {

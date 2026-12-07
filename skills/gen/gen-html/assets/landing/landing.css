@@ -1,0 +1,458 @@
+/* Landing-only sheet. render.mjs appends it only when page.layout = "landing",
+   so report pages never download or parse these rules.
+
+   The landing main keeps the .layout class so theme overrides written against
+   .layout (stats grid, square corners, steps) still apply. The report column
+   width and page padding are undone here; each .sec owns its own width. */
+
+.layout.layout-landing {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---------- section frame ---------- */
+.layout-landing .sec {
+  --sec-content: 1120px;
+  --sec-gutter: 24px;
+  --sec-pad-y: 72px;
+  --sec-min: 520px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  min-height: var(--sec-min);
+  border-top: var(--frame-w, 1px) solid var(--frame, var(--line));
+  border-bottom: var(--frame-w, 1px) solid var(--frame, var(--line));
+}
+/* The previous bottom rule is this section's top rule; drawing both lets
+   fractional heights land on two pixels at some viewport widths. */
+.layout-landing .sec + .sec {
+  border-top: 0;
+}
+.layout-landing .sec-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: calc(var(--sec-content) + 2 * var(--sec-gutter));
+  padding: var(--sec-pad-y) var(--sec-gutter);
+  border-left: var(--frame-w, 1px) solid var(--frame, var(--line));
+  border-right: var(--frame-w, 1px) solid var(--frame, var(--line));
+}
+.layout-landing .sec-inner::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 64px;
+  height: 5px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.layout-landing .sec-hero .sec-inner::before,
+.layout-landing .sec-foot .sec-inner::before {
+  content: none;
+}
+.layout-landing .sec.sec-stats {
+  --sec-pad-y: 0px;
+  --sec-min: 0px;
+}
+/* The proof strip spans rail to rail; its cells keep their own text padding. */
+.layout-landing .sec.sec-stats .sec-inner {
+  padding-left: 0;
+  padding-right: 0;
+}
+.layout-landing .sec.sec-stats .sec-inner::before {
+  left: 0;
+}
+.layout-landing .sec.sec-quote {
+  --sec-pad-y: 64px;
+  --sec-min: 0px;
+}
+.layout-landing .sec.sec-foot {
+  --sec-pad-y: 28px;
+  --sec-min: 0px;
+}
+
+/* ---------- section content ---------- */
+.layout-landing .sec-head {
+  margin-bottom: 40px;
+}
+.layout-landing .sec h2 {
+  max-width: 22ch;
+  margin: 0;
+  font-size: clamp(2rem, 3.2vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.layout-landing .sec-lead {
+  max-width: 46em;
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 1.12rem;
+  line-height: 1.6;
+}
+.layout-landing .sec-body {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+.layout-landing .sec-body :is(ul, ol, p) {
+  max-width: 44em;
+}
+.layout-landing .sec-body > :first-child {
+  margin-top: 0;
+}
+.layout-landing .sec-body > :last-child {
+  margin-bottom: 0;
+}
+.layout-landing .sec .faq,
+.layout-landing .sec .cta {
+  margin: 0;
+}
+.layout-landing .sec.sec-foot .page-foot {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.layout-landing .sec.sec-foot .page-foot::before {
+  content: none;
+}
+
+/* ---------- hero ---------- */
+.layout-landing .sec-hero h1 {
+  max-width: 14em;
+  margin: 0 0 18px;
+  font-size: clamp(2.5rem, 6vw, 4.6rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.layout-landing .sec-hero .subtitle {
+  max-width: 46em;
+  font-size: 1.12rem;
+  line-height: 1.6;
+}
+.layout-landing .hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+  margin-top: 26px;
+}
+.layout-landing .hero-proof {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+}
+.layout-landing .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+  font-family: var(--font);
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.layout-landing .btn:hover {
+  border-color: color-mix(in srgb, var(--accent) 80%, var(--text));
+  background: color-mix(in srgb, var(--accent) 80%, var(--text));
+  color: var(--surface);
+  text-decoration: none;
+}
+.layout-landing .btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.layout-landing .btn-arrow {
+  transition: transform 0.15s ease;
+}
+.layout-landing .btn:hover .btn-arrow {
+  transform: translateX(3px);
+}
+.layout-landing .btn-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 0 2px;
+  border-bottom: var(--frame-w, 1px) solid var(--frame, var(--line));
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.layout-landing .btn-link:hover {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---------- proof (stats strip) ---------- */
+.layout-landing .stats {
+  gap: var(--frame-w, 1px);
+  margin: 0;
+  border: 0;
+  background: var(--frame, var(--line));
+}
+.layout-landing .stats > div {
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+}
+
+/* ---------- quote ---------- */
+.layout-landing .quote-inline {
+  position: static;
+  margin: 0;
+  padding: 0;
+}
+.layout-landing .quote-inline::before {
+  content: none;
+}
+.layout-landing .quote-inline blockquote {
+  max-width: 60ch;
+  margin: 0;
+  font-size: 1.32rem;
+  font-weight: 500;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.layout-landing .quote-inline blockquote::before {
+  content: "“";
+  margin-right: 0.06em;
+  color: var(--accent);
+  font-size: 1.7em;
+  line-height: 0;
+  vertical-align: -0.2em;
+}
+.layout-landing .quote-inline figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 16px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+.layout-landing .quote-author {
+  color: var(--text);
+  font-weight: 600;
+}
+.layout-landing .quote-inline figcaption a {
+  color: var(--muted);
+}
+
+/* ---------- faq ---------- */
+.layout-landing .faq {
+  border-top: var(--frame-w, 1px) solid var(--frame, var(--line));
+}
+.layout-landing .faq-item {
+  display: grid;
+  grid-template-columns: minmax(11rem, 16rem) minmax(0, 1fr);
+  gap: 4px 24px;
+  align-items: baseline;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.layout-landing .faq-q {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.layout-landing .faq-a {
+  max-width: 44em;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+/* ---------- cta ---------- */
+.layout-landing .cta-plain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 22px 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.layout-landing .cta-plain::before {
+  content: none;
+}
+.layout-landing .cta-plain h2 {
+  margin: 0 0 8px;
+  font-size: clamp(2rem, 3vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.layout-landing .cta-plain p:not(.cta-note) {
+  max-width: 46em;
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.08rem;
+  line-height: 1.6;
+}
+.layout-landing .cta-plain .cta-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 959.98px) {
+  .layout-landing .sec-inner {
+    border-left: 0;
+    border-right: 0;
+  }
+  .layout-landing .sec-inner::before {
+    left: var(--sec-gutter);
+    width: 56px;
+  }
+}
+@media (max-width: 700px) {
+  .layout-landing .cta-plain {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+  }
+}
+@media (max-width: 640px) {
+  .layout-landing .sec {
+    --sec-gutter: 18px;
+  }
+  .layout-landing .stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .layout-landing .faq-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .layout-landing .sec-hero h1 {
+    font-size: clamp(2.15rem, 9vw, 2.8rem);
+  }
+}
+@media (max-width: 560px) {
+  .layout-landing .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .layout-landing .btn {
+    width: 100%;
+  }
+  .layout-landing .btn-link {
+    align-self: center;
+    justify-content: center;
+  }
+}
+@media (min-width: 960px) {
+  .layout-landing .sec {
+    --sec-min: 640px;
+    --sec-pad-y: 96px;
+  }
+  .layout-landing .sec.sec-quote {
+    --sec-pad-y: 80px;
+  }
+  .layout-landing .sec-inner::before {
+    width: 88px;
+  }
+  .layout-landing .sec-head {
+    margin-bottom: 48px;
+  }
+  .layout-landing .sec h2 {
+    font-size: clamp(2.2rem, 3.2vw, 3rem);
+  }
+  .layout-landing .sec-body {
+    gap: 44px;
+  }
+  .layout-landing .sec-hero .subtitle {
+    font-size: 1.2rem;
+  }
+  .layout-landing .stats > div {
+    padding: 24px 22px;
+  }
+  .layout-landing .quote-inline blockquote {
+    max-width: 44em;
+    font-size: 1.5rem;
+  }
+  .layout-landing .faq-item {
+    padding: 22px 0;
+  }
+}
+
+/* ---------- print ---------- */
+@media print {
+  .layout.layout-landing {
+    max-width: none;
+    padding: 0;
+  }
+  .layout-landing .sec {
+    display: block;
+    min-height: 0;
+    border: 0;
+  }
+  .layout-landing .sec + .sec {
+    border-top: 1pt solid #000;
+    padding-top: 12pt;
+  }
+  .layout-landing .sec-inner {
+    max-width: none;
+    padding: 0;
+    border: 0;
+  }
+  .layout-landing .sec-inner::before {
+    display: none;
+  }
+  .layout-landing .sec-head {
+    margin-bottom: 10pt;
+  }
+  .layout-landing .sec h2 {
+    font-size: 14pt;
+  }
+  .layout-landing .sec-hero h1 {
+    font-size: 24pt;
+    line-height: 1.15;
+  }
+  .layout-landing .hero-actions,
+  .layout-landing .cta-plain .btn {
+    display: none;
+  }
+  .layout-landing .stats {
+    gap: 8pt;
+    background: none;
+  }
+  .layout-landing .stats > div {
+    padding: 5pt 8pt 0 0;
+    border: 0;
+    border-top: 0.75pt solid #8f8f8f;
+    background: none;
+  }
+  .layout-landing .quote-inline blockquote {
+    font-size: 12pt;
+  }
+  .layout-landing .faq-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .layout-landing .sec.sec-foot {
+    padding-top: 6pt;
+  }
+}

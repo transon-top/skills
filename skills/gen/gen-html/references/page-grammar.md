@@ -66,7 +66,7 @@
 
 - `text` 只承载纯文本，不解析行内标记。要强调一个词，另起一句或用 `heading`；要补充说明，用 `text.notes`。
 - `table` 的表头不能为空；序号单独成第一列并设 `index: true`，不写进内容格。
-- 没有 `quote`、`cta`、`hero`。他人原话用 `callout`，出处放相邻 `text` 的 `notes` 或 `footer`；主按钮用 `card` + `links`，按 `genres/landing.md` 的降级表处理，并在 `text.notes` 或 `footer` 标注临时方案。
+- `hero`、`section`、`proof`、`quote`、`faq`、`cta` 只属于 `layout: "landing"` 的落地页，报告页用会被 schema 拒绝；落地页怎么排见 `genres/landing.md`。报告页里他人原话用 `callout`，出处放相邻 `text` 的 `notes` 或 `footer`；主按钮用 `card` + `links`。
 
 ## 结构检查
 

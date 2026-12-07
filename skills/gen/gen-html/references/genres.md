@@ -27,7 +27,7 @@
 | `tech-story` | `genres/tech-story.md`：六拍 |
 | `science` | `genres/science.md`：六拍 |
 | `tutorial` | `genres/tutorial.md`：六拍 |
-| `landing` | `genres/landing.md`：七拍 |
+| `landing` | `genres/landing.md`：八拍 |
 
 `tutorial` 属学习型，但有独立节拍表；`notes` / `reference` / `howto` 仍按 `content-design.md` 的骨架走。
 

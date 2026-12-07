@@ -1,0 +1,12 @@
+<section class="sec"<% if (it.block.id) { %> id="<%= it.block.id %>"<% } %> style="--sec-content: <%= it.block.width || 1120 %>px">
+<div class="sec-inner">
+<section class="cta cta-plain">
+<div>
+<h2><%= it.block.title %></h2>
+<% if (it.block.text) { %><p><%= it.block.text %></p>
+<% } %></div>
+<a class="btn" href="<%= it.block.action.href %>"><%= it.block.action.label %> <span class="btn-arrow" aria-hidden="true">→</span></a>
+<% if (it.block.note) { %><p class="cta-note"><%= it.block.note %></p>
+<% } %></section>
+</div>
+</section>

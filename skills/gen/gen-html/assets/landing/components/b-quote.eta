@@ -1,0 +1,12 @@
+<section class="sec sec-quote"<% if (it.block.id) { %> id="<%= it.block.id %>"<% } %> style="--sec-content: <%= it.block.width || 1120 %>px">
+<div class="sec-inner">
+<figure class="quote quote-inline">
+<blockquote><%= it.block.text %></blockquote>
+<figcaption>
+<span class="quote-author"><%= it.block.author %></span>
+<% if (it.block.role) { %><span class="quote-role"><%= it.block.role %></span>
+<% } %><% if (it.block.source) { %><a href="<%= it.block.source.href %>"><%= it.block.source.label %></a>
+<% } %></figcaption>
+</figure>
+</div>
+</section>

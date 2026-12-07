@@ -36,8 +36,46 @@ const CLOSING_WORDS = ['未来可期', '让我们', '拭目以待', '新征程',
 
 const page = JSON.parse(readFileSync(FILE, 'utf8'))
 const blocks = page.blocks || []
+const LANDING = page.layout === 'landing'
+const GENRE_LABEL = LANDING ? 'landing' : GENRE
 const issues = []
 const add = (level, i, rule, msg) => issues.push({ level, i, rule, msg })
+
+/* Landing pages are section stacks, not flat block streams. Check the few
+ * structural promises the schema cannot see; generic rhythm rules would read
+ * the section wrappers as prose and report false positives. */
+if (LANDING) {
+  const ctas = blocks.filter((b) => b.type === 'cta')
+  const proofs = blocks.filter((b) => b.type === 'proof')
+  const sections = blocks.filter((b) => b.type === 'section')
+
+  if (!sections.length) add('warn', 0, 'landing-sections', '落地页至少要有两个 section')
+  if (sections.length === 1) add('warn', 0, 'landing-sections', '只有一个 section，落地页需要分节推进')
+  if (!proofs.length) add('info', 0, 'landing-proof', '没有 proof 条；首屏后缺一个可核的数字')
+  if (proofs.length > 1) add('warn', blocks.indexOf(proofs[1]), 'landing-proof', 'proof 只能有一条')
+  if (!ctas.length) add('warn', 0, 'landing-cta', '落地页缺收尾 cta 块')
+  if (ctas.length > 1) add('warn', blocks.indexOf(ctas[1]), 'landing-cta', '只能有一个 cta 块')
+  if (ctas.length && blocks.at(-1).type !== 'cta') {
+    add('warn', blocks.indexOf(ctas.at(-1)), 'landing-cta-last', 'cta 应该是最后一个块，收尾只留一个动作')
+  }
+
+  blocks.forEach((b, i) => {
+    if (b.type === 'section') {
+      if (b.blocks.some((x) => x.type === 'heading')) {
+        add('warn', i, 'landing-nested-heading', 'section 内不要再放 heading：节标题已经是 h2')
+      }
+      if (b.blocks.length > 4) {
+        add('info', i, 'landing-dense', `section 内有 ${b.blocks.length} 个块，落地页一节建议 ≤4`)
+      }
+    }
+    if (b.type === 'quote' && !b.source) {
+      add('info', i, 'landing-quote-source', '证言没有出处；没有真实来源就不要放')
+    }
+  })
+
+  const warns = report()
+  process.exit(warns > 0 ? 1 : 0)
+}
 
 const textOf = (b) =>
   b.text || b.title || b.caption || (b.items || []).map((x) => x.text || x.title || '').join('')
@@ -151,14 +189,17 @@ blocks.forEach((b, i) => {
 })
 
 /* 输出 */
-const order = { warn: 0, info: 1 }
-issues.sort((a, b) => order[a.level] - order[b.level] || a.i - b.i)
-const warns = issues.filter((x) => x.level === 'warn').length
+function report() {
+  const order = { warn: 0, info: 1 }
+  issues.sort((a, b) => order[a.level] - order[b.level] || a.i - b.i)
+  const warns = issues.filter((x) => x.level === 'warn').length
 
-console.log(`\n${FILE}  [${GENRE}]  ${blocks.length} 块  ${warns} warn / ${issues.length - warns} info\n`)
-for (const it of issues) {
-  console.log(`  ${it.level === 'warn' ? '⚠' : '·'} /blocks/${it.i}  ${it.rule}: ${it.msg}`)
+  console.log(`\n${FILE}  [${GENRE_LABEL}]  ${blocks.length} 块  ${warns} warn / ${issues.length - warns} info\n`)
+  for (const it of issues) {
+    console.log(`  ${it.level === 'warn' ? '⚠' : '·'} /blocks/${it.i}  ${it.rule}: ${it.msg}`)
+  }
+  if (!issues.length) console.log('  没有发现问题')
+  return warns
 }
-if (!issues.length) console.log('  没有发现问题')
 
-process.exit(warns > 0 ? 1 : 0)
+process.exit(report() > 0 ? 1 : 0)

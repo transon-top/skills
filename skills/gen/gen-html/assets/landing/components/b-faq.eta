@@ -1,0 +1,16 @@
+<section class="sec"<% if (it.block.id) { %> id="<%= it.block.id %>"<% } %> style="--sec-content: <%= it.block.width || 1120 %>px">
+<div class="sec-inner">
+<div class="sec-head">
+<h2><%= it.block.title %></h2>
+<% if (it.block.lead) { %><p class="sec-lead"><%= it.block.lead %></p>
+<% } %></div>
+<div class="sec-body">
+<section class="faq">
+<% for (const item of it.block.items) { %><div class="faq-item">
+<p class="faq-q"><%= item.q %></p>
+<p class="faq-a"><%= item.a %></p>
+</div>
+<% } %></section>
+</div>
+</div>
+</section>
