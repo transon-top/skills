@@ -39,7 +39,7 @@ const blocks = page.blocks || []
 const LANDING = page.layout === 'landing'
 const GENRE_LABEL = LANDING ? 'landing' : GENRE
 const issues = []
-const add = (level, i, rule, msg) => issues.push({ level, i, rule, msg })
+const add = (level, i, rule, msg, where) => issues.push({ level, i, rule, msg, where })
 
 /* Landing pages are section stacks, not flat block streams. Check the few
  * structural promises the schema cannot see; generic rhythm rules would read
@@ -70,6 +70,77 @@ if (LANDING) {
     }
     if (b.type === 'quote' && !b.source) {
       add('info', i, 'landing-quote-source', '证言没有出处；没有真实来源就不要放')
+    }
+  })
+
+  /* Visual-weight ledger. Every beat is L (left), R (right), C (center) or
+   * W (full width). The template guarantees a centered hero without media;
+   * these checks stop the copy from stacking three left-heavy sections or
+   * flipping sides on every row. */
+  const WIDE = new Set([
+    'table', 'compare', 'code', 'chart', 'plot', 'image', 'diagram',
+    'asy', 'tikz', 'stats', 'flow', 'timeline'
+  ])
+  const sideOf = (b) => {
+    if (b.type === 'proof' || b.type === 'faq' || b.type === 'cta') return 'W'
+    if (b.type === 'quote') return (b.text || '').length > 120 ? 'L' : 'C'
+    if (b.type !== 'section') return 'W'
+    const layout = b.layout || (b.aside ? 'split' : 'stack')
+    if (layout === 'center') return 'C'
+    if (layout === 'split') return 'R'
+    if (layout === 'flip') return 'L'
+    const kinds = (b.blocks || []).map((x) => x.type)
+    if (kinds.some((t) => WIDE.has(t))) return 'W'
+    const steps = (b.blocks || []).find((x) => x.type === 'steps')
+    if (steps && steps.items.length >= 2 && steps.items.length <= 4) return 'W'
+    return 'L'
+  }
+
+  const heroMedia = page.hero?.media
+  if (heroMedia && ['text', 'list', 'heading', 'todo', 'divider'].includes(heroMedia.type)) {
+    add('warn', -1, 'landing-hero-media', `hero.media 是 ${heroMedia.type}，承重不足；用 image / diagram / chart / code / compare`, '/hero/media')
+  }
+  const beats = [heroMedia ? 'R' : 'C', ...blocks.map(sideOf)]
+  const n = beats.length
+
+  for (let i = 2; i < n; i++) {
+    if (beats[i] === beats[i - 1] && beats[i] === beats[i - 2] && (beats[i] === 'L' || beats[i] === 'R')) {
+      add('warn', i - 1, 'landing-balance-run',
+        `连续 3 节重心都在${beats[i] === 'L' ? '左' : '右'}侧；第三节换成另一侧，或插入全宽/居中节`)
+    }
+  }
+
+  if (n >= 5) {
+    for (let i = 1; i < n; i++) {
+      const a = beats[i - 1]
+      const b = beats[i]
+      if ((a === 'L' && b === 'R') || (a === 'R' && b === 'L')) {
+        add('warn', i - 1, 'landing-balance-flip', '左右重心直接翻边；中间先放一个全宽或居中节')
+      }
+    }
+    const neutral = beats.filter((x) => x === 'W' || x === 'C').length
+    if (neutral < 2) {
+      add('warn', 0, 'landing-balance-rhythm', `全页 ${n} 拍只有 ${neutral} 个全宽/中轴节；至少 2 个，给页面留呼吸`)
+    }
+    if (!beats.includes('R')) {
+      add('warn', 0, 'landing-balance-right', '全页没有右重节；至少一节让视觉落在右侧')
+    }
+  }
+
+  blocks.forEach((b, i) => {
+    if (b.type !== 'section') return
+    const layout = b.layout || (b.aside ? 'split' : 'stack')
+    if (layout === 'center') {
+      const text = [b.title, b.lead, ...(b.blocks || []).map((x) => x.text || x.title || '')].join('')
+      if (text.length > 90) {
+        add('warn', i, 'landing-center-long', `居中节 ${text.length} 字；C 只放短句（≤90 字），长文改回左对齐`)
+      }
+      if ((b.blocks || []).some((x) => x.type !== 'text')) {
+        add('warn', i, 'landing-center-block', '居中节只放 text；列表/表格/步骤改回左对齐')
+      }
+    }
+    if (b.aside && ['text', 'list', 'heading', 'todo', 'divider'].includes(b.aside.type)) {
+      add('warn', i, 'landing-aside-weak', `aside 是 ${b.aside.type}，承重不足；用 image / diagram / chart / code / compare / table`)
     }
   })
 
@@ -196,7 +267,7 @@ function report() {
 
   console.log(`\n${FILE}  [${GENRE_LABEL}]  ${blocks.length} 块  ${warns} warn / ${issues.length - warns} info\n`)
   for (const it of issues) {
-    console.log(`  ${it.level === 'warn' ? '⚠' : '·'} /blocks/${it.i}  ${it.rule}: ${it.msg}`)
+    console.log(`  ${it.level === 'warn' ? '⚠' : '·'} ${it.where ?? `/blocks/${it.i}`}  ${it.rule}: ${it.msg}`)
   }
   if (!issues.length) console.log('  没有发现问题')
   return warns

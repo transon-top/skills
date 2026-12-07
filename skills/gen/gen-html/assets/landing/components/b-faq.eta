@@ -5,7 +5,7 @@
 <% if (it.block.lead) { %><p class="sec-lead"><%= it.block.lead %></p>
 <% } %></div>
 <div class="sec-body">
-<section class="faq">
+<section class="faq faq-cols">
 <% for (const item of it.block.items) { %><div class="faq-item">
 <p class="faq-q"><%= item.q %></p>
 <p class="faq-a"><%= item.a %></p>

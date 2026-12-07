@@ -85,6 +85,75 @@
 .layout-landing .sec-body > :last-child {
   margin-bottom: 0;
 }
+
+/* ---------- two-column sections ----------
+   The reading line stays left; the aside gives the right half real weight.
+   6/6 default, 56px gutter. flip mirrors the columns on desktop only, so a
+   phone still reads the text before the visual. */
+.layout-landing .sec-main,
+.layout-landing .hero-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.layout-landing .sec-split .sec-inner,
+.layout-landing .sec-flip .sec-inner,
+.layout-landing .hero-split .sec-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+  align-content: center;
+}
+.layout-landing .sec-aside,
+.layout-landing .hero-media {
+  min-width: 0;
+  align-self: start;
+}
+.layout-landing .hero-media {
+  align-self: center;
+}
+.layout-landing .sec-aside > :first-child,
+.layout-landing .hero-media > :first-child {
+  margin-top: 0;
+}
+.layout-landing .sec-aside > :last-child,
+.layout-landing .hero-media > :last-child {
+  margin-bottom: 0;
+}
+.layout-landing .sec-flip .sec-main {
+  grid-column: 2;
+  grid-row: 1;
+}
+.layout-landing .sec-flip .sec-aside {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+/* Center only holds one short claim. Body copy keeps its left reading line. */
+.layout-landing .sec-center .sec-main {
+  align-items: center;
+  text-align: center;
+}
+.layout-landing .sec-center .sec-head {
+  margin-bottom: 32px;
+}
+.layout-landing .sec-center h2 {
+  max-width: 24ch;
+  margin: 0 auto;
+}
+.layout-landing .sec-center .sec-lead {
+  max-width: 32em;
+  margin-left: auto;
+  margin-right: auto;
+}
+.layout-landing .sec-center .sec-body {
+  align-items: center;
+  text-align: center;
+}
+.layout-landing .sec-center .sec-body :is(ul, ol) {
+  text-align: left;
+}
 .layout-landing .sec .faq,
 .layout-landing .sec .cta {
   margin: 0;
@@ -219,6 +288,24 @@ html:has(.site-head) {
   font-size: 0.76rem;
   letter-spacing: 0.04em;
 }
+/* Hero without media: center the one promise. The split hero keeps the
+   left reading line and puts the visual on the right. */
+.layout-landing .hero-center .hero-main {
+  align-items: center;
+  text-align: center;
+}
+.layout-landing .hero-center h1 {
+  max-width: 18em;
+  margin: 0 auto 18px;
+}
+.layout-landing .hero-center .subtitle {
+  max-width: 34em;
+  margin-left: auto;
+  margin-right: auto;
+}
+.layout-landing .hero-center .hero-actions {
+  justify-content: center;
+}
 .layout-landing .btn {
   display: inline-flex;
   align-items: center;
@@ -315,6 +402,29 @@ html:has(.site-head) {
 .layout-landing .quote-inline figcaption a {
   color: var(--muted);
 }
+/* A short quote is an axis beat; a long quote would be a centered wall. */
+.layout-landing .sec-quote .quote-inline {
+  max-width: 26em;
+  margin: 0 auto;
+  text-align: center;
+}
+.layout-landing .sec-quote .quote-inline blockquote {
+  max-width: none;
+}
+.layout-landing .sec-quote .quote-inline figcaption {
+  justify-content: center;
+}
+.layout-landing .sec-quote.quote-long .quote-inline {
+  max-width: none;
+  margin: 0;
+  text-align: left;
+}
+.layout-landing .sec-quote.quote-long .quote-inline blockquote {
+  max-width: 44em;
+}
+.layout-landing .sec-quote.quote-long .quote-inline figcaption {
+  justify-content: flex-start;
+}
 
 /* ---------- faq ---------- */
 .layout-landing .faq {
@@ -378,7 +488,64 @@ html:has(.site-head) {
   font-size: 0.72rem;
 }
 
+/* ---------- wide fills ----------
+   A full-width container with short ink still reads left. These two blocks
+   fill both halves on desktop; below 960 they keep their single column. */
+@media screen and (min-width: 960px) {
+  .layout-landing .faq-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 48px;
+    border-top: 0;
+  }
+  .layout-landing .faq-cols .faq-item {
+    display: block;
+    padding: 20px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 0;
+  }
+  .layout-landing .faq-cols .faq-a {
+    margin-top: 8px;
+  }
+  .layout-landing .sec-stack .steps-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px 32px;
+    max-width: none;
+    margin: 0;
+  }
+  .layout-landing .sec-stack .steps-row li {
+    padding: 0;
+  }
+  .layout-landing .sec-stack .steps-row li::before {
+    position: static;
+    margin: 0 0 12px;
+  }
+  .layout-landing .sec-stack .steps-row li::after {
+    display: none;
+  }
+}
+
 /* ---------- responsive ---------- */
+@media (max-width: 959.98px) {
+  .layout-landing .sec-split .sec-inner,
+  .layout-landing .sec-flip .sec-inner,
+  .layout-landing .hero-split .sec-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    align-items: stretch;
+    align-content: normal;
+  }
+  .layout-landing .sec-flip .sec-main,
+  .layout-landing .sec-flip .sec-aside {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .layout-landing .hero-media {
+    align-self: stretch;
+  }
+}
 @media (max-width: 700px) {
   .layout-landing .cta-plain {
     grid-template-columns: minmax(0, 1fr);
@@ -477,6 +644,47 @@ html:has(.site-head) {
   .layout-landing .sec-inner {
     max-width: none;
     padding: 0;
+  }
+  .layout-landing .sec-split .sec-inner,
+  .layout-landing .sec-flip .sec-inner,
+  .layout-landing .hero-split .sec-inner {
+    display: block;
+  }
+  .layout-landing .sec-flip .sec-main,
+  .layout-landing .sec-flip .sec-aside {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .layout-landing .sec-aside,
+  .layout-landing .hero-media {
+    margin-top: 10pt;
+  }
+  .layout-landing .sec-center .sec-main,
+  .layout-landing .hero-center .hero-main {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .layout-landing .sec-center .sec-body {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .layout-landing .hero-center h1,
+  .layout-landing .sec-center h2 {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .layout-landing .hero-center .subtitle,
+  .layout-landing .sec-center .sec-lead {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .layout-landing .sec-quote .quote-inline {
+    max-width: none;
+    margin: 0;
+    text-align: left;
+  }
+  .layout-landing .sec-quote .quote-inline figcaption {
+    justify-content: flex-start;
   }
   .layout-landing .sec-head {
     margin-bottom: 10pt;

@@ -48,13 +48,27 @@ const isIndexColumn = (head) => INDEX_HEAD.test(String(head ?? '').trim());
 // Formulas and diagrams are rendered at build time; pages without them never
 // load MathJax or pele.
 const hasBlockType = (blocks, type) =>
-  (blocks ?? []).some((block) => block?.type === type || hasBlockType(block?.blocks, type));
+  (blocks ?? []).some(
+    (block) =>
+      block?.type === type ||
+      hasBlockType(block?.blocks, type) ||
+      (block?.aside ? hasBlockType([block.aside], type) : false) ||
+      (block?.media ? hasBlockType([block.media], type) : false),
+  );
 
 // Plot legends can typeset series labels with the same MathJax renderer.
 const hasPlotTex = (blocks) =>
   (blocks ?? []).some(
-    (block) => (block?.type === 'plot' && block.series?.some((series) => series.tex)) || hasPlotTex(block?.blocks),
+    (block) =>
+      (block?.type === 'plot' && block.series?.some((series) => series.tex)) ||
+      hasPlotTex(block?.blocks) ||
+      (block?.aside ? hasPlotTex([block.aside]) : false) ||
+      (block?.media ? hasPlotTex([block.media]) : false),
   );
+
+// Landing asides and hero media are blocks too; build-time renderers must see
+// them, but they are not top-level page blocks.
+const rootBlocks = (page) => [page.hero?.media, ...(page.blocks ?? [])].filter(Boolean);
 
 async function renderPlots(page) {
   const {ensureGnuplot, renderPlot} = await import('./plot.mjs');
@@ -69,8 +83,11 @@ async function renderPlots(page) {
         }
       }
       if (Array.isArray(block.blocks)) await walk(block.blocks, `${at}/${i}/blocks`);
+      if (block.aside) await walk([block.aside], `${at}/${i}/aside`);
+      if (block.media) await walk([block.media], `${at}/${i}/media`);
     }
   };
+  if (page.hero?.media) await walk([page.hero.media], '/hero/media');
   await walk(page.blocks, '/blocks');
 }
 
@@ -89,8 +106,11 @@ async function renderAsyFigures(page) {
         }
       }
       if (Array.isArray(block.blocks)) await walk(block.blocks, `${at}/${i}/blocks`);
+      if (block.aside) await walk([block.aside], `${at}/${i}/aside`);
+      if (block.media) await walk([block.media], `${at}/${i}/media`);
     }
   };
+  if (page.hero?.media) await walk([page.hero.media], '/hero/media');
   await walk(page.blocks, '/blocks');
 }
 
@@ -109,8 +129,11 @@ async function renderTikzFigures(page) {
         }
       }
       if (Array.isArray(block.blocks)) await walk(block.blocks, `${at}/${i}/blocks`);
+      if (block.aside) await walk([block.aside], `${at}/${i}/aside`);
+      if (block.media) await walk([block.media], `${at}/${i}/media`);
     }
   };
+  if (page.hero?.media) await walk([page.hero.media], '/hero/media');
   await walk(page.blocks, '/blocks');
 }
 
@@ -128,8 +151,11 @@ async function renderDiagrams(page) {
         }
       }
       if (Array.isArray(block.blocks)) walk(block.blocks, `${at}/${i}/blocks`);
+      if (block.aside) walk([block.aside], `${at}/${i}/aside`);
+      if (block.media) walk([block.media], `${at}/${i}/media`);
     });
   };
+  if (page.hero?.media) walk([page.hero.media], '/hero/media');
   walk(page.blocks, '/blocks');
 }
 
@@ -154,8 +180,11 @@ function renderPlotLegends(page, math) {
         });
       }
       if (Array.isArray(block.blocks)) walk(block.blocks, `${at}/${i}/blocks`);
+      if (block.aside) walk([block.aside], `${at}/${i}/aside`);
+      if (block.media) walk([block.media], `${at}/${i}/media`);
     });
   };
+  if (page.hero?.media) walk([page.hero.media], '/hero/media');
   walk(page.blocks, '/blocks');
 }
 
@@ -170,8 +199,11 @@ function renderFormulas(page, math) {
         }
       }
       if (Array.isArray(block.blocks)) walk(block.blocks, `${at}/${i}/blocks`);
+      if (block.aside) walk([block.aside], `${at}/${i}/aside`);
+      if (block.media) walk([block.media], `${at}/${i}/media`);
     });
   };
+  if (page.hero?.media) walk([page.hero.media], '/hero/media');
   walk(page.blocks, '/blocks');
 }
 
@@ -343,9 +375,12 @@ function prepareAnnotations(page) {
         block.noteList = noteList;
       }
       if (Array.isArray(block.blocks)) walk(block.blocks, `${at}/${i}/blocks`);
+      if (block.aside) walk([block.aside], `${at}/${i}/aside`);
+      if (block.media) walk([block.media], `${at}/${i}/media`);
     }
   };
 
+  if (page.hero?.media) walk([page.hero.media], '/hero/media');
   walk(page.blocks, '/blocks');
 }
 
@@ -406,45 +441,48 @@ function diagnoseBlocks(page, rootSchema, ajv, sharedSchema = null) {
   const landing = page.layout === 'landing';
   const landingTypes = new Set(['section', 'proof', 'quote', 'faq', 'cta']);
   const topLanding = [...landingTypes].join(' / ');
-  const walk = (blocks, at, top = false) => {
-    if (!Array.isArray(blocks)) return;
-    blocks.forEach((block, i) => {
-      const path = `${at}/${i}`;
-      if (!block || typeof block !== 'object' || !block.type) {
-        errors.push(`  ${path}: 缺少 type`);
-        return;
+  const visit = (block, path, top = false) => {
+    if (!block || typeof block !== 'object' || !block.type) {
+      errors.push(`  ${path}: 缺少 type`);
+      return;
+    }
+    if (landing && top && !landingTypes.has(block.type)) {
+      errors.push(`  ${path}: 落地页顶层只能用 ${topLanding}；通用块放进 section.blocks`);
+      return;
+    }
+    if (landing && !top && landingTypes.has(block.type)) {
+      errors.push(`  ${path}: 落地页大区块不能嵌套，移到顶层`);
+      return;
+    }
+    if (!landing && landingTypes.has(block.type)) {
+      errors.push(`  ${path}: ${block.type} 只用于布局为 landing 的落地页`);
+      return;
+    }
+    const name = byType.get(block.type);
+    if (!name) {
+      errors.push(`  ${path}: 未知组件 type="${block.type}"`);
+      return;
+    }
+    const validate = validateDef(name);
+    if (!validate(block)) {
+      // Nested blocks are reported by the recursive walk, not as oneOf noise.
+      for (const e of validate.errors ?? []) {
+        if (/^\/blocks(\/|$)/.test(e.instancePath)) continue;
+        if (/^must match "(then|else)" schema$/.test(e.message)) continue;
+        errors.push(`  ${path}${e.instancePath}: ${e.message}`);
       }
-      if (landing && top && !landingTypes.has(block.type)) {
-        errors.push(`  ${path}: 落地页顶层只能用 ${topLanding}；通用块放进 section.blocks`);
-        return;
-      }
-      if (landing && !top && landingTypes.has(block.type)) {
-        errors.push(`  ${path}: 落地页大区块不能嵌套，移到顶层`);
-        return;
-      }
-      if (!landing && landingTypes.has(block.type)) {
-        errors.push(`  ${path}: ${block.type} 只用于布局为 landing 的落地页`);
-        return;
-      }
-      const name = byType.get(block.type);
-      if (!name) {
-        errors.push(`  ${path}: 未知组件 type="${block.type}"`);
-        return;
-      }
-      const validate = validateDef(name);
-      if (!validate(block)) {
-        // Nested blocks are reported by the recursive walk, not as oneOf noise.
-        for (const e of validate.errors ?? []) {
-          if (!/^\/blocks(\/|$)/.test(e.instancePath)) errors.push(`  ${path}${e.instancePath}: ${e.message}`);
-        }
-      }
-      if (block.blocks !== undefined && !Array.isArray(block.blocks)) {
-        errors.push(`  ${path}/blocks: 必须是数组`);
-      }
-      if (Array.isArray(block.blocks)) walk(block.blocks, `${path}/blocks`);
-    });
+    }
+    if (block.blocks !== undefined && !Array.isArray(block.blocks)) {
+      errors.push(`  ${path}/blocks: 必须是数组`);
+    }
+    if (Array.isArray(block.blocks)) {
+      block.blocks.forEach((child, i) => visit(child, `${path}/blocks/${i}`));
+    }
+    if (block.aside) visit(block.aside, `${path}/aside`);
+    if (block.media) visit(block.media, `${path}/media`);
   };
-  walk(page.blocks, '/blocks', true);
+  if (page.hero?.media) visit(page.hero.media, '/hero/media');
+  (page.blocks ?? []).forEach((block, i) => visit(block, `/blocks/${i}`, true));
 
   return {errors, types: [...byType.keys()]};
 }
@@ -567,16 +605,16 @@ async function main() {
 
   await inlineImages(page, imageRoot, imageRootLabel);
 
-  const hasPlot = hasBlockType(page.blocks, 'plot');
-  const hasFormula = hasBlockType(page.blocks, 'formula');
+  const hasPlot = hasBlockType(rootBlocks(page), 'plot');
+  const hasFormula = hasBlockType(rootBlocks(page), 'formula');
 
   if (hasPlot) await renderPlots(page);
-  if (hasBlockType(page.blocks, 'diagram')) await renderDiagrams(page);
-  if (hasBlockType(page.blocks, 'asy')) await renderAsyFigures(page);
-  if (hasBlockType(page.blocks, 'tikz')) await renderTikzFigures(page);
+  if (hasBlockType(rootBlocks(page), 'diagram')) await renderDiagrams(page);
+  if (hasBlockType(rootBlocks(page), 'asy')) await renderAsyFigures(page);
+  if (hasBlockType(rootBlocks(page), 'tikz')) await renderTikzFigures(page);
 
   let mathDefs = '';
-  if (hasFormula || hasPlotTex(page.blocks)) {
+  if (hasFormula || hasPlotTex(rootBlocks(page))) {
     const {createMathRenderer} = await import('./math.mjs');
     const math = await createMathRenderer();
     if (hasPlot) renderPlotLegends(page, math);
@@ -631,7 +669,7 @@ async function main() {
   await writeFile(outPath, html);
 
   const sizeKb = (Buffer.byteLength(html) / 1024).toFixed(1);
-  console.log(`已生成 ${outPath}（${sizeKb} KB，${countBlocks(page.blocks)} 个块）`);
+  console.log(`已生成 ${outPath}（${sizeKb} KB，${countBlocks(rootBlocks(page))} 个块）`);
 
   const dataOut = path.join(path.dirname(outPath), `${path.parse(outPath).name}.json`);
   if (dataOut === dataPath) {

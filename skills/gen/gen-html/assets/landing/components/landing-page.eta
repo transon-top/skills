@@ -27,8 +27,12 @@
 <% } %><% if (it.page.header.cta) { %><a class="site-head-cta" href="<%= it.page.header.cta.href %>"><%= it.page.header.cta.label %></a>
 <% } %></div>
 </header>
-<% } %><header class="sec sec-hero" style="--sec-content: <%= it.page.hero.width || 1120 %>px">
+<% } %><%
+  const heroMedia = it.page.hero.media
+  const heroClass = heroMedia ? 'sec sec-hero hero-split' : 'sec sec-hero hero-center'
+%><header class="<%= heroClass %>" style="--sec-content: <%= it.page.hero.width || 1120 %>px">
 <div class="sec-inner">
+<div class="hero-main">
 <h1 id="page-title"><%= it.page.title %></h1>
 <p class="subtitle"><%= it.page.subtitle %></p>
 <div class="hero-actions">
@@ -36,6 +40,10 @@
 <% if (it.page.hero.secondary) { %><a class="btn-link" href="<%= it.page.hero.secondary.href %>"><%= it.page.hero.secondary.label %></a>
 <% } %></div>
 <% if (it.page.hero.proof) { %><p class="hero-proof"><%= it.page.hero.proof %></p>
+<% } %></div>
+<% if (heroMedia) { %><div class="hero-media">
+<%~ include('blocks', {blocks: [heroMedia]}) %>
+</div>
 <% } %></div>
 </header>
 <%~ include('blocks', {blocks: it.page.blocks}) %>

@@ -46,7 +46,7 @@
         ["过程", "timeline / steps / todo", "时间线、步骤、待办清单"],
         ["流程", "flow", "阶段卡片：行内并排、行间下箭头"],
         ["导航", "toc（页面级）", "自动收集 heading；滚动高亮；桌面左栏，移动端折叠"],
-        ["落地页", "section / proof / quote / faq / cta", "仅 layout=landing；每个 section 自带宽度、上下线与左右竖线"]
+        ["落地页", "section / proof / quote / faq / cta", "仅 layout=landing；section 支持 stack/split/flip/center，split/flip 用视觉 aside 承重"]
       ],
       "caption": "下面按类别给出实例"
     },

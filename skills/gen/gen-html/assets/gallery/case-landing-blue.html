@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="html-created" content="2026-12-07">
 <meta name="html-updated" content="2026-12-07">
-<meta name="content-hash" content="b4e28af059761be8">
+<meta name="content-hash" content="add8e407d43dd628">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cstyle%3E%3Aroot%7B--px-shadow%3A%23101b2b%3B--frame%3A%23101b2b%3B--px-sea-2%3A%231c6fb0%3B--px-sea-1%3A%232f8fd0%7D%40media(prefers-color-scheme%3Adark)%7B%3Aroot%7B--px-shadow%3A%232e5a87%3B--frame%3A%23a9c8e6%3B--px-sea-2%3A%230a3456%3B--px-sea-1%3A%230e4570%7D%7D%3C%2Fstyle%3E%0A%3Cpath%20d%3D%22M8%2044V32h4v-8h4v-4h8v4h4v-8h16v8h4v8h4v12z%22%20transform%3D%22translate(4%204)%22%20fill%3D%22var(--px-shadow)%22%2F%3E%0A%3Cpath%20d%3D%22M8%2044V32h4v-8h4v-4h8v4h4v-8h16v8h4v8h4v12z%22%20fill%3D%22%23ffffff%22%20stroke%3D%22var(--frame)%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22miter%22%2F%3E%0A%3Crect%20x%3D%2216%22%20y%3D%2252%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22var(--px-sea-2)%22%2F%3E%0A%3Crect%20x%3D%2248%22%20y%3D%2252%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22var(--px-sea-2)%22%2F%3E%0A%3Crect%20x%3D%220%22%20y%3D%2252%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22var(--px-sea-1)%22%2F%3E%0A%3Crect%20x%3D%2232%22%20y%3D%2252%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22var(--px-sea-1)%22%2F%3E%0A%3Crect%20x%3D%220%22%20y%3D%2258%22%20width%3D%228%22%20height%3D%226%22%20fill%3D%22var(--px-sea-2)%22%2F%3E%0A%3Crect%20x%3D%228%22%20y%3D%2258%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22var(--px-sea-1)%22%2F%3E%0A%3Crect%20x%3D%2224%22%20y%3D%2258%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22var(--px-sea-2)%22%2F%3E%0A%3Crect%20x%3D%2240%22%20y%3D%2258%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22var(--px-sea-1)%22%2F%3E%0A%3Crect%20x%3D%2256%22%20y%3D%2258%22%20width%3D%228%22%20height%3D%226%22%20fill%3D%22var(--px-sea-2)%22%2F%3E%0A%3C%2Fsvg%3E%0A">
 <style>/* theme-blue — 晴海 · 像素：蓝天纸面、白色面板、墨色硬边与错位硬阴影，
    等宽字体标题，横条与海纹用重复渐变画成像素块。深色为夜海配色
@@ -2442,6 +2442,75 @@ hr {
 .layout-landing .sec-body > :last-child {
   margin-bottom: 0;
 }
+
+/* ---------- two-column sections ----------
+   The reading line stays left; the aside gives the right half real weight.
+   6/6 default, 56px gutter. flip mirrors the columns on desktop only, so a
+   phone still reads the text before the visual. */
+.layout-landing .sec-main,
+.layout-landing .hero-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.layout-landing .sec-split .sec-inner,
+.layout-landing .sec-flip .sec-inner,
+.layout-landing .hero-split .sec-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+  align-content: center;
+}
+.layout-landing .sec-aside,
+.layout-landing .hero-media {
+  min-width: 0;
+  align-self: start;
+}
+.layout-landing .hero-media {
+  align-self: center;
+}
+.layout-landing .sec-aside > :first-child,
+.layout-landing .hero-media > :first-child {
+  margin-top: 0;
+}
+.layout-landing .sec-aside > :last-child,
+.layout-landing .hero-media > :last-child {
+  margin-bottom: 0;
+}
+.layout-landing .sec-flip .sec-main {
+  grid-column: 2;
+  grid-row: 1;
+}
+.layout-landing .sec-flip .sec-aside {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+/* Center only holds one short claim. Body copy keeps its left reading line. */
+.layout-landing .sec-center .sec-main {
+  align-items: center;
+  text-align: center;
+}
+.layout-landing .sec-center .sec-head {
+  margin-bottom: 32px;
+}
+.layout-landing .sec-center h2 {
+  max-width: 24ch;
+  margin: 0 auto;
+}
+.layout-landing .sec-center .sec-lead {
+  max-width: 32em;
+  margin-left: auto;
+  margin-right: auto;
+}
+.layout-landing .sec-center .sec-body {
+  align-items: center;
+  text-align: center;
+}
+.layout-landing .sec-center .sec-body :is(ul, ol) {
+  text-align: left;
+}
 .layout-landing .sec .faq,
 .layout-landing .sec .cta {
   margin: 0;
@@ -2576,6 +2645,24 @@ html:has(.site-head) {
   font-size: 0.76rem;
   letter-spacing: 0.04em;
 }
+/* Hero without media: center the one promise. The split hero keeps the
+   left reading line and puts the visual on the right. */
+.layout-landing .hero-center .hero-main {
+  align-items: center;
+  text-align: center;
+}
+.layout-landing .hero-center h1 {
+  max-width: 18em;
+  margin: 0 auto 18px;
+}
+.layout-landing .hero-center .subtitle {
+  max-width: 34em;
+  margin-left: auto;
+  margin-right: auto;
+}
+.layout-landing .hero-center .hero-actions {
+  justify-content: center;
+}
 .layout-landing .btn {
   display: inline-flex;
   align-items: center;
@@ -2672,6 +2759,29 @@ html:has(.site-head) {
 .layout-landing .quote-inline figcaption a {
   color: var(--muted);
 }
+/* A short quote is an axis beat; a long quote would be a centered wall. */
+.layout-landing .sec-quote .quote-inline {
+  max-width: 26em;
+  margin: 0 auto;
+  text-align: center;
+}
+.layout-landing .sec-quote .quote-inline blockquote {
+  max-width: none;
+}
+.layout-landing .sec-quote .quote-inline figcaption {
+  justify-content: center;
+}
+.layout-landing .sec-quote.quote-long .quote-inline {
+  max-width: none;
+  margin: 0;
+  text-align: left;
+}
+.layout-landing .sec-quote.quote-long .quote-inline blockquote {
+  max-width: 44em;
+}
+.layout-landing .sec-quote.quote-long .quote-inline figcaption {
+  justify-content: flex-start;
+}
 
 /* ---------- faq ---------- */
 .layout-landing .faq {
@@ -2735,7 +2845,64 @@ html:has(.site-head) {
   font-size: 0.72rem;
 }
 
+/* ---------- wide fills ----------
+   A full-width container with short ink still reads left. These two blocks
+   fill both halves on desktop; below 960 they keep their single column. */
+@media screen and (min-width: 960px) {
+  .layout-landing .faq-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 48px;
+    border-top: 0;
+  }
+  .layout-landing .faq-cols .faq-item {
+    display: block;
+    padding: 20px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 0;
+  }
+  .layout-landing .faq-cols .faq-a {
+    margin-top: 8px;
+  }
+  .layout-landing .sec-stack .steps-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px 32px;
+    max-width: none;
+    margin: 0;
+  }
+  .layout-landing .sec-stack .steps-row li {
+    padding: 0;
+  }
+  .layout-landing .sec-stack .steps-row li::before {
+    position: static;
+    margin: 0 0 12px;
+  }
+  .layout-landing .sec-stack .steps-row li::after {
+    display: none;
+  }
+}
+
 /* ---------- responsive ---------- */
+@media (max-width: 959.98px) {
+  .layout-landing .sec-split .sec-inner,
+  .layout-landing .sec-flip .sec-inner,
+  .layout-landing .hero-split .sec-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    align-items: stretch;
+    align-content: normal;
+  }
+  .layout-landing .sec-flip .sec-main,
+  .layout-landing .sec-flip .sec-aside {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .layout-landing .hero-media {
+    align-self: stretch;
+  }
+}
 @media (max-width: 700px) {
   .layout-landing .cta-plain {
     grid-template-columns: minmax(0, 1fr);
@@ -2835,6 +3002,47 @@ html:has(.site-head) {
     max-width: none;
     padding: 0;
   }
+  .layout-landing .sec-split .sec-inner,
+  .layout-landing .sec-flip .sec-inner,
+  .layout-landing .hero-split .sec-inner {
+    display: block;
+  }
+  .layout-landing .sec-flip .sec-main,
+  .layout-landing .sec-flip .sec-aside {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .layout-landing .sec-aside,
+  .layout-landing .hero-media {
+    margin-top: 10pt;
+  }
+  .layout-landing .sec-center .sec-main,
+  .layout-landing .hero-center .hero-main {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .layout-landing .sec-center .sec-body {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .layout-landing .hero-center h1,
+  .layout-landing .sec-center h2 {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .layout-landing .hero-center .subtitle,
+  .layout-landing .sec-center .sec-lead {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .layout-landing .sec-quote .quote-inline {
+    max-width: none;
+    margin: 0;
+    text-align: left;
+  }
+  .layout-landing .sec-quote .quote-inline figcaption {
+    justify-content: flex-start;
+  }
   .layout-landing .sec-head {
     margin-bottom: 10pt;
   }
@@ -2892,13 +3100,14 @@ html:has(.site-head) {
 <nav class="site-nav">
 <a href="#why">它替掉了什么</a>
 <a href="#start">上手三步</a>
-<a href="#json">一份 JSON</a>
+<a href="#faq">你可能在担心</a>
 </nav>
 <a class="site-head-cta" href="#start">看示例</a>
 </div>
 </header>
-<header class="sec sec-hero" style="--sec-content: 1120px">
+<header class="sec sec-hero hero-center" style="--sec-content: 1120px">
 <div class="sec-inner">
+<div class="hero-main">
 <h1 id="page-title">一份 JSON，出一个能直接发的页面</h1>
 <p class="subtitle">模型只写 JSON；结构、样式、图与公式在构建期定死，不碰 HTML。</p>
 <div class="hero-actions">
@@ -2906,6 +3115,7 @@ html:has(.site-head) {
 <a class="btn-link" href="#why">它替掉了什么</a>
 </div>
 <p class="hero-proof">单文件 · 零外链 · 零运行时依赖 · 双击可开</p>
+</div>
 </div>
 </header>
 <section class="sec sec-stats" style="--sec-content: 1120px">
@@ -2926,8 +3136,9 @@ html:has(.site-head) {
 </dl>
 </div>
 </section>
-<section class="sec" id="why" style="--sec-content: 1120px">
+<section class="sec sec-split" id="why" style="--sec-content: 1120px">
 <div class="sec-inner">
+<div class="sec-main">
 <div class="sec-head">
 <h2>它替掉了什么</h2>
 <p class="sec-lead">三件现在要自己做的事。模板一次接过去。</p>
@@ -2938,6 +3149,32 @@ html:has(.site-head) {
 <li>Markdown 套模板：图、公式、表格各靠插件，样式跟着插件版本跑。</li>
 <li>前端脚手架：为一份静态报告装一个站点，发布还得配构建。</li>
 </ul>
+</div>
+</div>
+<div class="sec-aside">
+<section class="compare">
+<h3 class="compare-title">旧做法与模板</h3>
+<div class="compare-grid">
+<article class="compare-option">
+<h4>手写 / 插件 / 脚手架</h4>
+<p class="compare-summary">结构、样式与图分散在工具链里。</p>
+<ul class="cons">
+<li>改一条规则动三处</li>
+<li>图与公式各靠插件</li>
+<li>发布还要配构建</li>
+</ul>
+</article>
+<article class="compare-option">
+<h4>一份 JSON</h4>
+<p class="compare-summary">结构、样式与图由模板锁定。</p>
+<ul class="pros">
+<li>模型只写数据</li>
+<li>换主题不用重排</li>
+<li>产物是单文件</li>
+</ul>
+</article>
+</div>
+</section>
 </div>
 </div>
 </section>
@@ -2953,14 +3190,15 @@ html:has(.site-head) {
 </figure>
 </div>
 </section>
-<section class="sec" id="start" style="--sec-content: 1120px">
+<section class="sec sec-split" id="start" style="--sec-content: 1120px">
 <div class="sec-inner">
+<div class="sec-main">
 <div class="sec-head">
 <h2>上手三步</h2>
 <p class="sec-lead">没有脚手架，也没有配置文件。</p>
 </div>
 <div class="sec-body">
-<ol class="steps">
+<ol class="steps steps-row">
 <li>
 <p class="step-title">写 data.json</p>
 <p>按 schema 填标题、段落和块。不确定字段就查组件表。</p>
@@ -2976,14 +3214,7 @@ html:has(.site-head) {
 </ol>
 </div>
 </div>
-</section>
-<section class="sec" id="json" style="--sec-content: 1120px">
-<div class="sec-inner">
-<div class="sec-head">
-<h2>一份 JSON 长这样</h2>
-<p class="sec-lead">标题、描述、块序列。没有别的字段。</p>
-</div>
-<div class="sec-body">
+<div class="sec-aside">
 <figure class="code">
 <figcaption><span>data.json</span><span class="code-lang">json</span></figcaption>
 <pre><code class="hljs"><span class="hljs-punctuation">{</span>
@@ -3009,14 +3240,14 @@ html:has(.site-head) {
 </div>
 </div>
 </section>
-<section class="sec" style="--sec-content: 1120px">
+<section class="sec" id="faq" style="--sec-content: 1120px">
 <div class="sec-inner">
 <div class="sec-head">
 <h2>你可能在担心</h2>
 <p class="sec-lead">四个会阻碍下单的问题，直接回答。</p>
 </div>
 <div class="sec-body">
-<section class="faq">
+<section class="faq faq-cols">
 <div class="faq-item">
 <p class="faq-q">支持私有部署吗？</p>
 <p class="faq-a">可以。渲染只在本机跑，产物是单文件，不调用外部服务。</p>

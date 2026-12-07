@@ -78,14 +78,14 @@ rm -f <本技能目录>/assets/gallery/case-*.json
 
 落地页是独立资产，不和报告页共用契约：
 
-- `assets/landing/page.schema.json`：落地页 schema，顶层 `header`（品牌、页内导航、小动作）可选，`LandingBlock.oneOf` 定义 `section` / `proof` / `quote` / `faq` / `cta`；通用块通过 `$ref` 引用 `scaffold/page.schema.json` 的 `Block`，不复制定义
-- `assets/landing/landing.css`：section 骨架、页头骨架、hero、CTA、FAQ 与打印降级；页头外观、框线与节标记在主题文件里；`render.mjs` 只在 `layout: "landing"` 时拼接
+- `assets/landing/page.schema.json`：落地页 schema，顶层 `header`（品牌、页内导航、小动作）可选，`LandingBlock.oneOf` 定义 `section` / `proof` / `quote` / `faq` / `cta`；`section.layout` 管 `stack`/`split`/`flip`/`center`，`section.aside` 与 `hero.media` 放视觉块；通用块通过 `$ref` 引用 `scaffold/page.schema.json` 的 `Block`，不复制定义
+- `assets/landing/landing.css`：section 骨架（含 split/flip 两列）、页头骨架、hero、CTA、FAQ 与打印降级；页头外观、框线与节标记在主题文件里；`render.mjs` 只在 `layout: "landing"` 时拼接
 - `assets/landing/themes/`：落地页版式，按主题文件同名（`theme-<name>.css`）；页头装饰也在这里；落地页渲染时拼接，报告页不加载
 - `assets/landing/sample.json`：回归数据
 - `assets/landing/components/`：`landing-page.eta` 是完整页面（head、页头、hero、blocks、footer、打印脚本），`b-section.eta` 等是落地页块；通用块模板仍在 `scaffold/components/`
 - `scaffold/components/page.eta` 保持报告页原样，不 include 任何 landing 模板；渲染器按 `layout` 直接选 `page` 或 `landing-page`，两套页面模板互不引用
 
-`tools/render.mjs` 不再依赖 Eta 的单一 `views` 目录：它先把 scaffold 与 landing 的 `.eta` 按文件名预加载进同一个模板表，include 因此能跨两个目录解析，且不复制通用块。新增落地页块时改 `assets/landing/page.schema.json` 与 `LandingBlock.oneOf`，模板放 `assets/landing/components/`，样式写 `landing.css`。报告页的 gallery 数据装不下落地页块，回归用 landing sample 单独渲染：
+`tools/render.mjs` 不再依赖 Eta 的单一 `views` 目录：它先把 scaffold 与 landing 的 `.eta` 按文件名预加载进同一个模板表，include 因此能跨两个目录解析，且不复制通用块。新增落地页块时改 `assets/landing/page.schema.json` 与 `LandingBlock.oneOf`，模板放 `assets/landing/components/`，样式写 `landing.css`。落地页的 `section.aside` 与 `hero.media` 也是块：所有构建期遍历（图、公式、图注、inline image、`hasBlockType`）都要能走进 `block.aside` 和 `page.hero.media`，否则 aside 里的图不会渲染。报告页的 gallery 数据装不下落地页块，回归用 landing sample 单独渲染：
 
 ```bash
 node <本技能目录>/tools/render.mjs <本技能目录>/assets/scaffold \

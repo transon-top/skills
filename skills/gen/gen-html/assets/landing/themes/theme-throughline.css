@@ -73,6 +73,12 @@
   .layout-landing .sec-foot .sec-inner::before {
     content: none;
   }
+  /* Axis beats carry their tick on the page axis, not the left rail. */
+  .layout-landing .sec-quote .sec-inner::before,
+  .layout-landing .sec-center .sec-inner::before {
+    left: 50%;
+    transform: translateX(-50%);
+  }
   .layout-landing .sec.sec-stats .sec-inner::before {
     left: 0;
   }

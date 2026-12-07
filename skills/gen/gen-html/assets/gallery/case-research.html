@@ -2390,7 +2390,7 @@ hr {
 </dl>
 <h2 id="section-1">Loki 主用，ES 只留审计</h2>
 <p>先把 Loki 作为唯一日志入口，热数据保留 30 天；超过 30 天的冷数据转对象存储归档。Elasticsearch 只保留给需要全文检索的审计场景；ClickHouse 暂不引入，避免多维护一套 OLAP（分析型数据库）。</p>
-<ol class="steps">
+<ol class="steps steps-row">
 <li>
 <p class="step-title">第 1 周：接入</p>
 <p>用 Promtail 采集 3 个线上服务，保留 7 天，验证查询与告警。</p>

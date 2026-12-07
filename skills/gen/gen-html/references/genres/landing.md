@@ -17,9 +17,9 @@
 | 块 | 作用 | 关键字段 |
 | --- | --- | --- |
 | 页面 `header` | 可选页头：品牌、页内导航、小动作 | `brand`（必填）、`href`、`nav`（≤4 条）、`cta` |
-| 页面 `hero` | 首屏承诺 | `cta`（唯一主按钮）、`secondary`（可选文字链）、`proof`、`width` |
+| 页面 `hero` | 首屏承诺 | `cta`（唯一主按钮）、`secondary`（可选文字链）、`proof`、`width`、`media` |
 | `proof` | 证据条，恰好 3 项 | `items`：`label` / `value` / `note` |
-| `section` | 一节一个主张 | `title`、`lead`、`width`、`blocks`（通用块） |
+| `section` | 一节一个主张 | `title`、`lead`、`width`、`layout`、`aside`、`blocks`（通用块） |
 | `quote` | 客户证言 | `text`、`author`、`role`、`source` |
 | `faq` | 异议，4–6 条 | `title`、`lead`、`items`：`q` / `a` |
 | `cta` | 收尾动作，只能一个 | `title`、`text`、`action`、`note` |
@@ -44,6 +44,60 @@
 | 8 | 行动 | 下一步只有一个 | `cta`，一个主按钮 |
 
 5–8 拍最常见。先删对照或证言，不要靠加 section 撑长度。
+
+## 版式与视觉重心
+
+每拍先定重心，再选块。四种标记：
+
+| 标记 | 结构 | 用在哪 |
+| --- | --- | --- |
+| **L** | 纯文字单列；或图左文右 | 短节、例外，不连续超过 2 拍 |
+| **R** | 文字左列 + `aside` 右列 | 差异、上手、功能解释 |
+| **C** | 居中短句 | 证言、收尾、单句主张 |
+| **W** | 全宽且真正填满两半 | 证据、对照、FAQ、代码、表格 |
+
+### 规则
+
+1. 首屏只能是 R 或 C。没有能承重的图/码/对照，就居中，不写「左文右空」的 hero。
+2. `L` 或 `R` 连续不超过 2 拍；第 3 拍换侧，或插入 `W`/`C`。
+3. 页面 ≥5 拍时：换侧前先放一个 `W`/`C`；至少 2 个 `W`/`C`，至少 1 个 `R`。不要逐节 L↔R 翻边。
+4. 比较、价格、选项一律用 `W`。等宽才代表同等考虑；不对称会让人觉得你在引导选择。
+5. `C` 只放 ≤90 字、≤2 行的短句。正文永不居中；长引用用左对齐，`quote` 超过 120 字会自动改左。
+6. `split`/`flip` 默认 6/6；要偏重时改 `landing.css` 的 `grid-template-columns`，两列都不低于 5/12，不做 70/30。`aside` 必须承重：`image`、`diagram`、`chart`、`plot`、`code`、`compare`、`table`。`text`/`list` 太轻。
+7. 每 100vh 屏至少一个视觉锚。连续三节只有左列文字，就是页面偏左的根因。
+8. 同组同侧，组间用 `W`/`C` 断开；`flip` 一页最多 1–2 次。
+
+`section.layout`：
+
+| layout | 版式 | 必填 |
+| --- | --- | --- |
+| `stack`（默认） | 单列，标题与正文左对齐 | — |
+| `split` | 文字左、`aside` 右 | `aside` |
+| `flip` | `aside` 左、文字右；手机上仍是文字在前 | `aside` |
+| `center` | 中轴短句，只放一个 `text` 块 | — |
+
+`hero.media` 省略时首屏居中；有媒体时左右各半。`media` 只放视觉块，不放 `list`/`text`；用一张图、一个短图或一段短码，长表格/长代码会把首屏撑过一屏，改放 `section.aside`。
+
+两列节骨架：
+
+```json
+{
+  "type": "section",
+  "layout": "split",
+  "title": "它替掉了什么",
+  "lead": "三件现在要自己做的事。模板一次接过去。",
+  "blocks": [
+    {"type": "list", "items": ["手写 HTML + CSS", "Markdown 套模板", "前端脚手架"]}
+  ],
+  "aside": {
+    "type": "compare",
+    "options": [
+      {"name": "旧做法", "cons": ["改一条规则动三处", "发布还要配构建"]},
+      {"name": "一份 JSON", "pros": ["模型只写数据", "产物是单文件"]}
+    ]
+  }
+}
+```
 
 ## 硬规则
 
@@ -116,3 +170,9 @@
 | `quote` 没有 `source` | 没有真实出处就删掉这一拍 |
 | `faq` 写成 8 条 | 只留会阻碍下单的 4–6 条 |
 | 每节宽度不同（贯穿主题下竖线错位） | 统一 `width`；宽窄变化只用于明确的版式目的 |
+| 连续 3 节只有左列文字 | 第 3 节加 `aside`，或改成 `W`/`C`；lint 报 `landing-balance-run` |
+| 首屏左文右空 | 没有可承重的视觉就改居中；有图/码再加 `hero.media` |
+| `split`/`flip` 的 `aside` 放 `text`/`list` | 换成 `image`、`diagram`、`chart`、`code`、`compare` 或 `table`；lint 报 `landing-aside-weak` |
+| `center` 节写长文 | 改回 `stack`；`C` 只放 ≤90 字短句 |
+| FAQ 容器全宽但答案只占左半 | 4–6 条走两列问答；不要靠容器宽度冒充平衡 |
+| 每节 L↔R 来回翻 | 同组同侧；换组前先放 `W`/`C`，lint 报 `landing-balance-flip` |

@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="html-created" content="2026-12-07">
 <meta name="html-updated" content="2026-12-07">
-<meta name="content-hash" content="12ad1dd541ae6b89">
+<meta name="content-hash" content="db01b7cad99d601e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cstyle%3E%3Aroot%7B--px-shadow%3A%23101b2b%3B--frame%3A%23101b2b%3B--px-sea-2%3A%231c6fb0%3B--px-sea-1%3A%232f8fd0%7D%40media(prefers-color-scheme%3Adark)%7B%3Aroot%7B--px-shadow%3A%232e5a87%3B--frame%3A%23a9c8e6%3B--px-sea-2%3A%230a3456%3B--px-sea-1%3A%230e4570%7D%7D%3C%2Fstyle%3E%0A%3Cpath%20d%3D%22M8%2044V32h4v-8h4v-4h8v4h4v-8h16v8h4v8h4v12z%22%20transform%3D%22translate(4%204)%22%20fill%3D%22var(--px-shadow)%22%2F%3E%0A%3Cpath%20d%3D%22M8%2044V32h4v-8h4v-4h8v4h4v-8h16v8h4v8h4v12z%22%20fill%3D%22%23ffffff%22%20stroke%3D%22var(--frame)%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22miter%22%2F%3E%0A%3Crect%20x%3D%2216%22%20y%3D%2252%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22var(--px-sea-2)%22%2F%3E%0A%3Crect%20x%3D%2248%22%20y%3D%2252%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22var(--px-sea-2)%22%2F%3E%0A%3Crect%20x%3D%220%22%20y%3D%2252%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22var(--px-sea-1)%22%2F%3E%0A%3Crect%20x%3D%2232%22%20y%3D%2252%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22var(--px-sea-1)%22%2F%3E%0A%3Crect%20x%3D%220%22%20y%3D%2258%22%20width%3D%228%22%20height%3D%226%22%20fill%3D%22var(--px-sea-2)%22%2F%3E%0A%3Crect%20x%3D%228%22%20y%3D%2258%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22var(--px-sea-1)%22%2F%3E%0A%3Crect%20x%3D%2224%22%20y%3D%2258%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22var(--px-sea-2)%22%2F%3E%0A%3Crect%20x%3D%2240%22%20y%3D%2258%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22var(--px-sea-1)%22%2F%3E%0A%3Crect%20x%3D%2256%22%20y%3D%2258%22%20width%3D%228%22%20height%3D%226%22%20fill%3D%22var(--px-sea-2)%22%2F%3E%0A%3C%2Fsvg%3E%0A">
 <style>/* theme-blue — 晴海 · 像素：蓝天纸面、白色面板、墨色硬边与错位硬阴影，
    等宽字体标题，横条与海纹用重复渐变画成像素块。深色为夜海配色
@@ -2419,7 +2419,7 @@ hr {
 <tr><td>过程</td><td>timeline / steps / todo</td><td>时间线、步骤、待办清单</td></tr>
 <tr><td>流程</td><td>flow</td><td>阶段卡片：行内并排、行间下箭头</td></tr>
 <tr><td>导航</td><td>toc（页面级）</td><td>自动收集 heading；滚动高亮；桌面左栏，移动端折叠</td></tr>
-<tr><td>落地页</td><td>section / proof / quote / faq / cta</td><td>仅 layout=landing；每个 section 自带宽度、上下线与左右竖线</td></tr>
+<tr><td>落地页</td><td>section / proof / quote / faq / cta</td><td>仅 layout=landing；section 支持 stack/split/flip/center，split/flip 用视觉 aside 承重</td></tr>
 </tbody>
 </table>
 <figcaption>下面按类别给出实例</figcaption></figure>
@@ -4259,7 +4259,7 @@ blocks = [b <span class="hljs-keyword">for</span> b <span class="hljs-keyword">i
 </li>
 </ol>
 <h3 id="section-47">steps</h3>
-<ol class="steps">
+<ol class="steps steps-row">
 <li>
 <p class="step-title">复制 scaffold</p>
 <p>得到 schema、模板与主题。</p>

@@ -101,6 +101,33 @@
         ],
         "createdAt": "2026-12-07T07:28:37.673Z",
         "reason": "L10 is the hero's full-width 6px pixel sea stripe (repeating-linear-gradient, left:0 right:0 bottom:0), the same motif as theme-blue's masthead/footer stripes; not a side-tab accent border. Deliberate design, not user-confirmed."
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "skills/gen/gen-html/assets/gallery/case-landing.html"
+        ],
+        "createdAt": "2026-12-07T08:17:57.328Z",
+        "reason": "Generated gallery demo; page hierarchy h1 64.4px / h2 42px / quote 21px, detector sampled compact compare card (h3 15.4 / h4 14.3 / body 12.9) where bold weight and card structure carry local hierarchy."
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "skills/gen/gen-html/assets/gallery/case-landing-forest.html"
+        ],
+        "createdAt": "2026-12-07T08:17:59.519Z",
+        "reason": "Generated gallery demo; page hierarchy h1 64.4px / h2 42px / quote 21px, detector sampled compact compare card (h3 15.4 / h4 14.3 / body 12.9) where bold weight and card structure carry local hierarchy."
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "skills/gen/gen-html/assets/gallery/case-landing-blue.html"
+        ],
+        "createdAt": "2026-12-07T08:17:59.536Z",
+        "reason": "Generated gallery demo; page hierarchy h1 64.4px / h2 42px / quote 21px, detector sampled compact compare card (h3 15.4 / h4 14.3 / body 12.9) where bold weight and card structure carry local hierarchy."
       }
     ]
   }

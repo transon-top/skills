@@ -1,5 +1,10 @@
-<section class="sec"<% if (it.block.id) { %> id="<%= it.block.id %>"<% } %> style="--sec-content: <%= it.block.width || 1120 %>px">
+<%
+  const secLayout = it.block.layout || (it.block.aside ? 'split' : 'stack')
+  const cls = `sec sec-${secLayout}`
+%>
+<section class="<%= cls %>"<% if (it.block.id) { %> id="<%= it.block.id %>"<% } %> style="--sec-content: <%= it.block.width || 1120 %>px">
 <div class="sec-inner">
+<div class="sec-main">
 <div class="sec-head">
 <h2><%= it.block.title %></h2>
 <% if (it.block.lead) { %><p class="sec-lead"><%= it.block.lead %></p>
@@ -8,4 +13,8 @@
 <%~ include('blocks', {blocks: it.block.blocks}) %>
 </div>
 </div>
+<% if (it.block.aside) { %><div class="sec-aside">
+<%~ include('blocks', {blocks: [it.block.aside]}) %>
+</div>
+<% } %></div>
 </section>

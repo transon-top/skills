@@ -64,7 +64,11 @@
         "cta": {"$ref": "#/$defs/Link"},
         "secondary": {"$ref": "#/$defs/Link"},
         "proof": {"type": "string", "maxLength": 160},
-        "width": {"$ref": "#/$defs/LandingWidth"}
+        "width": {"$ref": "#/$defs/LandingWidth"},
+        "media": {
+          "$ref": "https://example.com/gen-html/page.schema.json#/$defs/Block",
+          "description": "Optional visual on the hero's right: image, diagram, chart, plot, code, compare or stats. Presence makes the hero a 50:50 split; without it the promise is centered."
+        }
       }
     },
     "LandingBlock": {
@@ -88,13 +92,37 @@
         "title": {"$ref": "#/$defs/ShortText"},
         "lead": {"$ref": "#/$defs/ShortText"},
         "width": {"$ref": "#/$defs/LandingWidth"},
+        "layout": {
+          "type": "string",
+          "enum": ["stack", "split", "flip", "center"],
+          "default": "stack",
+          "description": "stack keeps one left reading column; split puts the text left and aside right; flip mirrors that on desktop; center is for one short claim."
+        },
+        "aside": {
+          "$ref": "https://example.com/gen-html/page.schema.json#/$defs/Block",
+          "description": "One visual block for split/flip. Use image, diagram, chart, plot, code, compare or table; text/list is too light to balance the right half."
+        },
         "blocks": {
           "type": "array",
           "items": {"$ref": "#/$defs/Block"},
           "minItems": 1,
           "maxItems": 12
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {"required": ["aside"]},
+          "then": {"required": ["layout"], "properties": {"layout": {"enum": ["split", "flip"]}}}
+        },
+        {
+          "if": {"properties": {"layout": {"enum": ["split", "flip"]}}, "required": ["layout"]},
+          "then": {"required": ["aside"]}
+        },
+        {
+          "if": {"properties": {"layout": {"enum": ["stack", "center"]}}, "required": ["layout"]},
+          "then": {"not": {"required": ["aside"]}}
+        }
+      ]
     },
     "ProofBlock": {
       "type": "object",

@@ -1,4 +1,5 @@
-<section class="sec sec-quote"<% if (it.block.id) { %> id="<%= it.block.id %>"<% } %> style="--sec-content: <%= it.block.width || 1120 %>px">
+<% const longQuote = it.block.text.length > 120 %>
+<section class="sec sec-quote<%= longQuote ? ' quote-long' : '' %>"<% if (it.block.id) { %> id="<%= it.block.id %>"<% } %> style="--sec-content: <%= it.block.width || 1120 %>px">
 <div class="sec-inner">
 <figure class="quote quote-inline">
 <blockquote><%= it.block.text %></blockquote>

@@ -9,7 +9,7 @@
     "nav": [
       {"label": "它替掉了什么", "href": "#why"},
       {"label": "上手三步", "href": "#start"},
-      {"label": "一份 JSON", "href": "#json"}
+      {"label": "你可能在担心", "href": "#faq"}
     ],
     "cta": {"label": "看示例", "href": "#start"}
   },
@@ -33,6 +33,7 @@
       "type": "section",
       "id": "why",
       "width": 1120,
+      "layout": "split",
       "title": "它替掉了什么",
       "lead": "三件现在要自己做的事。模板一次接过去。",
       "blocks": [
@@ -44,7 +45,23 @@
             "前端脚手架：为一份静态报告装一个站点，发布还得配构建。"
           ]
         }
-      ]
+      ],
+      "aside": {
+        "type": "compare",
+        "title": "旧做法与模板",
+        "options": [
+          {
+            "name": "手写 / 插件 / 脚手架",
+            "summary": "结构、样式与图分散在工具链里。",
+            "cons": ["改一条规则动三处", "图与公式各靠插件", "发布还要配构建"]
+          },
+          {
+            "name": "一份 JSON",
+            "summary": "结构、样式与图由模板锁定。",
+            "pros": ["模型只写数据", "换主题不用重排", "产物是单文件"]
+          }
+        ]
+      }
     },
     {
       "type": "quote",
@@ -58,6 +75,7 @@
       "type": "section",
       "id": "start",
       "width": 1120,
+      "layout": "split",
       "title": "上手三步",
       "lead": "没有脚手架，也没有配置文件。",
       "blocks": [
@@ -69,25 +87,17 @@
             {"title": "渲染", "text": "一条命令出 HTML，双击就能发；同名 JSON 留作校验快照。"}
           ]
         }
-      ]
-    },
-    {
-      "type": "section",
-      "id": "json",
-      "width": 1120,
-      "title": "一份 JSON 长这样",
-      "lead": "标题、描述、块序列。没有别的字段。",
-      "blocks": [
-        {
-          "type": "code",
-          "language": "json",
-          "filename": "data.json",
-          "code": "{\n  \"layout\": \"landing\",\n  \"title\": \"线上查日志，不用再开一整套平台\",\n  \"description\": \"单文件落地页，模型只写 JSON。\",\n  \"blocks\": [\n    { \"type\": \"proof\", \"items\": [\n      { \"label\": \"P75 查询\", \"value\": \"1.6 s\" },\n      { \"label\": \"接入时间\", \"value\": \"8 分钟\" },\n      { \"label\": \"部署\", \"value\": \"单文件\" }\n    ]},\n    { \"type\": \"section\", \"title\": \"上手三步\", \"blocks\": [\n      { \"type\": \"steps\", \"items\": [\n        { \"title\": \"装依赖\" },\n        { \"title\": \"写 JSON\" },\n        { \"title\": \"渲染\" }\n      ]}\n    ]}\n  ]\n}"
-        }
-      ]
+      ],
+      "aside": {
+        "type": "code",
+        "language": "json",
+        "filename": "data.json",
+        "code": "{\n  \"layout\": \"landing\",\n  \"title\": \"线上查日志，不用再开一整套平台\",\n  \"description\": \"单文件落地页，模型只写 JSON。\",\n  \"blocks\": [\n    { \"type\": \"proof\", \"items\": [\n      { \"label\": \"P75 查询\", \"value\": \"1.6 s\" },\n      { \"label\": \"接入时间\", \"value\": \"8 分钟\" },\n      { \"label\": \"部署\", \"value\": \"单文件\" }\n    ]},\n    { \"type\": \"section\", \"title\": \"上手三步\", \"blocks\": [\n      { \"type\": \"steps\", \"items\": [\n        { \"title\": \"装依赖\" },\n        { \"title\": \"写 JSON\" },\n        { \"title\": \"渲染\" }\n      ]}\n    ]}\n  ]\n}"
+      }
     },
     {
       "type": "faq",
+      "id": "faq",
       "width": 1120,
       "title": "你可能在担心",
       "lead": "四个会阻碍下单的问题，直接回答。",

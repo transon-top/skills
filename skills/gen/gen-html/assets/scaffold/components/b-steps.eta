@@ -1,4 +1,4 @@
-<ol class="steps">
+<ol class="steps<%= it.block.items.length >= 2 && it.block.items.length <= 4 ? ' steps-row' : '' %>">
 <% for (const item of it.block.items) { %><li>
 <p class="step-title"><%= item.title %></p>
 <% if (item.text) { %><p><%= item.text %></p>

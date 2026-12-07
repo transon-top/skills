@@ -92,7 +92,7 @@ cd <本技能目录>/tools && npm ls --depth=0
 node <本技能目录>/tools/lint.mjs <data.json> --genre=<narrative|report>
 ```
 
-`--genre` 填家族：叙事型用 `narrative`，判断型与学习型用 `report`；也接受 `tech-blog` 等具体叙事体裁名。`layout: "landing"` 的页面自动按落地页规则检查（section 数、proof、cta 位置、嵌套 heading），不受 `--genre` 影响。有 warn 即退出 1，视为生成失败；按 `/blocks/<i>` 定点修，不重写整页。规则与修法见 `page-grammar.md` 的「结构检查」与 `genres/landing.md`。
+`--genre` 填家族：叙事型用 `narrative`，判断型与学习型用 `report`；也接受 `tech-blog` 等具体叙事体裁名。`layout: "landing"` 的页面自动按落地页规则检查（section 数、proof、cta 位置、嵌套 heading、连续同侧重心的视觉平衡），不受 `--genre` 影响。有 warn 即退出 1，视为生成失败；按 `/blocks/<i>` 定点修，不重写整页。规则与修法见 `page-grammar.md` 的「结构检查」与 `genres/landing.md`。
 
 完成标准：退出码 0。info 项按提示确认或调整。
 
@@ -211,13 +211,13 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 
 | type | 关键字段 | 说明 |
 | --- | --- | --- |
-| `section` | `title`、`lead`、`width`、`blocks`、`id` | 一个主张一节；自带上下横线与左右竖线；`blocks` 放通用块，1–12 个 |
+| `section` | `title`、`lead`、`width`、`layout`、`aside`、`blocks`、`id` | 一个主张一节；`layout` 为 `stack`（默认）/`split`/`flip`/`center`，`split`/`flip` 必带视觉 `aside`；`blocks` 放通用块，1–12 个 |
 | `proof` | `items`：`label` / `value` / `note` | 证据条，恰好 3 项；贴齐左右竖线 |
 | `quote` | `text`、`author`、`role`、`source` | 客户证言；`source` 是 `{label, href}`，没有真实出处就不要写 |
 | `faq` | `title`、`lead`、`items`：`q` / `a` | 异议，4–6 条 |
 | `cta` | `title`、`text`、`action`、`note` | 收尾动作，只能一个且在最后一个块 |
 | 页面 `header` | `brand`、`href`、`nav`、`cta` | 可选页头；品牌 + 页内导航 + 小动作，打印时隐藏 |
-| 页面 `hero` | `cta`、`secondary`、`proof`、`width` | 首屏；`cta` 唯一主按钮，`secondary` 可选文字链 |
+| 页面 `hero` | `cta`、`secondary`、`proof`、`width`、`media` | 首屏；`cta` 唯一主按钮，`secondary` 可选文字链；无 `media` 时居中，有媒体时文左图右 |
 
 `width` 取 640–1600，默认 1120，控制该节内容宽度；外框左右各加 24px 给竖线。整页通常统一宽度，竖线才能连续。字段与节拍见 `references/genres/landing.md`。
 
