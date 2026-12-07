@@ -156,7 +156,7 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 
 - 收窄 schema：复制 `assets/scaffold/page.schema.json`，从 `$defs.Block.oneOf` 删掉不用的分支和只被这些分支引用的 `$defs`（如 `Href`、`ImageSrc`），`additionalProperties` 保持 `false`，用 `--schema <file>` 传入。schema 越窄，模型越不容易乱造字段
 - 落地页：默认契约是 `assets/landing/page.schema.json`，样式是 `assets/landing/landing.css`，与报告页分开维护；模板共用 `assets/scaffold/components/`
-- 换主题：复制 `assets/scaffold/themes/theme-<name>.css` 改 token，用 `--theme <file>` 传入。组件样式与固定 code 色板（Ayu）在 `theme.css`，颜色一律走 token
+- 换主题：复制 `assets/scaffold/themes/theme-<name>.css` 改 token，用 `--theme <file>` 传入。组件样式与固定 code 色板（Ayu）在 `theme.css`，颜色一律走 token。落地页的框线、节标记、面板另成文件 `assets/landing/themes/theme-<name>.css`（按主题文件同名），只在落地页拼接；不给就走中性留白版式
 - 改组件模板、加组件、重建 gallery：见 `references/maintaining.md`
 
 ## 组件目录

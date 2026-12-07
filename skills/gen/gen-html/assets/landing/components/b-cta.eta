@@ -1,4 +1,4 @@
-<section class="sec"<% if (it.block.id) { %> id="<%= it.block.id %>"<% } %> style="--sec-content: <%= it.block.width || 1120 %>px">
+<section class="sec sec-cta"<% if (it.block.id) { %> id="<%= it.block.id %>"<% } %> style="--sec-content: <%= it.block.width || 1120 %>px">
 <div class="sec-inner">
 <section class="cta cta-plain">
 <div>

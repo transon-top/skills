@@ -1,0 +1,36 @@
+/* theme-blue · landing — 不用贯穿线，也不把每节都装进卡片：hero 直接
+   浮在海面上，底部压一条像素浪纹收边；正文各节透明，只有收尾的 CTA
+   是一张墨边白面板（右下 8px 硬阴影），证明条保持独立小卡。sec 左右
+   留 14px 海面，视口再窄也不会裁掉墨边和阴影。只在 layout = landing
+   时拼接，颜色 token 来自 theme-blue.css。 */
+@media screen {
+  .layout-landing .sec {
+    padding: 0 14px;
+  }
+  .layout-landing .sec-hero .sec-inner::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 6px;
+    background: repeating-linear-gradient(90deg, var(--px-sea-1) 0 14px, var(--px-sea-2) 14px 28px);
+    pointer-events: none;
+  }
+  /* proof 条默认紧贴上一节；hero 的浪纹收边是本节的分界，拉开 28px
+     免得卡片顶在浪纹上。 */
+  .layout-landing .sec.sec-stats .sec-inner {
+    padding-top: 28px;
+  }
+  .layout-landing .sec.sec-cta .sec-inner {
+    margin: 40px 0;
+    background: var(--surface);
+    border: var(--frame-w) solid var(--frame);
+    border-radius: var(--radius);
+    box-shadow: 8px 8px 0 var(--px-shadow);
+  }
+  .layout-landing .sec h2 {
+    font-weight: 800;
+    letter-spacing: 0.01em;
+  }
+}

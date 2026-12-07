@@ -200,7 +200,8 @@ themes/theme-throughline.css；workspace 没有 themes/ 时退回只读 theme.cs
 （旧 workspace 的 token 仍在里面）。
 
 --schema 换一份数据契约，默认 <workspace>/page.schema.json。
-layout=landing 的数据自动用 assets/landing/page.schema.json 与 landing.css。
+layout=landing 的数据自动用 assets/landing/page.schema.json 与 landing.css，
+并拼接 assets/landing/themes/<主题文件名>（没有就不加，落地页走中性骨架）。
 
 <workspace> 只在改模板、样式或组件时需要，放在第一个位置、用 scaffold 的副本：
   page.schema.json   JSON Schema 契约（$defs.Block 即组件白名单）
@@ -500,7 +501,18 @@ async function main() {
         throw new Error(`落地页样式不可读: ${path.join(LANDING_DIR, 'landing.css')}（${error.code ?? error.message}）`);
       })
     : '';
-  const css = themeCss ? `${themeCss}\n${styles}${landingCss ? `\n${landingCss}` : ''}` : `${styles}${landingCss ? `\n${landingCss}` : ''}`;
+  // Landing layout decoration lives with the landing assets, in
+  // assets/landing/themes/, matched by theme file name. Report pages never
+  // load it; a theme without the file gets the neutral landing skeleton
+  // from landing.css.
+  const landingThemePath = path.join(LANDING_DIR, 'themes', path.basename(themePath));
+  const landingThemeCss = landing
+    ? await readFile(landingThemePath, 'utf8').catch((error) => {
+        if (error.code === 'ENOENT') return '';
+        throw new Error(`落地页主题不可读: ${landingThemePath}（${error.code ?? error.message}）`);
+      })
+    : '';
+  const css = [themeCss, landingThemeCss, styles, landingCss].filter(Boolean).join('\n');
 
   const ajv = new Ajv2020({allErrors: true, strict: false});
   addFormats(ajv);

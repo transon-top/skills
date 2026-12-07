@@ -5,7 +5,8 @@
 | 文件 | 作用 |
 | --- | --- |
 | `page.schema.json` | 落地页专属 schema：`hero` + `section` / `proof` / `quote` / `faq` / `cta`。通用块通过 `$ref` 引用 `../scaffold/page.schema.json` 的 `Block`，不复制定义 |
-| `landing.css` | section 边框与竖线、hero、CTA、FAQ、打印降级；只在落地页拼接 |
+| `landing.css` | section 骨架（宽度、节奏、居中）、hero、CTA、FAQ、打印降级；只在落地页拼接 |
+| `themes/` | 落地页版式，按主题文件同名（`theme-<name>.css`）；框线、节标记、面板等装饰在这里，报告页不加载 |
 | `sample.json` | 回归数据；`render.mjs` 自动识别 `layout` 并使用本目录 |
 | `components/` | 落地页入口与 `section` / `proof` / `quote` / `faq` / `cta` 模板 |
 

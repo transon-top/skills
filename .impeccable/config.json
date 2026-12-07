@@ -56,6 +56,51 @@
         ],
         "createdAt": "2026-12-03T09:10:23.552Z",
         "reason": "user confirmed: L100/L137 are full-width 6px pixel sea stripes, not side-tab borders; matching 主题.html footer stripe"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "/Users/transon/ZoneCode/skills/skills/gen/gen-html/assets/gallery/case-study-notes.html"
+        ],
+        "createdAt": "2026-12-07T07:20:09.542Z",
+        "reason": "gen-html theme-throughline deliberately ships #f2efe7 warm paper; these are its generated gallery fixtures, not an AI default palette. Not user-confirmed."
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "/Users/transon/ZoneCode/skills/skills/gen/gen-html/assets/gallery/case-research.html"
+        ],
+        "createdAt": "2026-12-07T07:20:09.554Z",
+        "reason": "gen-html theme-throughline deliberately ships #f2efe7 warm paper; these are its generated gallery fixtures, not an AI default palette. Not user-confirmed."
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "/Users/transon/ZoneCode/skills/skills/gen/gen-html/assets/gallery/case-landing.html"
+        ],
+        "createdAt": "2026-12-07T07:20:09.566Z",
+        "reason": "gen-html theme-throughline deliberately ships #f2efe7 warm paper; these are its generated gallery fixtures, not an AI default palette. Not user-confirmed."
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "/Users/transon/ZoneCode/skills/skills/gen/gen-html/assets/gallery/case-landing-blue.html"
+        ],
+        "createdAt": "2026-12-07T07:27:21.727Z",
+        "reason": "theme-blue hero title is the pixel-cover signature: #ffffff fill with 2px --px-title-ink stroke plus 4px hard shadow; the detector measures fill-only contrast (1.8:1) and ignores text-stroke. Deliberate design, not user-confirmed."
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "/Users/transon/ZoneCode/skills/skills/gen/gen-html/assets/landing/themes/theme-blue.css"
+        ],
+        "createdAt": "2026-12-07T07:28:37.673Z",
+        "reason": "L10 is the hero's full-width 6px pixel sea stripe (repeating-linear-gradient, left:0 right:0 bottom:0), the same motif as theme-blue's masthead/footer stripes; not a side-tab accent border. Deliberate design, not user-confirmed."
       }
     ]
   }

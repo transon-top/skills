@@ -23,11 +23,13 @@
     {
       "type": "card",
       "title": "按体裁骨架生成的三份页面",
-      "text": "调研报告、学习笔记与落地页，完整走 JSON → 模板管线；案例页用默认贯穿主题。",
+      "text": "调研报告、学习笔记与落地页，完整走 JSON → 模板管线；案例页用默认贯穿主题，落地页另出森林与蓝天两版对比。",
       "links": [
         {"label": "调研报告：日志选型", "href": "./case-research.html"},
         {"label": "学习笔记：B+ 树", "href": "./case-study-notes.html"},
-        {"label": "落地页：大区块", "href": "./case-landing.html"}
+        {"label": "落地页：大区块（贯穿）", "href": "./case-landing.html"},
+        {"label": "落地页：大区块（森林绿）", "href": "./case-landing-forest.html"},
+        {"label": "落地页：大区块（蓝天）", "href": "./case-landing-blue.html"}
       ]
     },
     {

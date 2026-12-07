@@ -11,7 +11,10 @@
   padding: 0;
 }
 
-/* ---------- section frame ---------- */
+/* ---------- section frame ----------
+   Neutral skeleton only: width, rhythm, centring. Decoration (rules, accent
+   ticks, panels) lives in the theme files, so each theme can shape landing
+   sections its own way. */
 .layout-landing .sec {
   --sec-content: 1120px;
   --sec-gutter: 24px;
@@ -21,13 +24,6 @@
   display: flex;
   justify-content: center;
   min-height: var(--sec-min);
-  border-top: var(--frame-w, 1px) solid var(--frame, var(--line));
-  border-bottom: var(--frame-w, 1px) solid var(--frame, var(--line));
-}
-/* The previous bottom rule is this section's top rule; drawing both lets
-   fractional heights land on two pixels at some viewport widths. */
-.layout-landing .sec + .sec {
-  border-top: 0;
 }
 .layout-landing .sec-inner {
   position: relative;
@@ -37,22 +33,6 @@
   width: 100%;
   max-width: calc(var(--sec-content) + 2 * var(--sec-gutter));
   padding: var(--sec-pad-y) var(--sec-gutter);
-  border-left: var(--frame-w, 1px) solid var(--frame, var(--line));
-  border-right: var(--frame-w, 1px) solid var(--frame, var(--line));
-}
-.layout-landing .sec-inner::before {
-  content: "";
-  position: absolute;
-  top: -1px;
-  left: 0;
-  width: 64px;
-  height: 5px;
-  background: var(--accent);
-  pointer-events: none;
-}
-.layout-landing .sec-hero .sec-inner::before,
-.layout-landing .sec-foot .sec-inner::before {
-  content: none;
 }
 .layout-landing .sec.sec-stats {
   --sec-pad-y: 0px;
@@ -62,9 +42,6 @@
 .layout-landing .sec.sec-stats .sec-inner {
   padding-left: 0;
   padding-right: 0;
-}
-.layout-landing .sec.sec-stats .sec-inner::before {
-  left: 0;
 }
 .layout-landing .sec.sec-quote {
   --sec-pad-y: 64px;
@@ -114,11 +91,6 @@
 }
 .layout-landing .sec.sec-foot .page-foot {
   margin: 0;
-  padding: 0;
-  border: 0;
-}
-.layout-landing .sec.sec-foot .page-foot::before {
-  content: none;
 }
 
 /* ---------- hero ---------- */
@@ -160,6 +132,7 @@
   min-height: 46px;
   padding: 0 20px;
   border: 1px solid var(--accent);
+  border-radius: var(--radius);
   background: var(--accent);
   color: var(--surface);
   font-family: var(--font);
@@ -203,15 +176,7 @@
 
 /* ---------- proof (stats strip) ---------- */
 .layout-landing .stats {
-  gap: var(--frame-w, 1px);
   margin: 0;
-  border: 0;
-  background: var(--frame, var(--line));
-}
-.layout-landing .stats > div {
-  border: 0;
-  border-radius: 0;
-  background: var(--surface);
 }
 
 /* ---------- quote ---------- */
@@ -319,16 +284,6 @@
 }
 
 /* ---------- responsive ---------- */
-@media (max-width: 959.98px) {
-  .layout-landing .sec-inner {
-    border-left: 0;
-    border-right: 0;
-  }
-  .layout-landing .sec-inner::before {
-    left: var(--sec-gutter);
-    width: 56px;
-  }
-}
 @media (max-width: 700px) {
   .layout-landing .cta-plain {
     grid-template-columns: minmax(0, 1fr);
@@ -372,9 +327,6 @@
   .layout-landing .sec.sec-quote {
     --sec-pad-y: 80px;
   }
-  .layout-landing .sec-inner::before {
-    width: 88px;
-  }
   .layout-landing .sec-head {
     margin-bottom: 48px;
   }
@@ -408,7 +360,6 @@
   .layout-landing .sec {
     display: block;
     min-height: 0;
-    border: 0;
   }
   .layout-landing .sec + .sec {
     border-top: 1pt solid #000;
@@ -417,10 +368,6 @@
   .layout-landing .sec-inner {
     max-width: none;
     padding: 0;
-    border: 0;
-  }
-  .layout-landing .sec-inner::before {
-    display: none;
   }
   .layout-landing .sec-head {
     margin-bottom: 10pt;
