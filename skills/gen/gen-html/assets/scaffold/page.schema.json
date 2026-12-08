@@ -11,6 +11,11 @@
     "title": {"type": "string", "minLength": 1, "maxLength": 60},
     "subtitle": {"type": "string", "maxLength": 200},
     "description": {"type": "string", "minLength": 40, "maxLength": 160},
+    "siteName": {
+      "type": "string",
+      "maxLength": 60,
+      "description": "og:site_name for pages published on another host. Defaults to labs.ggbun.com."
+    },
     "meta": {
       "type": "array",
       "description": "Header metadata, rendered as label/value pairs under the subtitle. Keep to facts a reader scans for: date, owner, status, version.",

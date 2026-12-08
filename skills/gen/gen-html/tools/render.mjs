@@ -272,6 +272,27 @@ const MIME = {
 
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
+async function inlineImageSrc(src, root, label) {
+  if (/^(https?:|data:)/i.test(src)) return src;
+  const file = path.resolve(root, src);
+  // Agent-authored data must not be able to pull arbitrary local files into
+  // a published page.
+  if (file !== root && !file.startsWith(root + path.sep)) {
+    throw new Error(`图片路径越出 ${label}: ${src}`);
+  }
+  const ext = path.extname(file).toLowerCase();
+  const mime = MIME[ext];
+  if (!mime) throw new Error(`不支持的图片类型: ${src}（支持 ${Object.keys(MIME).join(' ')}）`);
+
+  const info = await stat(file).catch(() => null);
+  if (!info) throw new Error(`图片不存在: ${src}`);
+  if (info.size > MAX_IMAGE_BYTES) {
+    throw new Error(`图片过大: ${src}（${(info.size / 1024 / 1024).toFixed(1)} MB，上限 2 MB，先压缩）`);
+  }
+  const buf = await readFile(file);
+  return `data:${mime};base64,${buf.toString('base64')}`;
+}
+
 async function inlineImages(node, root, label) {
   if (Array.isArray(node)) {
     for (const item of node) await inlineImages(item, root, label);
@@ -279,24 +300,13 @@ async function inlineImages(node, root, label) {
   }
   if (!node || typeof node !== 'object') return;
 
-  if (node.type === 'image' && typeof node.src === 'string' && !/^(https?:|data:)/i.test(node.src)) {
-    const file = path.resolve(root, node.src);
-    // Agent-authored data must not be able to pull arbitrary local files into
-    // a published page.
-    if (file !== root && !file.startsWith(root + path.sep)) {
-      throw new Error(`图片路径越出 ${label}: ${node.src}`);
+  if (node.type === 'image' && typeof node.src === 'string') {
+    node.src = await inlineImageSrc(node.src, root, label);
+  }
+  if (node.type === 'logos' && Array.isArray(node.items)) {
+    for (const item of node.items) {
+      if (typeof item.src === 'string') item.src = await inlineImageSrc(item.src, root, 'logos');
     }
-    const ext = path.extname(file).toLowerCase();
-    const mime = MIME[ext];
-    if (!mime) throw new Error(`不支持的图片类型: ${node.src}（支持 ${Object.keys(MIME).join(' ')}）`);
-
-    const info = await stat(file).catch(() => null);
-    if (!info) throw new Error(`图片不存在: ${node.src}`);
-    if (info.size > MAX_IMAGE_BYTES) {
-      throw new Error(`图片过大: ${node.src}（${(info.size / 1024 / 1024).toFixed(1)} MB，上限 2 MB，先压缩）`);
-    }
-    const buf = await readFile(file);
-    node.src = `data:${mime};base64,${buf.toString('base64')}`;
   }
 
   for (const value of Object.values(node)) {
@@ -439,7 +449,7 @@ function diagnoseBlocks(page, rootSchema, ajv, sharedSchema = null) {
 
   const errors = [];
   const landing = page.layout === 'landing';
-  const landingTypes = new Set(['section', 'proof', 'quote', 'faq', 'cta']);
+  const landingTypes = new Set(['section', 'proof', 'logos', 'quote', 'faq', 'cta']);
   const topLanding = [...landingTypes].join(' / ');
   const visit = (block, path, top = false) => {
     if (!block || typeof block !== 'object' || !block.type) {
@@ -604,6 +614,9 @@ async function main() {
   const toc = landing ? [] : collectToc(page);
 
   await inlineImages(page, imageRoot, imageRootLabel);
+  if (page.header && typeof page.header.logo === 'string') {
+    page.header.logo = await inlineImageSrc(page.header.logo, imageRoot, 'header.logo');
+  }
 
   const hasPlot = hasBlockType(rootBlocks(page), 'plot');
   const hasFormula = hasBlockType(rootBlocks(page), 'formula');
@@ -638,26 +651,32 @@ async function main() {
   };
   await loadTemplates(componentsDir);
   if (landing) await loadTemplates(path.join(LANDING_DIR, 'components'));
-  // Theme logo becomes the favicon. The icon document has no page CSS, so the
-  // tokens its shapes use are declared inside it: light values by default, dark
-  // values under the OS color scheme. Browsers that ignore media queries in SVG
-  // favicons (Safari) keep the light version.
-  const tokensOf = (text) => {
-    const map = new Map();
-    for (const [, name, value] of text.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) {
-      if (!map.has(name)) map.set(name, value.trim());
-    }
-    return map;
-  };
-  const lightTokens = tokensOf(css);
-  const darkAt = css.search(/@media[^{]*prefers-color-scheme:\s*dark/);
-  const darkTokens = darkAt < 0 ? new Map() : tokensOf(css.slice(darkAt));
-  const logo = eta.render('logo', {theme: themeName});
-  const usedTokens = [...new Set([...logo.matchAll(/var\(--([\w-]+)\)/g)].map(([, name]) => name))];
-  const declare = (map) =>
-    usedTokens.map((name) => `--${name}:${map.get(name) ?? lightTokens.get(name) ?? '#1a160f'}`).join(';');
-  const iconStyle = `<style>:root{${declare(lightTokens)}}@media(prefers-color-scheme:dark){:root{${declare(darkTokens)}}}</style>`;
-  const favicon = `data:image/svg+xml,${encodeURIComponent(logo.replace(/^(<svg[^>]*>)/, `$1${iconStyle}`))}`;
+  // A page-level header logo doubles as the favicon when it was inlined as a
+  // data URI; otherwise the theme logo becomes the favicon. The icon document
+  // has no page CSS, so the tokens its shapes use are declared inside it:
+  // light values by default, dark values under the OS color scheme. Browsers
+  // that ignore media queries in SVG favicons (Safari) keep the light version.
+  let favicon;
+  if (page.header && /^data:image\//i.test(page.header.logo || '')) {
+    favicon = page.header.logo;
+  } else {
+    const tokensOf = (text) => {
+      const map = new Map();
+      for (const [, name, value] of text.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) {
+        if (!map.has(name)) map.set(name, value.trim());
+      }
+      return map;
+    };
+    const lightTokens = tokensOf(css);
+    const darkAt = css.search(/@media[^{]*prefers-color-scheme:\s*dark/);
+    const darkTokens = darkAt < 0 ? new Map() : tokensOf(css.slice(darkAt));
+    const logo = eta.render('logo', {theme: themeName});
+    const usedTokens = [...new Set([...logo.matchAll(/var\(--([\w-]+)\)/g)].map(([, name]) => name))];
+    const declare = (map) =>
+      usedTokens.map((name) => `--${name}:${map.get(name) ?? lightTokens.get(name) ?? '#1a160f'}`).join(';');
+    const iconStyle = `<style>:root{${declare(lightTokens)}}@media(prefers-color-scheme:dark){:root{${declare(darkTokens)}}}</style>`;
+    favicon = `data:image/svg+xml,${encodeURIComponent(logo.replace(/^(<svg[^>]*>)/, `$1${iconStyle}`))}`;
+  }
   const html = eta.render(landing ? 'landing-page' : 'page', {page, css, chart: renderChart, highlight: highlightCode, isIndexColumn, toc, mathDefs, printDate, theme: themeName, favicon, created, buildDate, dataHash});
 
   const external = html.match(/<(?:script|link|img)\b[^>]*(?:src|href)="(?:https?:)?\/\/[^"]*"|url\(\s*["']?(?:https?:)?\/\//gi);

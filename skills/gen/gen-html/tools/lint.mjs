@@ -61,6 +61,9 @@ if (LANDING) {
 
   blocks.forEach((b, i) => {
     if (b.type === 'section') {
+      if (!b.title && (b.layout || 'stack') !== 'center') {
+        add('warn', i, 'landing-section-title', '常规落地页每节要有标题；纯主视觉用 layout: center')
+      }
       if (b.blocks.some((x) => x.type === 'heading')) {
         add('warn', i, 'landing-nested-heading', 'section 内不要再放 heading：节标题已经是 h2')
       }
@@ -135,8 +138,8 @@ if (LANDING) {
       if (text.length > 90) {
         add('warn', i, 'landing-center-long', `居中节 ${text.length} 字；C 只放短句（≤90 字），长文改回左对齐`)
       }
-      if ((b.blocks || []).some((x) => x.type !== 'text')) {
-        add('warn', i, 'landing-center-block', '居中节只放 text；列表/表格/步骤改回左对齐')
+      if ((b.blocks || []).some((x) => !['text', 'image'].includes(x.type))) {
+        add('warn', i, 'landing-center-block', '居中节只放 text 或一张 image；列表/表格/步骤改回左对齐')
       }
     }
     if (b.aside && ['text', 'list', 'heading', 'todo', 'divider'].includes(b.aside.type)) {

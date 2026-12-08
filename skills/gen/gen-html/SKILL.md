@@ -77,7 +77,7 @@ cd <本技能目录>/tools && npm ls --depth=0
 | `lang` | 中文页可省略（默认 `zh-CN`）；其它语言必须写，如 `en`、`zh-TW` |
 | `image.alt` | 必填，一句话描述图里是什么（schema 已要求） |
 
-模板固定输出 og:type/title/description、og:site_name（`labs.ggbun.com`）、twitter:card、随主题换图、并在支持的浏览器里跟随系统深浅色的内联 SVG favicon，以及隐藏的来源标记 `html-created`（数据文件创建日）与 `html-updated`（本次渲染日）；页面没有外链，发布后控制台不会有 favicon 404，Lighthouse SEO 一项应保持 100。页面没有固定 URL，也没有稳定的发布日期，所以不输出 canonical 与 JSON-LD；要进搜索引擎索引时由发布方在站点侧补。链接只来自 `card.links` 和自动目录，协议限 http/https/mailto/#/相对路径，label 写清点开是什么。
+模板固定输出 og:type/title/description、og:site_name（默认 `labs.ggbun.com`，可用 `siteName` 覆盖）、twitter:card、随主题换图、并在支持的浏览器里跟随系统深浅色的内联 SVG favicon，以及隐藏的来源标记 `html-created`（数据文件创建日）与 `html-updated`（本次渲染日）；页面没有外链，发布后控制台不会有 favicon 404，Lighthouse SEO 一项应保持 100。页面没有固定 URL，也没有稳定的发布日期，所以不输出 canonical 与 JSON-LD；要进搜索引擎索引时由发布方在站点侧补。链接只来自 `card.links` 和自动目录，协议限 http/https/mailto/#/相对路径，label 写清点开是什么。
 
 接线方式按场景选：
 
@@ -213,13 +213,18 @@ node <本技能目录>/tools/render.mjs --data <file> [--out <file>] [--theme <n
 | --- | --- | --- |
 | `section` | `title`、`lead`、`width`、`layout`、`aside`、`blocks`、`id` | 一个主张一节；`layout` 为 `stack`（默认）/`split`/`flip`/`center`，`split`/`flip` 必带视觉 `aside`；`blocks` 放通用块，1–12 个 |
 | `proof` | `items`：`label` / `value` / `note` | 证据条，恰好 3 项；贴齐左右竖线 |
+| `logos` | `title`、`items`：`src` / `alt` | 客户 logo 墙，2–8 枚，贴齐左右竖线；`src` 按图片规则内联，没有真实 logo 就删掉这一块 |
 | `quote` | `text`、`author`、`role`、`source` | 客户证言；`source` 是 `{label, href}`，没有真实出处就不要写 |
 | `faq` | `title`、`lead`、`items`：`q` / `a` | 异议，4–6 条 |
 | `cta` | `title`、`text`、`action`、`note` | 收尾动作，只能一个且在最后一个块 |
-| 页面 `header` | `brand`、`href`、`nav`、`cta` | 可选页头；品牌 + 页内导航 + 小动作，打印时隐藏 |
+| 页面 `header` | `brand`、`logo`、`logoOnly`、`href`、`nav`、`cta` | 可选页头。`logo` 是可选品牌图标，按图片规则内联，并同时用作 favicon；省略用主题 logo。`logoOnly: true` 只显示图标，`brand` 只作无障碍名（需同时给 `logo`）。页头打印时隐藏 |
 | 页面 `hero` | `cta`、`secondary`、`proof`、`width`、`media` | 首屏；`cta` 唯一主按钮，`secondary` 可选文字链；无 `media` 时居中，有媒体时文左图右 |
 
 `width` 取 640–1600，默认 1120，控制该节内容宽度；外框左右各加 24px 给竖线。整页通常统一宽度，竖线才能连续。字段与节拍见 `references/genres/landing.md`。
+
+品牌主视觉用 `section` 的 `"layout": "center"` 放一张 `image`，`title`/`lead` 可省；它不是独立页面模式，页面仍是常规落地页。
+
+`footer` 可写字符串，也可写 `{ "text": "© 2026 Brand. All rights reserved.", "links": [{"label": "联系我 · transon", "href": "mailto:…"}], "note": "蜀ICP备…号-1" }`；结构化页脚排成居中的版权行、链接行与小字注记，适合放版权、联系方式和备案号。
 
 ## 维护技能本身
 

@@ -1,0 +1,6 @@
+<svg width="560" height="180" viewBox="0 0 560 180" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', sans-serif" role="img" aria-label="example placeholder">
+  <rect x="1" y="1" width="558" height="178" rx="10" fill="#8a8f98" fill-opacity="0.05" stroke="#8a8f98" stroke-width="2" stroke-dasharray="8 8"/>
+  <path d="M16 16 L544 164 M544 16 L16 164" stroke="#8a8f98" stroke-width="1.5" stroke-dasharray="6 10" stroke-opacity="0.35"/>
+  <text x="280" y="97" fill="#5f6672" font-size="28" font-weight="600" text-anchor="middle" letter-spacing="0.06em">example</text>
+  <text x="280" y="120" fill="#8a8f98" font-size="11" text-anchor="middle" letter-spacing="0.18em">560 × 180 · PLACEHOLDER</text>
+</svg>

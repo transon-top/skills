@@ -1,0 +1,5 @@
+<svg width="240" height="64" viewBox="0 0 240 64" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', sans-serif" role="img" aria-label="example 04 placeholder">
+  <rect x="1" y="1" width="238" height="62" rx="8" fill="#8a8f98" fill-opacity="0.05" stroke="#8a8f98" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <path d="M12 12 L228 52 M228 12 L12 52" stroke="#8a8f98" stroke-width="1" stroke-dasharray="4 8" stroke-opacity="0.3"/>
+  <text x="120" y="39" fill="#5f6672" font-size="19" font-weight="600" text-anchor="middle" letter-spacing="0.06em">example 04</text>
+</svg>

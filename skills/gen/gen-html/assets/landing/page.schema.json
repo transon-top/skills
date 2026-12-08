@@ -12,6 +12,11 @@
     "title": {"type": "string", "minLength": 1, "maxLength": 60},
     "subtitle": {"type": "string", "minLength": 1, "maxLength": 200},
     "description": {"type": "string", "minLength": 40, "maxLength": 160},
+    "siteName": {
+      "type": "string",
+      "maxLength": 60,
+      "description": "og:site_name for pages published on another host. Defaults to labs.ggbun.com."
+    },
     "header": {"$ref": "#/$defs/SiteHeader"},
     "hero": {"$ref": "#/$defs/Hero"},
     "blocks": {
@@ -20,7 +25,27 @@
       "maxItems": 12,
       "items": {"$ref": "#/$defs/LandingBlock"}
     },
-    "footer": {"type": "string", "maxLength": 300}
+    "footer": {
+      "oneOf": [
+        {"type": "string", "maxLength": 300},
+        {
+          "type": "object",
+          "description": "Structured footer: copyright line, optional links (mailto / site), optional small note such as an ICP number.",
+          "additionalProperties": false,
+          "required": ["text"],
+          "properties": {
+            "text": {"type": "string", "minLength": 1, "maxLength": 300},
+            "links": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {"$ref": "#/$defs/Link"}
+            },
+            "note": {"type": "string", "maxLength": 160}
+          }
+        }
+      ]
+    }
   },
   "$defs": {
     "ShortText": {"$ref": "https://example.com/gen-html/page.schema.json#/$defs/ShortText"},
@@ -47,6 +72,15 @@
       "properties": {
         "brand": {"$ref": "#/$defs/Label"},
         "href": {"$ref": "#/$defs/Href", "description": "Where the brand points; defaults to #page-title."},
+        "logo": {
+          "$ref": "https://example.com/gen-html/page.schema.json#/$defs/ImageSrc",
+          "description": "Optional brand mark for the header. Local paths are inlined like image blocks; omit to use the theme logo."
+        },
+        "logoOnly": {
+          "type": "boolean",
+          "default": false,
+          "description": "Hide the brand text and show only header.logo; brand remains the accessible name. Requires logo."
+        },
         "nav": {
           "type": "array",
           "minItems": 1,
@@ -54,7 +88,13 @@
           "items": {"$ref": "#/$defs/Link"}
         },
         "cta": {"$ref": "#/$defs/Link"}
-      }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"logoOnly": {"const": true}}, "required": ["logoOnly"]},
+          "then": {"required": ["logo"]}
+        }
+      ]
     },
     "Hero": {
       "type": "object",
@@ -76,6 +116,7 @@
       "oneOf": [
         {"$ref": "#/$defs/SectionBlock"},
         {"$ref": "#/$defs/ProofBlock"},
+        {"$ref": "#/$defs/LogosBlock"},
         {"$ref": "#/$defs/QuoteBlock"},
         {"$ref": "#/$defs/FaqBlock"},
         {"$ref": "#/$defs/CtaBlock"}
@@ -85,11 +126,11 @@
       "type": "object",
       "description": "One big framed landing section: title + lead + nested generic blocks. It owns its width and its top/bottom rules and vertical rails.",
       "additionalProperties": false,
-      "required": ["type", "title", "blocks"],
+      "required": ["type", "blocks"],
       "properties": {
         "type": {"const": "section"},
         "id": {"$ref": "#/$defs/AnchorId"},
-        "title": {"$ref": "#/$defs/ShortText"},
+        "title": {"$ref": "#/$defs/ShortText", "description": "A regular landing section needs a claim title; a centered brand visual may omit it."},
         "lead": {"$ref": "#/$defs/ShortText"},
         "width": {"$ref": "#/$defs/LandingWidth"},
         "layout": {
@@ -145,6 +186,32 @@
               "label": {"$ref": "#/$defs/Label"},
               "value": {"type": "string", "minLength": 1, "maxLength": 40},
               "note": {"type": "string", "maxLength": 80}
+            }
+          }
+        }
+      }
+    },
+    "LogosBlock": {
+      "type": "object",
+      "description": "A trust strip of customer logos, flush to the section rails. Each mark is an image inlined like image blocks; use real logos or omit the block.",
+      "additionalProperties": false,
+      "required": ["type", "items"],
+      "properties": {
+        "type": {"const": "logos"},
+        "id": {"$ref": "#/$defs/AnchorId"},
+        "width": {"$ref": "#/$defs/LandingWidth"},
+        "title": {"$ref": "#/$defs/ShortText"},
+        "items": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["src", "alt"],
+            "properties": {
+              "src": {"$ref": "https://example.com/gen-html/page.schema.json#/$defs/ImageSrc"},
+              "alt": {"$ref": "#/$defs/Label"}
             }
           }
         }

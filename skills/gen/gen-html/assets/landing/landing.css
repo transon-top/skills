@@ -154,12 +154,55 @@
 .layout-landing .sec-center .sec-body :is(ul, ol) {
   text-align: left;
 }
+/* A centered section may hold one brand visual instead of a short claim. The
+   placeholder art carries its own frame, so the image block drops its own. */
+.layout-landing .sec-center .image {
+  margin: 0;
+}
+.layout-landing .sec-center .image img {
+  margin-inline: auto;
+  border: 0;
+  border-radius: 0;
+}
+@media screen and (min-width: 960px) {
+  .layout-landing .sec-center .image img {
+    max-width: 760px;
+  }
+}
 .layout-landing .sec .faq,
 .layout-landing .sec .cta {
   margin: 0;
 }
 .layout-landing .sec.sec-foot .page-foot {
   margin: 0;
+}
+.layout-landing .page-foot-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+.layout-landing .page-foot-stack p {
+  margin: 0;
+}
+.layout-landing .page-foot-stack a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.layout-landing .page-foot-stack a:hover {
+  color: var(--accent);
+}
+.layout-landing .page-foot-note {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
 }
 
 /* ---------- site header ----------
@@ -202,10 +245,12 @@
   width: 24px;
   height: 24px;
 }
-.site-logo svg {
+.site-logo svg,
+.site-logo img {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
 }
 .site-brand:hover,
 .site-nav a:hover,
@@ -359,6 +404,42 @@ html:has(.site-head) {
 /* ---------- proof (stats strip) ---------- */
 .layout-landing .stats {
   margin: 0;
+}
+
+/* ---------- logos (customer strip) ---------- */
+.layout-landing .sec.sec-logos {
+  --sec-pad-y: 48px;
+  --sec-min: 0px;
+}
+.layout-landing .logos-title {
+  margin: 0 0 26px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.layout-landing .logos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  align-items: center;
+  justify-items: center;
+  gap: 20px 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.layout-landing .logos img {
+  display: block;
+  width: auto;
+  max-width: 170px;
+  height: 34px;
+  object-fit: contain;
+  filter: grayscale(1);
+  opacity: 0.8;
 }
 
 /* ---------- quote ---------- */
@@ -570,6 +651,13 @@ html:has(.site-head) {
   .layout-landing .stats {
     grid-template-columns: minmax(0, 1fr);
   }
+  .layout-landing .logos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+  }
+  .layout-landing .logos img {
+    height: 26px;
+  }
   .layout-landing .faq-item {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -709,6 +797,17 @@ html:has(.site-head) {
     border: 0;
     border-top: 0.75pt solid #8f8f8f;
     background: none;
+  }
+  .layout-landing .sec.sec-logos {
+    padding-top: 10pt;
+  }
+  .layout-landing .logos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8pt;
+  }
+  .layout-landing .logos img {
+    height: 22pt;
+    opacity: 1;
   }
   .layout-landing .quote-inline blockquote {
     font-size: 12pt;

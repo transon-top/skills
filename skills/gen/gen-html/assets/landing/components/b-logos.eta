@@ -1,0 +1,8 @@
+<section class="sec sec-logos"<% if (it.block.id) { %> id="<%= it.block.id %>"<% } %> style="--sec-content: <%= it.block.width || 1120 %>px">
+<div class="sec-inner">
+<% if (it.block.title) { %><p class="logos-title"><%= it.block.title %></p>
+<% } %><ul class="logos">
+<% for (const item of it.block.items) { %><li><img src="<%= item.src %>" alt="<%= item.alt %>"></li>
+<% } %></ul>
+</div>
+</section>

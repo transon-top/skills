@@ -8,7 +8,7 @@
 <meta property="og:description" content="<%= it.page.description %>">
 <% } %><meta property="og:type" content="article">
 <meta property="og:title" content="<%= it.page.title %>">
-<meta property="og:site_name" content="labs.ggbun.com">
+<meta property="og:site_name" content="<%= it.page.siteName || 'labs.ggbun.com' %>">
 <meta name="twitter:card" content="summary">
 <meta name="html-created" content="<%= it.created %>">
 <meta name="html-updated" content="<%= it.buildDate %>">
@@ -17,17 +17,19 @@
 <style><%~ it.css %></style>
 </head>
 <body>
-<main class="layout layout-landing" style="--landing-content: <%= it.page.hero.width || 1120 %>px">
+<%
+  const contentWidth = (it.page.hero && it.page.hero.width) || (it.page.blocks[0] && it.page.blocks[0].width) || 1120
+%><main class="layout layout-landing" style="--landing-content: <%= contentWidth %>px">
 <% if (it.page.header) { %><header class="site-head">
 <div class="site-head-inner">
-<a class="site-brand" href="<%= it.page.header.href || '#page-title' %>"><span class="site-logo" aria-hidden="true"><%~ include('logo', {theme: it.theme}) %></span><span><%= it.page.header.brand %></span></a>
+<a class="site-brand" href="<%= it.page.header.href || '#page-title' %>"<% if (it.page.header.logoOnly) { %> aria-label="<%= it.page.header.brand %>"<% } %>><span class="site-logo" aria-hidden="true"><% if (it.page.header.logo) { %><img src="<%= it.page.header.logo %>" alt=""><% } else { %><%~ include('logo', {theme: it.theme}) %><% } %></span><% if (!it.page.header.logoOnly) { %><span><%= it.page.header.brand %></span><% } %></a>
 <% if (it.page.header.nav) { %><nav class="site-nav">
 <% for (const item of it.page.header.nav) { %><a href="<%= item.href %>"><%= item.label %></a>
 <% } %></nav>
 <% } %><% if (it.page.header.cta) { %><a class="site-head-cta" href="<%= it.page.header.cta.href %>"><%= it.page.header.cta.label %></a>
 <% } %></div>
 </header>
-<% } %><%
+<% } %><% if (it.page.hero) { %><%
   const heroMedia = it.page.hero.media
   const heroClass = heroMedia ? 'sec sec-hero hero-split' : 'sec sec-hero hero-center'
 %><header class="<%= heroClass %>" style="--sec-content: <%= it.page.hero.width || 1120 %>px">
@@ -46,11 +48,16 @@
 </div>
 <% } %></div>
 </header>
-<%~ include('blocks', {blocks: it.page.blocks}) %>
-<% if (it.page.footer) { %><footer class="sec sec-foot">
+<% } %><%~ include('blocks', {blocks: it.page.blocks}) %>
+<% if (it.page.footer) { %><footer class="sec sec-foot" style="--sec-content: <%= contentWidth %>px">
 <div class="sec-inner">
-<p class="page-foot"><%= it.page.footer %></p>
-</div>
+<% if (typeof it.page.footer === 'string') { %><p class="page-foot"><%= it.page.footer %></p>
+<% } else { %><div class="page-foot-stack">
+<p><%= it.page.footer.text %></p>
+<% if (it.page.footer.links) { %><p class="page-foot-links"><% for (let i = 0; i < it.page.footer.links.length; i++) { %><a href="<%= it.page.footer.links[i].href %>"><%= it.page.footer.links[i].label %></a><% if (i < it.page.footer.links.length - 1) { %><span aria-hidden="true"> · </span><% } %><% } %></p>
+<% } %><% if (it.page.footer.note) { %><p class="page-foot-note"><%= it.page.footer.note %></p>
+<% } %></div>
+<% } %></div>
 </footer>
 <% } %></main>
 <% if (it.mathDefs) { %><%~ it.mathDefs %>

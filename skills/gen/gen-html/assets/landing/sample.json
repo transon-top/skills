@@ -6,6 +6,7 @@
   "description": "用一份 JSON 生成可发布的单文件落地页：首屏、证据、异议与行动按大区块组织，零外链、零运行时依赖。",
   "header": {
     "brand": "gen-html",
+    "logo": "logos/sample-mark.svg",
     "nav": [
       {"label": "它替掉了什么", "href": "#why"},
       {"label": "上手三步", "href": "#start"},
@@ -27,6 +28,18 @@
         {"label": "页面外链", "value": "0", "note": "CSS、SVG、图片构建期内联"},
         {"label": "可用块", "value": "20", "note": "白名单内组合，模型不能自造结构"},
         {"label": "单页体积", "value": "≤ 200 KB", "note": "内联图片另计"}
+      ]
+    },
+    {
+      "type": "logos",
+      "width": 1120,
+      "title": "客户 logo 墙",
+      "items": [
+        {"src": "logos/example-01.svg", "alt": "示例品牌 01"},
+        {"src": "logos/example-02.svg", "alt": "示例品牌 02"},
+        {"src": "logos/example-03.svg", "alt": "示例品牌 03"},
+        {"src": "logos/example-04.svg", "alt": "示例品牌 04"},
+        {"src": "logos/example-05.svg", "alt": "示例品牌 05"}
       ]
     },
     {
@@ -109,6 +122,14 @@
       ]
     },
     {
+      "type": "section",
+      "width": 1120,
+      "layout": "center",
+      "blocks": [
+        {"type": "image", "src": "logos/sample-logo.svg", "alt": "示例品牌主视觉"}
+      ]
+    },
+    {
       "type": "cta",
       "width": 1120,
       "title": "把下一份报告交给模板",
@@ -117,5 +138,11 @@
       "note": "免费 · 单文件 · 离线可开"
     }
   ],
-  "footer": "gen-html · 演示页 · 内容为示意"
+  "footer": {
+    "text": "© 2026 gen-html · 演示页",
+    "links": [
+      {"label": "联系 · gen-html", "href": "mailto:hello@example.com"}
+    ],
+    "note": "内容为示意"
+  }
 }
