@@ -72,6 +72,7 @@ mkdir -p .claude/skills && for f in skills/*/*/SKILL.md; do cp -r "$(dirname "$f
 | ---- | ---- |
 | [`/image-convert`](skills/tool/image-convert/SKILL.md) | 图片格式转换：libvips 批量互转 JPG/PNG/WebP/AVIF/TIFF/BMP，可读取 HEIC/HEIF 输入，支持质量档位、输出目录与 dry-run，动图与同名文件自动跳过 |
 | [`/png-compress`](skills/tool/png-compress/SKILL.md) | PNG 压缩：pngquant 有损量化 + oxipng 无损收尾，本地复刻 TinyPNG 效果，支持 dry-run 预览、原图备份与 APNG 防护 |
+| [`/image-edit`](skills/tool/image-edit/SKILL.md) | 图片编辑：Pillow 驱动的「图片之手」，裁剪缩放、合成蒙版、绘制图形、字体排版与图上改字/翻译重排、滤镜调色、动图与 EXIF/ICC 元数据；识图与翻译交给 agent，附图片摸底与字体查找脚本 |
 
 ## 开发
 
