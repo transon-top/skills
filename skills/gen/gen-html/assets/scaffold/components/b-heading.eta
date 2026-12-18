@@ -1,2 +1,0 @@
-<% const level = Math.min(6, Math.max(2, it.block.level || 2)); %>
-<h<%= level %> id="<%= it.block.id %>"><%= it.block.text %></h<%= level %>>
